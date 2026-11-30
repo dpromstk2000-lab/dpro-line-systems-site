@@ -1,0 +1,87 @@
+name: DPRO SEITAI owner DEMO links R1
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dpro-seitai-owner-demo-link-r1.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: seitai-owner-demo-link-r1
+  cancel-in-progress: false
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Patch only SEITAI product page and verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY_PATCH'
+          from pathlib import Path
+          import subprocess, re
+          p=Path('systems/osteopathic.html')
+          s=p.read_bytes().decode('utf-8')
+          base='https://dpromstk2000-lab.github.io/dpro-seitai-line/'
+          owner=base+'owner.html'
+          customer=base+'index.html'
+          if s.count('data-src="'+owner+'"')==4 and s.count('href="'+owner+'"')==4:
+              print('Already applied; no changes'); raise SystemExit(0)
+          assert subprocess.check_output(['git','hash-object',str(p)],text=True).strip()=='43a3e486a3cafae0234f00783df050dab2e66543', 'Baseline changed; review before applying'
+          original=s
+          checks=[]
+          def rep(a,b,n=1):
+              global s
+              assert s.count(a)==n, f'Anchor mismatch: {a[:90]}'
+              s=s.replace(a,b)
+              checks.append(a[:90])
+          def link(path,label):
+              return f'<a class="dpro-button dpro-button--secondary" href="{base+path}" rel="noopener" target="_blank">{label}</a>'
+          rep('data-src="'+customer+'"','data-src="'+owner+'"',4)
+          rep('aria-label="お客様画面LIVEプレビュー"','aria-label="オーナー管理画面LIVEプレビュー"')
+          rep('data-title="DPRO SEITAI LIVE DEMO"','data-title="DPRO SEITAI オーナー管理 DEMO"',4)
+          rep('<h2>整体・整骨院向け LIVE DEMO</h2>','<h2>オーナー管理 LIVE DEMO</h2>')
+          rep('type="button">実画面を開く</button>','type="button">オーナー管理画面を開く</button>',2)
+          rep('<div class="ps-preview-note">ボタンから実画面を確認</div>','<div class="ps-preview-note">管理コードが必要です</div>')
+          rep('<span class="ps-live-role">01 / LIVE DEMO</span><h3>整体・整骨院向け LIVE DEMO</h3>','<span class="ps-live-role">01 / OWNER LIVE DEMO</span><h3>オーナー管理 LIVE DEMO</h3>')
+          rep('<ul><li>予約管理</li><li>来院受付</li><li>施術進捗管理</li></ul>','<ul><li>予約・来院受付</li><li>施術進捗・患者履歴</li><li>回数券・再来院フォロー</li></ul><p>管理画面には既存の管理コードが必要です。</p>')
+          rep('href="'+customer+'" rel="noopener" target="_blank">別タブで開く</a></div></div><div class="dpro-live-preview"','href="'+owner+'" rel="noopener" target="_blank">オーナー管理を別タブで開く</a></div><div class="ps-live-links" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem">'+''.join(link(path,label) for path,label in [('index.html','LINE予約 DEMO'),('owner-ipad.html','受付iPad DEMO'),('staff.html','スタッフ DEMO'),('member.html','会員 DEMO'),('demo-guide.html','全DEMO一覧')])+'</div></div><div class="dpro-live-preview"')
+          rep('<h4>SEITAI LIVE DEMO</h4>','<h4>オーナー管理 LIVE DEMO</h4>')
+          rep('<p>必要時だけLIVE DEMOを読み込みます。</p>','<p>管理コードが必要です。</p>')
+          for cls,label in [('primary','LIVE DEMO'),('secondary','LIVE DEMOへ'),('demo','DEMO')]:
+              rep(f'<a class="dpro-button dpro-button--{cls}" href="#live">{label}</a>',f'<a class="dpro-button dpro-button--{cls}" href="{owner}" rel="noopener" target="_blank">{label}</a>')
+          assert s.count('data-src="'+owner+'"')==4
+          assert s.count('href="'+owner+'"')==4
+          assert s.count('href="'+customer+'"')==2 # role plus original tutorial
+          assert s.count('data-src="'+customer+'"')==0
+          for path in ['owner-ipad.html','staff.html','member.html','demo-guide.html']:
+              assert 'href="'+base+path+'"' in s
+          for id in ['functions','price','faq']:
+              def section(t):
+                  i=t.index('id="'+id+'"'); return t[i:t.index('</section>',i)+10]
+              assert section(original)==section(s), id
+          assert original.count('<section')==s.count('<section')
+          assert original.count('</section>')==s.count('</section>')
+          assert '1234' not in s.replace(original,'') or original.count('1234')==s.count('1234')
+          p.write_bytes(s.encode('utf-8'))
+          print(f'PASS {len(checks)} anchor checks; 4 owner links; 4 preview targets; 5 role links; original tutorial and price/functions/FAQ preserved')
+          PY_PATCH
+      - name: Commit verified page only
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --check
+          git add -- systems/osteopathic.html
+          if git diff --cached --quiet; then exit 0; fi
+          test "$(git diff --cached --name-only)" = "systems/osteopathic.html"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'SEITAI: owner-first public DEMO links'
+          git push origin HEAD:main
+      - name: Request Pages rebuild
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo 'Pages rebuild request unavailable; check Pages status separately'
