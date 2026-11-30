@@ -1,0 +1,92 @@
+name: DPRO ESTHE owner DEMO links R1
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dpro-esthe-owner-demo-link-r1.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: dpro-esthe-owner-demo-link-r1
+  cancel-in-progress: false
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Patch ESTHE product page only and validate
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib, re
+          from html.parser import HTMLParser
+          p=Path('systems/esthe.html')
+          raw=p.read_bytes()
+          sha=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
+          src=raw.decode('utf-8')
+          base='https://dpromstk2000-lab.github.io/dpro-esthe-relax-line-liff/'
+          owner=base+'owner.html'
+          customer=base+'index-brush.html?v=esthe-next-10b'
+          roles=[('index-brush.html?v=esthe-next-10b','LINE予約 DEMO'),('staff.html','スタッフ DEMO'),('owner-ipad.html','店頭iPad DEMO'),('member.html','会員 DEMO'),('demo-guide.html','全DEMO一覧')]
+          def validate(s):
+              class Links(HTMLParser):
+                  def __init__(self): super().__init__(); self.href=[]; self.preview=[]
+                  def handle_starttag(self,tag,attrs):
+                      a=dict(attrs)
+                      if tag=='a' and 'href' in a: self.href.append(a['href'])
+                      if 'data-src' in a: self.preview.append(a['data-src'])
+              h=Links();h.feed(s);h.close()
+              assert h.href.count(owner)==4, 'owner anchors'
+              assert h.preview.count(owner)==4 and customer not in h.preview, 'owner previews'
+              for path,label in roles: assert h.href.count(base+path)>=1, 'role '+label
+              assert s.count('デモ管理コード：1234')==3, 'DEMO code'
+              assert 'aria-label="オーナー管理画面LIVEプレビュー"' in s
+              assert s.count('type="button">オーナー管理画面を開く</button>')==2
+              assert '<a href="#live">実画面</a>' in s, 'section navigation'
+              assert '<title>DPRO ESTHE｜エステ向けLINE・業務管理システム</title>' in s
+          if sha!='a941b2af60673e1509cf0368127cee749911064e':
+              validate(src)
+              print('Already applied; no rewrite')
+              raise SystemExit(0)
+          s=src
+          def replace(a,b,n=1):
+              global s
+              assert s.count(a)==n, 'unexpected anchor: '+a[:100]
+              s=s.replace(a,b)
+          replace(customer,owner,5)
+          replace('aria-label="お客様画面LIVEプレビュー"','aria-label="オーナー管理画面LIVEプレビュー"')
+          replace('data-title="DPRO ESTHE LIVE DEMO"','data-title="DPRO ESTHE オーナー管理 DEMO"',4)
+          replace('<h2>エステ向け LIVE DEMO</h2>','<h2>オーナー管理 LIVE DEMO</h2>')
+          replace('type="button">実画面を開く</button>','type="button">オーナー管理画面を開く</button>',2)
+          replace('<div class="ps-preview-note">ボタンから実画面を確認</div>','<div class="ps-preview-note">デモ管理コード：1234</div>')
+          replace('<span class="ps-live-role">01 / LIVE DEMO</span><h3>エステ向け LIVE DEMO</h3>','<span class="ps-live-role">01 / OWNER LIVE DEMO</span><h3>オーナー管理 LIVE DEMO</h3>')
+          replace('<ul><li>予約管理</li><li>事前カウンセリング</li><li>施術進捗管理</li></ul>','<ul><li>予約・来店管理</li><li>顧客カルテ・事前カウンセリング</li><li>施術進捗・再来店フォロー</li></ul><p><strong>デモ管理コード：1234</strong>（デモ環境）</p>')
+          links=''.join(f'<a class="dpro-button dpro-button--secondary" href="{base+path}" rel="noopener" target="_blank">{label}</a>' for path,label in roles)
+          replace('target="_blank">別タブで開く</a></div></div><div class="dpro-live-preview"','target="_blank">オーナー管理を別タブで開く</a></div><div class="ps-live-links" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem">'+links+'</div></div><div class="dpro-live-preview"')
+          replace('<h4>ESTHE LIVE DEMO</h4>','<h4>オーナー管理 LIVE DEMO</h4>')
+          replace('<p>必要時だけLIVE DEMOを読み込みます。</p>','<p>デモ管理コード：1234</p>')
+          for cls,label in [('primary','LIVE DEMO'),('secondary','LIVE DEMOへ'),('demo','DEMO')]:
+              replace(f'<a class="dpro-button dpro-button--{cls}" href="#live">{label}</a>',f'<a class="dpro-button dpro-button--{cls}" href="{owner}" rel="noopener" target="_blank">{label}</a>')
+          validate(s)
+          assert len(s)==32072, 'unexpected output length'
+          for section in ['functions','price','faq','final-cta']:
+              # Preserve entire pricing, features and FAQ sections (final CTA link is intentionally changed).
+              if section=='final-cta': continue
+              pattern=r'<section\b[^>]*\bid="'+section+r'"[^>]*>[\s\S]*?</section>'
+              assert re.search(pattern,src).group()==re.search(pattern,s).group(), 'unrelated section changed: '+section
+          p.write_bytes(s.encode('utf-8'))
+          print('PASS 14 exact replacements; 4 owner links; 4 owner preview targets; 5 role links; 3 DEMO code labels; unchanged price/functions/FAQ')
+          PY
+          git diff --check
+          test -z "$(git diff --name-only | grep -vx 'systems/esthe.html' || true)"
+      - name: Commit verified product page only
+        run: |
+          if git diff --quiet -- systems/esthe.html; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- systems/esthe.html
+          git commit -m 'ESTHE: open owner management DEMO from product page'
+          git push origin HEAD:main
