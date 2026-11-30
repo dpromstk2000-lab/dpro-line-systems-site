@@ -1,0 +1,100 @@
+name: DPRO REPAIR owner direct entry R1
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dpro-repair-owner-direct-entry-r1.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: repair-owner-direct-entry-r1
+  cancel-in-progress: false
+jobs:
+  patch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Patch and verify REPAIR product page and mirror
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          from html.parser import HTMLParser
+          import subprocess
+
+          p=Path('systems/repair.html')
+          m=Path('systems/repair.html.txt')
+          base='4bd2016b2a9471add899226b41deffab2a7ab2f1'
+          for f in (p,m):
+              assert subprocess.check_output(['git','hash-object',str(f)],text=True).strip()==base, f'Baseline changed: {f}'
+          original=p.read_bytes()
+          assert original==m.read_bytes()
+          s=original.decode('utf-8')
+          root='https://dpromstk2000-lab.github.io/dpro-repair-line-liff/'
+          old=root+'owner.html?shop_code=repair_demo&amp;v=repair-17'
+          new=root+'owner-demo.html'
+          def rep(a,b,n=1):
+              global s
+              assert s.count(a)==n, f'Anchor count: {a[:120]} = {s.count(a)} expected {n}'
+              s=s.replace(a,b)
+          def link(label,cls='dpro-button dpro-button--primary',url=new):
+              return f'<a class="{cls}" href="{url}" target="_blank" rel="noopener">{label}</a>'
+          rep('<a class="dpro-button dpro-button--primary" href="#live">LIVE DEMO</a>',link('店舗管理DEMO（1234）'))
+          rep('<a class="dpro-button dpro-button--secondary" href="#live">LIVE DEMOへ</a>',link('店舗管理DEMO（1234）','dpro-button dpro-button--secondary'))
+          rep('<a class="dpro-button dpro-button--demo" href="#live">DEMO</a>',link('管理DEMO','dpro-button dpro-button--demo'))
+          rep('data-src="'+old+'"','data-src="'+new+'"',4)
+          rep('aria-label="お客様画面LIVEプレビュー"','aria-label="店舗管理画面LIVEプレビュー"')
+          rep('<h2>修理受付向け LIVE DEMO</h2>','<h2>店舗・オーナー管理DEMO</h2>')
+          rep('ボタンを押すと、実際のデモ画面を操作できます。','架空データで店舗管理を体験。管理コード1234、メール登録不要。')
+          rep('<h3>修理受付向け LIVE DEMO</h3>','<h3>店舗・オーナー管理DEMO</h3>')
+          rep('<h4>REPAIR LIVE DEMO</h4>','<h4>REPAIR OWNER DEMO</h4>')
+          rep('<div class="ps-live-links"><a class="dpro-button dpro-button--secondary" href="'+old+'" rel="noopener" target="_blank">別タブで開く</a></div>', '<div class="ps-live-links">'+link('店舗管理DEMO（1234）','dpro-button dpro-button--secondary')+link('従来の操作ガイド','dpro-button dpro-button--secondary',root+'demo-guide.html')+'</div>')
+          roles=[('new_consultation','新規相談・受付案件','架空の相談一覧'),('estimate_preparing','診断・見積','見積作成対象の確認'),('customer_response_waiting','お客様回答待ち','見積の確認状況'),('repairing','修理進捗','作業記録・使用部品'),('today_pickup','本日引き取り','引き取り対象の確認'),('storage_overdue','保管期限超過','対応対象の確認'),('settings','店舗設定','架空設定の保存'),('member','お客様向け状況表示','架空の状況表示例')]
+          role_cards=''.join(f'<a class="repair-entry-card" href="{new}?view={key}" target="_blank" rel="noopener"><strong>{label}</strong><small>{desc}</small></a>' for key,label,desc in roles)
+          extra='<div class="repair-entry"><h3>見たい管理画面から直接体験</h3><p>すべて架空データ専用の管理DEMOです。管理コード1234。実際のLINE送信・予約・決済・写真アップロードは行いません。</p><div class="repair-entry-grid">'+role_cards+'</div></div>'
+          rep('</article></div></div></section><section aria-labelledby="connected-title"','</article></div>'+extra+'</div></section><section aria-labelledby="connected-title"')
+          rep('</style>','\n.repair-entry{margin-top:1.5rem;color:white}.repair-entry h3{margin:0 0 .35rem;font-size:1.3rem}.repair-entry p{color:#d0e7dd;margin:.3rem 0 1rem}.repair-entry-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem}.repair-entry-card{display:flex;flex-direction:column;gap:.35rem;background:#fff;color:#153d32;border:1px solid #d3e6dc;border-radius:12px;padding:1rem;min-width:0;text-decoration:none;overflow-wrap:anywhere}.repair-entry-card strong{font-size:1rem}.repair-entry-card small{color:#4e6d60;font-size:.8rem}.repair-entry-card:hover,.repair-entry-card:focus-visible{outline:3px solid #75d8aa;outline-offset:2px}@media(max-width:980px){.repair-entry-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.repair-entry-grid{grid-template-columns:1fr}}\n</style>')
+          class Parser(HTMLParser):
+              def __init__(self):
+                  super().__init__();self.links=[];self.previews=[];self.ids=[]
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  if tag=='a':self.links.append(a.get('href',''))
+                  if 'data-src' in a:self.previews.append(a['data-src'])
+                  if 'id' in a:self.ids.append(a['id'])
+          before=Parser();before.feed(original.decode('utf-8'))
+          after=Parser();after.feed(s)
+          assert after.links.count(new)==4
+          assert after.previews.count(new)==4
+          for key,_,_ in roles:assert after.links.count(new+'?view='+key)==1
+          assert root+'demo-guide.html' in after.links and root+'demo-guide.html?tutorial=replay' in after.links
+          assert old.replace('&amp;','&') not in after.links and old.replace('&amp;','&') not in after.previews
+          # Preserve all non-demo destinations and section IDs.
+          from collections import Counter
+          old_links=Counter(before.links);new_links=Counter(after.links)
+          for url,n in old_links.items():
+              if url not in ('#live',old.replace('&amp;','&')):assert new_links[url]>=n, f'Existing link lost: {url}'
+          assert Counter(before.ids)==Counter(after.ids)
+          assert s.count('5,500円')==original.decode('utf-8').count('5,500円')
+          for f in (p,m):f.write_bytes(s.encode('utf-8'))
+          assert p.read_bytes()==m.read_bytes()
+          print('PASS: 4 owner links, 4 previews, 8 isolated management shortcuts, existing links, section IDs, pricing and mirror preserved')
+          PY
+          git diff --check
+          git add -- systems/repair.html systems/repair.html.txt
+          test "$(git diff --cached --name-only | wc -l)" -eq 2
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'REPAIR: direct isolated owner demo and management shortcuts'
+          git push origin HEAD:main
+      - name: Request Pages publication (verify separately)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/pages/builds || echo 'Automatic Pages publication will be checked separately'
