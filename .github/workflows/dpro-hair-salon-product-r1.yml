@@ -1,0 +1,111 @@
+name: DPRO HAIR SALON 表示区分 PRODUCT
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: '検査合格後にmainへ反映する（falseは検査のみ）'
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: dpro-hair-salon-distinction-r1
+  cancel-in-progress: false
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Guarded display patch and QA
+        shell: bash
+        run: |
+          python3 - <<'PY_PATCH'
+          from pathlib import Path
+          import re,json,subprocess
+
+          def once(s,a,b):
+              assert s.count(a)==1, 'Unexpected source anchor: '+a[:120]
+              return s.replace(a,b,1)
+          def edit(path, fn):
+              p=Path(path); s=p.read_text(encoding='utf-8'); new=fn(s)
+              if new!=s: p.write_text(new,encoding='utf-8')
+              return new
+          def data(s):
+              m=re.search(r'const systems = deepFreeze\((\[[\s\S]*?\])\);',s); assert m
+              original=json.loads(m.group(1)); assert len(original)>=55
+              variants={'HAIR':{'name':'美容室・理容室（多機能版）','summary':'美容室・理容室向け。LINE予約、顧客管理、美容カルテ、薬剤・写真履歴、再来店フォローまでを一体管理。','tagline':'予約から美容カルテ・薬剤写真・再来店までを一元化。','targets':['美容室','理容室','美容院','多機能版']},'SALON':{'name':'美容サロン（予約簡易版）','summary':'美容室・理容室や小規模美容サロンの予約中心運用向け。LINE・電話・店頭予約、スタッフ別予定、PC・iPad管理を一元化。','tagline':'LINE・電話・店頭予約とスタッフ別予定をシンプルに管理。','targets':['美容サロン','美容室','理容室','美容院','予約簡易版']}}
+              import copy
+              expected=copy.deepcopy(original)
+              for row in expected:
+                  if row['code'] in variants: row.update(variants[row['code']])
+              assert sum(row['code'] in variants for row in original)==2
+              for code,values in variants.items():
+                  pat=r'(  \{\s*"code": "'+code+r'",[\s\S]*?\n  \})(?=,)'
+                  match=re.search(pat,s); assert match,code
+                  obj=json.loads(match.group(1)); assert obj['code']==code
+                  obj.update(values)
+                  block='  '+json.dumps(obj,ensure_ascii=False,indent=2).replace('\n','\n  ')
+                  s=once(s,match.group(1),block)
+              m2=re.search(r'const systems = deepFreeze\((\[[\s\S]*?\])\);',s)
+              assert json.loads(m2.group(1))==expected
+              return s
+          def system_hair(s):
+              s=once(s,'<p class="ps-eyebrow">HAIR SALON</p>','<p class="ps-eyebrow">HAIR / 多機能版</p>')
+              s=once(s,'<h1 id="hero-title">美容室の情報を、<br/>一つの流れに。<br/>DPROで、確認しやすく。</h1>','<h1 id="hero-title">美容室・理容室<br/>予約とカルテを一つに。</h1>')
+              s=once(s,'<p class="ps-hero__lead">LINE予約・再予約から今日の美容室までを、一つの流れにつなぐ。</p>','<p class="ps-hero__lead">予約から美容カルテ・次回来店まで。</p>')
+              s=once(s,'<p class="ps-hero__summary">美容室向けに、LINE予約・再予約、写真付きメニュー、QR来店受付などの業務をまとめる業種特化型システム。</p>','<p class="ps-hero__summary">美容室・理容室向け。LINE予約、顧客管理、美容カルテ、薬剤・写真履歴、再来店フォローまでを一体管理。</p><div data-dpro-hair-salon-distinction="r1" style="margin:12px 0 16px;padding:12px 14px;border:1px solid #b9d6c9;border-radius:10px;background:#f1f8f4;color:#164b37;overflow-wrap:anywhere"><strong style="display:block;color:#164b37">美容室・理容室（多機能版）</strong><p style="margin:5px 0;color:#244b3b;font-size:0.9em;line-height:1.6">予約・受付中心で十分な店舗には、SALON（予約簡易版）がおすすめです。</p><a href="salon.html" style="color:#145d46;font-weight:700;text-decoration:underline">美容サロン（予約簡易版）を見る →</a></div>')
+              return s
+          def system_salon(s):
+              s=once(s,'<p class="ps-eyebrow">BEAUTY SALON</p>','<p class="ps-eyebrow">SALON / 予約簡易版</p>')
+              s=once(s,'<h1 id="hero-title">美容サロンの情報を、<br/>一つの流れに。<br/>DPROで、確認しやすく。</h1>','<h1 id="hero-title">美容サロン<br/>予約管理をシンプルに。</h1>')
+              s=once(s,'<p class="ps-hero__lead">予約を1か所に集約からiPadの施術一覧までを、一つの流れにつなぐ。</p>','<p class="ps-hero__lead">美容室・理容室にも。LINE・電話・店頭の予約を一つに。</p>')
+              s=once(s,'<p class="ps-hero__summary">美容サロン向けに、LINE予約、担当スタッフ選択、電話・店頭受付、スタッフ予約確認、オーナーPC管理、iPad管理をまとめる業種特化型システム。</p>','<p class="ps-hero__summary">美容室・理容室や小規模美容サロンの予約中心運用向け。LINE・電話・店頭予約、スタッフ別予定、PC・iPad管理を一元化。</p><div data-dpro-hair-salon-distinction="r1" style="margin:12px 0 16px;padding:12px 14px;border:1px solid #b9d6c9;border-radius:10px;background:#f1f8f4;color:#164b37;overflow-wrap:anywhere"><strong style="display:block;color:#164b37">美容サロン（予約簡易版）</strong><p style="margin:5px 0;color:#244b3b;font-size:0.9em;line-height:1.6">美容カルテ・薬剤・施術写真まで管理したい店舗には、HAIR（多機能版）がおすすめです。</p><a href="hair-salon.html" style="color:#145d46;font-weight:700;text-decoration:underline">美容室・理容室（多機能版）を見る →</a></div>')
+              return s
+          def lp_hair(s):
+              s=once(s,'<span class="eyebrow">HAIR SALON × DPRO</span>','<span class="eyebrow">HAIR SALON × DPRO｜多機能版</span>')
+              s=once(s,'<div class="hero-actions">','<div data-dpro-hair-salon-distinction="r1" style="margin:12px 0 16px;padding:12px 14px;border:1px solid #b9d6c9;border-radius:10px;background:#f1f8f4;color:#164b37;overflow-wrap:anywhere"><strong style="display:block;color:#164b37">美容室・理容室（多機能版）</strong><p style="margin:5px 0;color:#244b3b;font-size:0.9em;line-height:1.6">予約・受付中心で十分な店舗には、SALON（予約簡易版）がおすすめです。</p><a href="lp-salon.html" style="color:#145d46;font-weight:700;text-decoration:underline">美容サロン（予約簡易版）を見る →</a></div><div class="hero-actions">')
+              return s
+          def lp_salon(s):
+              s=once(s,'<p class="eyebrow">P1 / FIRST VIEW</p>','<p class="eyebrow">SALON｜予約簡易版</p>')
+              s=once(s,'<div class="hero-badges">','<div data-dpro-hair-salon-distinction="r1" style="margin:12px 0 16px;padding:12px 14px;border:1px solid #b9d6c9;border-radius:10px;background:#f1f8f4;color:#164b37;overflow-wrap:anywhere"><strong style="display:block;color:#164b37">美容サロン（予約簡易版）</strong><p style="margin:5px 0;color:#244b3b;font-size:0.9em;line-height:1.6">美容カルテ・薬剤・施術写真まで管理したい店舗には、HAIR（多機能版）がおすすめです。</p><a href="lp-hair.html" style="color:#145d46;font-weight:700;text-decoration:underline">美容室・理容室（多機能版）を見る →</a></div><div class="hero-badges">')
+              return s
+          if '美容室・理容室（多機能版）' not in Path('systems-data.js').read_text(encoding='utf-8'):
+              edit('systems-data.js',data)
+              edit('systems/hair-salon.html',system_hair)
+              edit('systems/salon.html',system_salon)
+              edit('lp-hair.html',lp_hair)
+              edit('lp-salon.html',lp_salon)
+              for p in ['index.html','systems.html','proposal.html','systems/hair-salon.html','systems/salon.html']:
+                  def bump(s):
+                      s,n=re.subn(r'(systems-data\.js)(?:\?v=[^"<>\s]+)?(?=")',r'\g<1>?v=20261130-hair-salon-r1',s); assert n==1,p
+                      return s
+                  edit(p,bump)
+          for p in ['systems/hair-salon.html','systems/salon.html','lp-hair.html','lp-salon.html']:
+              s=Path(p).read_text(encoding='utf-8'); assert s.count('data-dpro-hair-salon-distinction="r1"')==1,p
+              assert 'lin.ee/YxJGXV6D' in s,p
+          s=Path('systems-data.js').read_text(encoding='utf-8'); m=re.search(r'const systems = deepFreeze\((\[[\s\S]*?\])\);',s)
+          d={x['code']:x for x in json.loads(m.group(1))}; assert '多機能版' in d['HAIR']['name'] and '予約簡易版' in d['SALON']['name']; assert '回数券' not in d['SALON']['summary'] and 'カルテ' not in d['SALON']['summary']
+
+          changed=set(subprocess.check_output(['git','diff','--name-only'],text=True).splitlines())
+          assert changed <= {'lp-hair.html', 'systems-data.js', 'systems/salon.html', 'index.html', 'proposal.html', 'lp-salon.html', 'systems/hair-salon.html', 'systems.html'} ,changed
+          print('PASS: limited changes, guarded source checks; public/authenticated browser QA not performed')
+          PY_PATCH
+          node --check systems-data.js
+          git diff --check
+          git diff --stat
+      - name: Commit verified display files
+        if: ${{ inputs.apply == true }}
+        shell: bash
+        run: |
+          if git diff --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- systems-data.js index.html systems.html proposal.html systems/hair-salon.html systems/salon.html lp-hair.html lp-salon.html
+          git commit -m 'DPRO: clarify HAIR and SALON product distinction'
+          git push origin HEAD:main
