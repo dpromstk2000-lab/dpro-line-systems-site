@@ -1,0 +1,117 @@
+name: DPRO MEDICAL product entry R1
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dpro-medical-product-entry-r1.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: dpro-medical-product-entry-r1
+  cancel-in-progress: false
+jobs:
+  apply-and-qa:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install isolated browser QA
+        run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Patch and verify before commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PATCH'
+          from pathlib import Path
+          from html import escape
+          import subprocess,re
+          p=Path('systems/medical.html');s=p.read_bytes().decode('utf-8');original=s
+          marker='<!-- DPRO MEDICAL DIRECT ENTRY R1 -->'
+          base='https://dpromstk2000-lab.github.io/dpro-medical-standard/medical-public-demo.html'
+          roles=[('owner','医院・オーナー管理PC','予約・患者管理・院内状況'),('patient','患者スマホ','予約・問診・来院受付'),('ipad','受付iPad','来院受付・待ち状況'),('staff','スタッフ','院内進行・担当業務'),('hp','医院HP','診療案内・予約導線')]
+          presets=['STANDARD','EYE','PEDIATRIC','ORTHO','BEAUTY','WOMEN']
+          def url(role,preset='STANDARD'):
+              return escape(base+'?role='+role+'&preset='+preset,quote=True)
+          def link(role,label,desc):
+              return f'<a class="med-entry" data-entry-role="{role}" href="{url(role)}" target="_blank" rel="noopener"><strong>{label} ↗</strong><span>{desc}</span></a>'
+          if marker not in s:
+              assert subprocess.check_output(['git','hash-object',str(p)],text=True).strip()=='b26cd4080db97d1ad6d8813a4e949c3b1f4053b1','Source changed; review before patch'
+              def rep(a,b):
+                  global s
+                  assert s.count(a)==1,a
+                  s=s.replace(a,b,1)
+              rep('</style>', '\n.med-entry-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}.med-entry{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:12px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);background:#f7fafc;min-height:72px}.med-entry strong{font-size:14px;line-height:1.4}.med-entry span{font-size:12px;color:var(--muted);line-height:1.5}.med-entry:first-child{grid-column:1/-1;background:var(--red);color:#fff;border-color:var(--red)}.med-entry:first-child span{color:#fff}.med-entry:first-child strong{font-size:17px}.med-entry:focus-visible,.med-screen-link:focus-visible,.med-preset-link:focus-visible{outline:3px solid #ffbf47;outline-offset:3px}.med-entry:hover,.med-screen-link:hover,.med-preset-link:hover{box-shadow:0 7px 18px rgba(22,55,78,.13)}.med-screen-link,.med-preset-link{display:block;text-decoration:none;height:100%;color:inherit}.med-screen-link small,.med-preset-link small{font-weight:900}.med-preset-link .med-preset-cta{display:block;margin-top:9px;color:#fff;font-size:12px;font-weight:800}.med-entry-note{font-size:12px;color:var(--muted);line-height:1.6;margin:8px 0}.med-entry-tour{width:100%;font-size:14px}.med-screen-link:hover small{text-decoration:underline}@media(max-width:340px){.med-entry-grid{grid-template-columns:1fr}}\n</style>')
+              start='<aside class="hero-panel" aria-label="30秒体験ガイド">'
+              assert s.count(start)==1 and s.count('</aside>')==1
+              a=s.index(start);b=s.index('</aside>',a)+len('</aside>')
+              s=s[:a]+marker+'<aside class="hero-panel" aria-label="役割別公開デモ入口"><small>PUBLIC LIVE DEMO</small><h2>見たい画面から、すぐに体験。</h2><div class="med-entry-grid">'+''.join(link(*r) for r in roles)+'</div><a class="btn med-entry-tour" href="'+base+'" target="_blank" rel="noopener">30秒で全体を体験 ↗</a><p class="med-entry-note">架空の医院・患者データによる公開体験です。管理コードの入力は不要です。</p><a href="#presets">6診療パターンから選ぶ ↓</a></aside>'+s[b:]
+              # Preserve the exact existing role descriptions; make the entire cards actionable.
+              for role,label in [('patient','患者スマホ'),('owner','医院管理PC'),('ipad','受付iPad'),('staff','スタッフ'),('hp','医院HP')]:
+                  pattern=r'<article class="surface">((?:(?!</article>).)*?<strong>'+re.escape(label)+r'</strong>(?:(?!</article>).)*?)</article>'
+                  s,n=re.subn(pattern,lambda m:'<article class="surface"><a class="med-screen-link" href="'+url(role)+'" target="_blank" rel="noopener">'+m[1]+'<span class="med-entry-note" style="display:block">画面を体験 ↗</span></a></article>',s,count=1,flags=re.S)
+                  assert n==1,role
+              for preset in presets:
+                  pattern=r'<article>(<small>'+preset+r'</small>(?:(?!</article>).)*?)</article>'
+                  s,n=re.subn(pattern,lambda m:'<article><a class="med-preset-link" href="'+url('owner',preset)+'" target="_blank" rel="noopener">'+m[1]+'<span class="med-preset-cta">医院管理DEMO ↗</span></a></article>',s,count=1,flags=re.S)
+                  assert n==1,preset
+              # Existing 30-second route, pricing, PDFs, links, and explanations unchanged.
+              for tag in ['<section class="section" id="value">','<section class="section dark" id="experience">','<section class="final-cta">']:
+                  def section(t):
+                      i=t.index(tag);return t[i:t.index('</section>',i)+10]
+                  assert section(s)==section(original),tag
+              p.write_bytes(s.encode('utf-8'))
+          assert s.count(marker)==1 and s.count('data-entry-role=')==5 and s.count('class="med-screen-link"')==5 and s.count('class="med-preset-link"')==6
+          print('PASS 5 direct entry cards, 5 role cards, 6 preset owner links; existing 30-second tour and pricing preserved')
+          PATCH
+          python - <<'QA'
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          from urllib.parse import urlparse,parse_qs
+          import threading,http.server,functools
+          server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(Path.cwd())))
+          threading.Thread(target=server.serve_forever,daemon=True).start()
+          base=f'http://127.0.0.1:{server.server_port}'
+          roles={'owner','patient','ipad','staff','hp'};presets={'STANDARD','EYE','PEDIATRIC','ORTHO','BEAUTY','WOMEN'}
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch()
+              for width,height in [(1440,900),(390,844)]:
+                  page=browser.new_page(viewport={'width':width,'height':height});errors=[]
+                  page.on('pageerror',lambda e:errors.append(str(e)))
+                  page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base+'/') else r.abort())
+                  page.goto(base+'/systems/medical.html')
+                  for sel,n in [('[data-entry-role]',5),('.med-screen-link',5),('.med-preset-link',6)]:
+                      links=page.locator(sel);assert links.count()==n
+                      selected=[]
+                      for l in links.all():
+                          assert l.is_visible()
+                          u=urlparse(l.get_attribute('href'));q=parse_qs(u.query)
+                          assert u.scheme=='https' and u.netloc=='dpromstk2000-lab.github.io' and u.path=='/dpro-medical-standard/medical-public-demo.html'
+                          assert q['role'][0] in roles and q['preset'][0] in presets
+                          selected.append(q['preset'][0] if n==6 else q['role'][0])
+                          assert 'noopener' in l.get_attribute('rel')
+                      assert set(selected)==(presets if n==6 else roles)
+                  assert page.locator('.med-entry-tour').get_attribute('href').endswith('medical-public-demo.html')
+                  assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+2'),width
+                  assert not errors,errors
+                  page.close();print(f'PASS {width}: 16 role/preset links, original tour, viewport, no JS errors')
+              browser.close()
+          server.shutdown()
+          QA
+          git diff --check
+          git add -- systems/medical.html
+          if git diff --cached --quiet; then exit 0; fi
+          test "$(git diff --cached --name-only)" = "systems/medical.html"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'MEDICAL: product page role and preset entry cards'
+          git push origin HEAD:main
+      - name: Request Pages publication (check result separately)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo 'Explicit Pages request unavailable; verify automatic Pages run separately'
