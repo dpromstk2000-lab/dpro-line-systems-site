@@ -68,12 +68,19 @@ jobs:
               return 'data:image/png;base64,'+base64.b64encode(buf.getvalue()).decode()
 
           css='''<style id="dpro-maintenance-catalog-flyer-r2">
-          .cta-grid{height:46mm;grid-template-columns:1fr 1.12fr 1fr}
-          .cta-card{padding:2mm;overflow:hidden;text-decoration:none;min-width:0}
+          .cta-grid{height:46mm;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+          .cta-card{padding:1.6mm 2mm;overflow:hidden;text-decoration:none;min-width:0;min-height:0;display:grid;grid-template-rows:8mm 24mm minmax(0,1fr);gap:.7mm;align-content:start;justify-content:stretch}
+          .cta-card>div{min-width:0;min-height:0}
+          .cta-card>div:first-child{line-height:1.05}
+          .cta-card h3{margin:.4mm 0 0;line-height:1.1}
+          .cta-card .cta-content{min-height:0;height:24mm;gap:1.4mm}
+          .cta-card .official-bottom,.cta-card .bottom-tag{align-self:end;min-width:0}
+          .cta-card .official-bottom{display:flex;flex-direction:column;gap:.4mm}
+          .paper{-webkit-text-size-adjust:100%;text-size-adjust:100%}
           .cta-card .qr{width:24mm;height:24mm;background:#fff;object-fit:contain;flex:none;display:block;image-rendering:pixelated}
           .cta-card .bottom-tag{white-space:normal;overflow:visible;text-overflow:clip}
           .cta-card .official-url-label{display:block;font-size:5.2pt;font-weight:900;color:#52766b;border-top:1px solid #d3e7de;padding-top:.7mm;line-height:1.2}
-          .cta-card .official-url{display:block;margin-top:.55mm;padding:.65mm 1mm;background:#e9f8f2;border:1px solid #b9e4d2;border-radius:1.5mm;color:#063f30;font-size:9.8pt;font-weight:900;white-space:nowrap;line-height:1.1;letter-spacing:-.025em}
+          .cta-card .official-url{display:block;margin-top:0;padding:.65mm 1mm;background:#e9f8f2;border:1px solid #b9e4d2;border-radius:1.5mm;color:#063f30;font-size:9.8pt;font-weight:900;white-space:nowrap;line-height:1.1;letter-spacing:-.025em}
           </style>'''
 
           def patch_flyer(s):
@@ -82,11 +89,11 @@ jobs:
               labels=[('01 / CONTACT','相談する。','LINEで相談。<br>業務や導入範囲を確認します。','SCAN TO CONTACT / LINE相談'),('02 / OFFICIAL SITE','詳しく見る。','公式サイトで導入内容・提供条件を確認。',''),('03 / LIVE DEMO','体験する。','架空データの操作体験。<br>共通コード <b>1234</b>','SCAN TO TRY DEMO / 1234')]
               blocks=[]
               for idx,(k,h,p,tag) in enumerate(labels):
-                  bottom=(f'<div class="official-url-label">OFFICIAL WEB ADDRESS / PCから直接アクセス</div><div class="official-url">{urls[idx]}</div>' if idx==1 else f'<div class="bottom-tag">{tag}</div>')
+                  bottom=(f'<div class="official-bottom"><div class="official-url-label">OFFICIAL WEB ADDRESS</div><div class="official-url">{urls[idx]}</div></div>' if idx==1 else f'<div class="bottom-tag">{tag}</div>')
                   blocks.append(f'<a class="cta-card{" primary" if idx==1 else ""}" href="{urls[idx]}" target="_blank" rel="noopener noreferrer"><div><small>{k}</small><h3>{h}</h3></div><div class="cta-content"><div class="cta-copy"><p>{p}</p></div><img class="qr" src="{qr_data(urls[idx])}" alt="{k} QRコード"></div>{bottom}</a>')
               s=s[:old.start()]+'<div class="cta-grid">\n'+'\n'.join(blocks)+'\n</div>\n'+s[old.end():]
-              if 'id="dpro-maintenance-catalog-flyer-r2"' not in s:
-                  assert s.count('</head>')==1;s=s.replace('</head>',css+'\n</head>',1)
+              s=re.sub(r'<style id="dpro-maintenance-catalog-flyer-r2">.*?</style>\s*', '', s, flags=re.S)
+              assert s.count('</head>')==1;s=s.replace('</head>',css+'\n</head>',1)
               return s
 
           def run_patch():
@@ -126,16 +133,16 @@ jobs:
             assert all(layout.values()),layout;catalog.append({'width':width,**layout})
            p.set_viewport_size({'width':1440,'height':1400});p.goto(base+'flyer-maintenance.html');p.evaluate('document.fonts.ready');p.wait_for_load_state('networkidle')
            def check_flyer():
-            r=p.evaluate('''()=>{const rect=e=>e.getBoundingClientRect(),g=document.querySelector('.cta-grid'),u=document.querySelector('.official-url'),c=u.closest('.cta-card'),q=c.querySelector('.qr'),a=rect(c),x=rect(u),z=rect(q),f=rect(document.querySelector('.footer'));return {url_fits:u.scrollWidth<=u.clientWidth+1,url_inside:x.left>=a.left-1&&x.right<=a.right+1&&x.bottom<=a.bottom+1,qr_clear:z.bottom<=x.top+1,footer_clear:rect(g).bottom<=f.top+1,all_images:[...document.querySelectorAll('img')].every(i=>i.complete&&i.naturalWidth>0)}}''')
+            r=p.evaluate('''()=>{const rect=e=>e.getBoundingClientRect(),g=document.querySelector('.cta-grid'),u=document.querySelector('.official-url'),c=u.closest('.cta-card'),q=c.querySelector('.qr'),a=rect(c),x=rect(u),z=rect(q),f=rect(document.querySelector('.footer'));return {url_fits:u.scrollWidth<=u.clientWidth+1,url_inside:x.left>=a.left-1&&x.right<=a.right+1&&x.top>=a.top-1&&x.bottom<=a.bottom+1,qr_clear:z.bottom<=x.top+1,footer_clear:rect(g).bottom<=f.top+1,all_images:[...document.querySelectorAll('img')].every(i=>i.complete&&i.naturalWidth>0)}}''')
             print(json.dumps({'flyer_layout':r,'viewport':p.viewport_size},ensure_ascii=False));assert all(r.values()),r;return r
            screen=check_flyer();p.locator('.paper').screenshot(path=str(qa/'screen.png'));assert set(urls)<=decode(qa/'screen.png')
            p.emulate_media(media='print');printed=check_flyer();p.pdf(path=str(qa/'flyer-maintenance.pdf'),prefer_css_page_size=True,print_background=True)
-           p.emulate_media(media='screen');p.set_viewport_size({'width':390,'height':844});mobile=check_flyer();b.close()
+           p.emulate_media(media='screen');p.set_viewport_size({'width':414,'height':896});mobile414=check_flyer();p.set_viewport_size({'width':390,'height':844});mobile=check_flyer();b.close()
           with fitz.open(qa/'flyer-maintenance.pdf') as d:
            assert len(d)==1 and abs(d[0].rect.width-595.28)<3 and abs(d[0].rect.height-841.89)<3
            d[0].get_pixmap(matrix=fitz.Matrix(3,3),alpha=False).save(qa/'print.png')
           assert set(urls)<=decode(qa/'print.png');server.shutdown()
-          result={'catalog':catalog,'screen_layout':screen,'mobile_layout':mobile,'print_layout':printed,'screen_qr':sorted(decode(qa/'screen.png')),'print_qr':sorted(decode(qa/'print.png')),'a4_pages':1,'business_mutations':0}
+          result={'catalog':catalog,'screen_layout':screen,'mobile_layout':mobile,'mobile414_layout':mobile414,'print_layout':printed,'screen_qr':sorted(decode(qa/'screen.png')),'print_qr':sorted(decode(qa/'print.png')),'a4_pages':1,'business_mutations':0}
           (qa/'RESULT.json').write_text(json.dumps(result,ensure_ascii=False,indent=2));print(json.dumps(result,ensure_ascii=False))
           PYCODE
           python "$tmp/patch.py"
