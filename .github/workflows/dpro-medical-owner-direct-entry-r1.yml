@@ -1,0 +1,75 @@
+name: DPRO MEDICAL owner direct entry R1
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dpro-medical-owner-direct-entry-r1.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: medical-owner-direct-entry-r1
+  cancel-in-progress: false
+jobs:
+  apply:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Patch and verify MEDICAL product page only
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY_PATCH'
+          from pathlib import Path
+          import subprocess
+          from html.parser import HTMLParser
+          p=Path('systems/medical.html'); s=p.read_bytes().decode('utf-8'); original=s
+          base='https://dpromstk2000-lab.github.io/dpro-medical-standard/'
+          old=base+'medical-public-demo.html?role=owner&amp;preset=STANDARD'; url=base+'owner-demo.html'; tour=base+'medical-public-demo.html'
+          marker='<!-- DPRO MEDICAL OWNER DIRECT ENTRY R1 -->'
+          def rep(a,b,n=1):
+              global s
+              assert s.count(a)==n, f'Anchor mismatch: {a[:100]}'
+              s=s.replace(a,b)
+          if marker not in s:
+              assert subprocess.check_output(['git','hash-object',str(p)],text=True).strip()=='1c77c7cea253655085403bd0953652233bba8520','Baseline changed; review before applying'
+              for m in ['class="med-entry" data-entry-role="owner"','class="med-screen-link"']:
+                  rep(m+' href="'+old+'"',m+' href="'+url+'"')
+              rep('予約・患者管理・院内状況</span></a>','予約・患者管理・院内状況｜DEMOコード1234</span></a>')
+              rep('架空の医院・患者データによる公開体験です。管理コードの入力は不要です。','架空データ専用。医院管理PCはDEMOコード1234、その他の紹介DEMOはコード不要です。')
+              rep('<span class="med-preset-cta">医院管理DEMO ↗</span>','<span class="med-preset-cta">診療科別・管理画面の紹介DEMO ↗</span>',6)
+              rep('<a class="btn primary" href="'+tour+'" target="_blank" rel="noopener">30秒公開デモを体験 ↗</a>',marker+'<a class="btn primary" href="'+url+'" target="_blank" rel="noopener">医院管理DEMO（1234） ↗</a><a class="btn" href="'+tour+'" target="_blank" rel="noopener">30秒公開デモを体験 ↗</a>')
+              for tag in ['<section class="section" id="value">','<section class="section dark" id="experience">','<section class="final-cta">']:
+                  def section(t):
+                      i=t.index(tag);return t[i:t.index('</section>',i)+10]
+                  assert section(s)==section(original),tag
+          class Links(HTMLParser):
+              def __init__(self): super().__init__();self.links=[]
+              def handle_starttag(self,tag,attrs):
+                  if tag=='a':self.links.append(dict(attrs))
+          a=Links();a.feed(s)
+          assert sum(x.get('href')==url for x in a.links)==3
+          assert all(x.get('target')=='_blank' and 'noopener' in x.get('rel','') for x in a.links if x.get('href')==url)
+          assert len([x for x in a.links if x.get('class')=='med-entry'])==5
+          assert len([x for x in a.links if x.get('class')=='med-screen-link'])==5
+          assert {x['href'] for x in a.links if x.get('class')=='med-preset-link'}=={tour+'?role=owner&preset='+v for v in ['STANDARD','EYE','PEDIATRIC','ORTHO','BEAUTY','WOMEN']}
+          assert s.count('診療科別・管理画面の紹介DEMO ↗')==6
+          assert any(x.get('class')=='btn med-entry-tour' and x.get('href')==tour for x in a.links)
+          assert s.count(marker)==1
+          assert 'href="'+base+'owner.html"' not in s
+          p.write_bytes(s.encode('utf-8'))
+          print('PASS 3 direct owner DEMO links; six specialty previews; five role cards and original tour preserved')
+          PY_PATCH
+          git diff --check
+          git add -- systems/medical.html
+          if git diff --cached --quiet; then exit 0; fi
+          test "$(git diff --cached --name-only)" = "systems/medical.html"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'MEDICAL: direct independent owner DEMO entry'
+          git push origin HEAD:main
+      - name: Request Pages publication (verify separately)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo 'Explicit Pages request unavailable; verify automatic Pages run separately'
