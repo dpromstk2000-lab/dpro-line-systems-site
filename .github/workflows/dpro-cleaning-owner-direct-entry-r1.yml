@@ -1,0 +1,99 @@
+name: DPRO CLEANING owner direct entry R1
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dpro-cleaning-owner-direct-entry-r1.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: cleaning-owner-direct-entry-r1
+  cancel-in-progress: false
+jobs:
+  patch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Patch and verify CLEANING product page and mirror
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          from html.parser import HTMLParser
+          import subprocess
+
+          p=Path('systems/cleaning.html')
+          m=Path('systems/cleaning.html.txt')
+          base='211f3281823b7bc00c666a2d402c64d0bf54e337'
+          for f in (p,m):
+              assert subprocess.check_output(['git','hash-object',str(f)],text=True).strip()==base, f'Baseline changed: {f}'
+          original=p.read_bytes()
+          assert original==m.read_bytes()
+          s=original.decode('utf-8')
+          root='https://dpromstk2000-lab.github.io/dpro-cleaning-line-liff/'
+          old=root+'demo-guide.html?v=cleaning-18'
+          new=root+'owner-demo.html'
+          def rep(a,b,n=1):
+              global s
+              assert s.count(a)==n, f'Anchor count: {a[:120]} = {s.count(a)} expected {n}'
+              s=s.replace(a,b)
+          def link(label,cls='dpro-button dpro-button--primary',url=new):
+              return f'<a class="{cls}" href="{url}" target="_blank" rel="noopener">{label}</a>'
+          rep('<a class="dpro-button dpro-button--primary" href="#live">LIVE DEMO</a>',link('店舗管理DEMO（1234）'))
+          rep('<a class="dpro-button dpro-button--secondary" href="#live">LIVE DEMOへ</a>',link('店舗管理DEMO（1234）','dpro-button dpro-button--secondary'))
+          rep('<a class="dpro-button dpro-button--demo" href="#live">DEMO</a>',link('管理DEMO','dpro-button dpro-button--demo'))
+          rep('data-src="'+old+'"','data-src="'+new+'"',4)
+          rep('aria-label="お客様画面LIVEプレビュー"','aria-label="店舗管理画面LIVEプレビュー"')
+          rep('<h2>クリーニング向け LIVE DEMO</h2>','<h2>店舗・オーナー管理DEMO</h2>')
+          rep('ボタンを押すと、実際のデモ画面を操作できます。','架空データで店舗管理を体験。管理コード1234、メール登録不要。')
+          rep('<h3>クリーニング向け LIVE DEMO</h3>','<h3>店舗・オーナー管理DEMO</h3>')
+          rep('<h4>CLEANING LIVE DEMO</h4>','<h4>CLEANING OWNER DEMO</h4>')
+          rep('<div class="ps-live-links"><a class="dpro-button dpro-button--secondary" href="'+old+'" rel="noopener" target="_blank">別タブで開く</a></div>', '<div class="ps-live-links">'+link('店舗管理DEMO（1234）','dpro-button dpro-button--secondary')+link('従来の操作ガイド・画面一覧','dpro-button dpro-button--secondary',old)+'</div>')
+          roles=[('reception','店頭受付・注文管理','注文の検索・受付情報'),('staff','スタッフ作業工程','工程の模擬更新'),('handover','店舗iPad・受け渡し','受け渡し・売上の模擬反映'),('followup','未受取・長期保管','対応対象の確認'),('customers','顧客・会員証管理','架空の顧客検索・会員証表示例'),('settings','店舗設定','架空設定の保存'),('photo','品物写真・状態記録','機能の紹介・撮影なし'),('print','受付票・タグ','表示例・実発行なし')]
+          role_cards=''.join(f'<a class="clean-entry-card" href="{new}?view={key}" target="_blank" rel="noopener"><strong>{label}</strong><small>{desc}</small></a>' for key,label,desc in roles)
+          extra='<div class="clean-entry"><h3>見たい管理画面から直接体験</h3><p>すべて架空データ専用の管理DEMOです。管理コード1234。実際のLINE送信・写真撮影・決済は行いません。</p><div class="clean-entry-grid">'+role_cards+'</div></div>'
+          rep('</article></div></div></section><section aria-labelledby="connected-title"','</article></div>'+extra+'</div></section><section aria-labelledby="connected-title"')
+          rep('</style>','\n.clean-entry{margin-top:1.5rem;color:white}.clean-entry h3{margin:0 0 .35rem;font-size:1.3rem}.clean-entry p{color:#d0e7dd;margin:.3rem 0 1rem}.clean-entry-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem}.clean-entry-card{display:flex;flex-direction:column;gap:.35rem;background:#fff;color:#153d32;border:1px solid #d3e6dc;border-radius:12px;padding:1rem;min-width:0;text-decoration:none;overflow-wrap:anywhere}.clean-entry-card strong{font-size:1rem}.clean-entry-card small{color:#4e6d60;font-size:.8rem}.clean-entry-card:hover,.clean-entry-card:focus-visible{outline:3px solid #75d8aa;outline-offset:2px}@media(max-width:980px){.clean-entry-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.clean-entry-grid{grid-template-columns:1fr}}\n</style>')
+          class Parser(HTMLParser):
+              def __init__(self):
+                  super().__init__();self.links=[];self.previews=[];self.ids=[]
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  if tag=='a':self.links.append(a.get('href',''))
+                  if 'data-src' in a:self.previews.append(a['data-src'])
+                  if 'id' in a:self.ids.append(a['id'])
+          before=Parser();before.feed(original.decode('utf-8'))
+          after=Parser();after.feed(s)
+          assert after.links.count(new)==4
+          assert after.previews.count(new)==4
+          for key,_,_ in roles:assert after.links.count(new+'?view='+key)==1
+          assert old in after.links and old+'&tutorial=start' in after.links
+          # Preserve all non-demo destinations and section IDs.
+          from collections import Counter
+          old_links=Counter(before.links);new_links=Counter(after.links)
+          for url,n in old_links.items():
+              if url!='#live':assert new_links[url]>=n, f'Existing link lost: {url}'
+          assert Counter(before.ids)==Counter(after.ids)
+          assert s.count('5,500円')==original.decode('utf-8').count('5,500円')
+          for f in (p,m):f.write_bytes(s.encode('utf-8'))
+          assert p.read_bytes()==m.read_bytes()
+          print('PASS: 4 owner links, 4 previews, 8 isolated role views, existing links, section IDs, pricing and mirror preserved')
+          PY
+          git diff --check
+          git add -- systems/cleaning.html systems/cleaning.html.txt
+          test "$(git diff --cached --name-only | wc -l)" -eq 2
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'CLEANING: direct isolated owner demo and role entries'
+          git push origin HEAD:main
+      - name: Request Pages publication (verify separately)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/pages/builds || echo 'Automatic Pages publication will be checked separately'
