@@ -1,0 +1,74 @@
+name: DPRO PET CARE owner direct entry R1
+on:
+  push:
+    paths:
+      - '.github/workflows/dpro-vet-owner-direct-entry-r1.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+jobs:
+  entry:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch and verify PET CARE product page and mirror
+        run: |
+          python - <<'PY_PATCH'
+          from pathlib import Path
+          import subprocess
+          from html.parser import HTMLParser
+          p=Path('systems/pet-care.html')
+          m=Path('systems/pet-care.html.txt')
+          expected='d42673213f9e1a7da7d1fdbb2fea5672a62279cc'
+          for f in (p,m):
+           assert subprocess.check_output(['git','hash-object',str(f)],text=True).strip()==expected, f'source drift: {f}'
+          assert p.read_bytes()==m.read_bytes()
+          s=p.read_text(encoding='utf-8')
+          original=s
+          url='https://dpromstk2000-lab.github.io/DPRO-VET-QR/owner-demo.html'
+          def rep(a,b):
+           global s
+           assert s.count(a)==1, a
+           s=s.replace(a,b,1)
+          def owner(label,cls='pc-btn pc-btn--primary'):
+           return f'<a class="{cls}" data-vet-owner-demo="1" href="{url}" target="_blank" rel="noopener">{label}</a>'
+          rep('<a class="pc-btn pc-btn--primary" href="#integrated-live">統合LIVE DEMOを見る</a>',owner('病院・オーナー管理DEMO（1234）')+'<a class="pc-btn pc-btn--ghost" href="#integrated-live">統合LIVE DEMOを見る</a>')
+          rep('<a class="pc-btn pc-btn--ghost" href="#screens">実際の受付画面を見る</a>','<a class="pc-btn pc-btn--ghost" href="#screens">役割別の画面を見る</a>')
+          rep('<h2 id="screens-title">全体を見たあと、個別画面を確認。</h2>','<h2 id="screens-title">見たい画面から、すぐに体験。</h2>')
+          rep('<h3>病院管理向け</h3><p>病院共通設定、日時予約、統合システムチェックなど管理側の画面を確認。</p><div class="pc-actions">','<h3>病院・オーナー管理向け</h3><p>共通受付一覧・受付元別集計・診療進行を架空データで体験。メール登録不要、DEMOコード1234。外部連携・実際の予約登録・設定保存は行いません。</p><div class="pc-actions">'+owner('病院管理DEMOを開く'))
+          rep('<a class="pc-btn pc-btn--ghost" href="#integrated-live">統合DEMOを見る</a>',owner('病院管理DEMO（1234）','pc-btn pc-btn--line')+'<a class="pc-btn pc-btn--ghost" href="#integrated-live">統合DEMOを見る</a>')
+          rep('<a class="pc-btn pc-btn--primary" href="#integrated-live">DEMO</a>',owner('管理DEMO'))
+          # Keep the existing role screens, integrated demo, HP, pricing and collateral untouched.
+          class Audit(HTMLParser):
+           def __init__(self): super().__init__();self.links=[];self.demo=[];self.ids=[]
+           def handle_starttag(self,t,a):
+            d=dict(a)
+            if 'id' in d:self.ids.append(d['id'])
+            if t=='a' and 'href' in d:self.links.append(d['href'])
+            if d.get('data-vet-owner-demo')=='1':self.demo.append(d)
+          before=Audit();before.feed(original)
+          after=Audit();after.feed(s)
+          assert len(after.demo)==4 and all(x['href']==url and x['target']=='_blank' and x['rel']=='noopener' for x in after.demo)
+          assert set(before.ids)==set(after.ids)
+          from collections import Counter
+          old=Counter(before.links);new=Counter(after.links)
+          assert all(new[k]>=v for k,v in old.items() if k!='#integrated-live')
+          assert new['#integrated-live']>=1
+          assert all(new[k]==v for k,v in old.items() if k.startswith('https://') and k!=url)
+          for marker in ('5,500円','3,300円','1,100円','data-function-list','id="integrated-live"','id="tutorial-support"','data-src=','id="load-integrated-demo"'):
+           assert s.count(marker)==original.count(marker) and s.count(marker)>0,marker
+          p.write_text(s,encoding='utf-8');m.write_bytes(p.read_bytes())
+          print('PASS 4 owner demo links, 1234, existing role links, integrated preview, pricing, tutorial and exact mirror')
+          PY_PATCH
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- systems/pet-care.html systems/pet-care.html.txt
+          git diff --cached --quiet && exit 0
+          git commit -m 'PET CARE: direct isolated owner DEMO entry'
+          git push
+      - name: Request Pages publication (verify separately)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" || echo 'Pages build request unavailable; verify automatic Pages run.'
