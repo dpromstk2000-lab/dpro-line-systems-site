@@ -1,0 +1,156 @@
+name: DPRO NEW SYSTEMS 57-59 CATALOG STANDARD R1
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dpro-new-systems-57-59-catalog-r1.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: dpro-new-systems-57-59-catalog
+  cancel-in-progress: false
+jobs:
+  improve:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install QA tools
+        run: |
+          python -m pip install beautifulsoup4 playwright==1.57.0
+          python -m playwright install --with-deps chromium
+      - name: Patch and verify
+        run: |
+          set -euo pipefail
+          tmp=$(mktemp -d)
+          cat > "$tmp/patch.py" <<'PYCODE'
+          from pathlib import Path
+          import re
+          from bs4 import BeautifulSoup
+          from urllib.parse import urlsplit
+
+          rows=[
+           ('MAINTENANCE_57','dpro-maintenance-57-entry','MAINTENANCE #57','DPRO MAINTENANCE #57 公開DEMO','士業・企業支援 / 設備保守','設備保守・定期点検','施設・設備の台帳から、点検予定・結果・是正までをひとつに。',['施設・設備台帳と点検カレンダー','担当者・点検結果・履歴','是正・未完了・期限超過管理'],'maintenance.html','https://dpro-maintenance-r57-prod.dpromstk2000.workers.dev/try/','https://dpro-shop.com/systems/maintenance.html','guide-maintenance.html','flyer-maintenance.html'),
+           ('ORDER_58','dpro-order-58-entry','ORDER #58','DPRO ORDER #58 公開DEMO','士業・企業支援 / 卸売・法人取引','卸売受発注・担当者別管理','電話・FAXからの転記を減らす、発注・受注・承認・分納管理。',['購入者・営業・出荷・管理者の画面切替','発注・営業承認・分納','出荷・在庫確認・管理台帳'],'order.html','https://dpro-shop.com/order/demo.html','https://dpro-shop.com/systems/order.html','order.html#flow','flyer-order.html'),
+           ('CONSTRUCTION_59','dpro-construction-59-entry','CONSTRUCTION #59','DPRO CONSTRUCTION #59 製品情報','住まい・建築 / 専門工事','専門工事・現場管理','現場・工期・進捗・検査・是正を、使いやすく一元管理。',['現場一覧と工期カレンダー','進捗・変更履歴','検査・要是正・是正完了'],'systems/construction.html','demo-construction.html','https://dpro-shop.com/systems/construction.html','systems/construction.html#introduction','flyer-construction.html')]
+          start='<!-- DPRO_NEW_SYSTEMS_57_59_GROUP_START -->'
+          end='<!-- DPRO_NEW_SYSTEMS_57_59_GROUP_END -->'
+          def marker(key,side):return f'<!-- DPRO_{key}_CATALOG_LINK_{side} -->'
+          def card(r):
+           key,ident,code,aria,cat,title,desc,features,product,demo,official,guide,flyer=r
+           li=''.join(f'<li>{x}</li>' for x in features)
+           return f'''{marker(key,'START')}
+          <div id="{ident}" style="display:flex;min-width:0;scroll-margin-top:90px">
+           <article class="p36-system-card" aria-label="{aria}" style="width:100%;min-width:0">
+            <div class="p36-system-card__top"><span class="p36-code">{code}</span><span class="p36-available">DEMO公開中</span></div>
+            <p class="p36-system-card__category">{cat}</p>
+            <h3>{title}</h3><p class="p36-system-card__tagline">{desc}</p>
+            <ul class="p36-feature-list">{li}</ul>
+            <p class="p36-system-card__category">商用本番準備中 / 架空データDEMO・共通コード1234</p>
+            <div class="p36-card-actions">
+             <a class="is-product" href="{product}">製品ページを見る</a>
+             <a class="is-demo" href="{demo}" target="_blank" rel="noopener noreferrer">LIVE DEMO ↗</a>
+             <a class="is-official" href="{official}" target="_blank" rel="noopener noreferrer">DPRO SHOPで詳しく ↗</a>
+            </div>
+            <div class="p36-card-resource"><a class="is-proposal-link" href="{guide}">導入例・資料を見る →</a><a href="{flyer}" target="_blank" rel="noopener noreferrer">A4チラシ ↗</a></div>
+           </article>
+          </div>
+          {marker(key,'END')}'''
+          def replace(s):
+           for r in rows:
+            for side in ['START','END']:assert s.count(marker(r[0],side))==1, (r[0],side)
+           if start in s or end in s:
+            assert s.count(start)==s.count(end)==1
+            a=s.index(start);b=s.index(end)+len(end)
+           else:
+            a=s.index(marker(rows[0][0],'START'));b=s.index(marker(rows[-1][0],'END'))+len(marker(rows[-1][0],'END'))
+            region=s[a:b]
+            # Never remove other products or arbitrary content between the three entries.
+            remaining=region
+            for r in rows:
+             pat=re.escape(marker(r[0],'START'))+r'.*?'+re.escape(marker(r[0],'END'))
+             remaining,n=re.subn(pat,'',remaining,flags=re.S);assert n==1
+            assert not remaining.strip(), 'Unexpected content between product sections'
+           block=start+'''
+          <section id="dpro-new-systems-57-59" aria-label="新規システム・公開DEMO" style="margin-bottom:44px">
+           <div class="p36-catalog-head"><div><p class="p36-eyebrow">NEW SYSTEMS / #57–59 / PUBLIC DEMO</p><h2>新規システム｜公開LIVE DEMO</h2><p>架空データ・共通コード1234で操作を体験できます。商用本番は準備中です。既存55製品とは区別してご案内しています。</p></div></div>
+           <div class="p36-system-grid">
+          '''+ '\n'.join(card(r) for r in rows)+ '\n </div>\n</section>\n'+end
+           return s[:a]+block+s[b:]
+          def local_links():
+           for r in rows:
+            for u in r[-5:]:
+             x=urlsplit(u)
+             if x.scheme:continue
+             p=Path(x.path);assert p.is_file(),u
+             if x.fragment:assert BeautifulSoup(p.read_text(encoding='utf-8'),'html.parser').find(id=x.fragment),u
+          if __name__=='__main__':
+           local_links()
+           p=Path('systems.html');before=p.read_text(encoding='utf-8');after=replace(before)
+           assert replace(after)==after,'patch must be idempotent'
+           assert before.split('<div class="p36-system-grid" data-p36-catalog>',1)[1]==after.split('<div class="p36-system-grid" data-p36-catalog>',1)[1], 'existing catalog changed'
+           p.write_text(after,encoding='utf-8')
+
+          PYCODE
+          cat > "$tmp/qa.py" <<'PYCODE'
+          import functools,threading,http.server,json
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          from patch import rows
+          qa=Path('new-catalog-qa');qa.mkdir(exist_ok=True)
+          server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(Path.cwd())))
+          threading.Thread(target=server.serve_forever,daemon=True).start();base=f'http://127.0.0.1:{server.server_port}/'
+          results=[]
+          measure='''c=>{const g=c.querySelector('.p36-card-actions'),gr=g.getBoundingClientRect(),r=c.getBoundingClientRect(),a=[...g.querySelectorAll('a')],v=a.map(e=>e.getBoundingClientRect());return {grid:getComputedStyle(g).display==='grid',product_full:Math.abs(v[0].width-gr.width)<2,paired:Math.abs(v[1].top-v[2].top)<2,stacked:v[2].top>=v[1].bottom-1&&v[1].top>=v[0].bottom-1&&v.every(x=>Math.abs(x.width-gr.width)<2),inside:v.every(x=>x.left>=r.left-1&&x.right<=r.right+1&&x.bottom<=r.bottom+1),resource_visible:c.querySelector('.p36-card-resource').getBoundingClientRect().height>0,colors:a.map(e=>getComputedStyle(e).backgroundColor),text_colors:a.map(e=>getComputedStyle(e).color)}}'''
+          with sync_playwright() as pw:
+           b=pw.chromium.launch(args=['--no-sandbox']);p=b.new_page(viewport={'width':1440,'height':1100},device_scale_factor=1)
+           p.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base) else r.abort())
+           for width in [1440,768,414,390]:
+            p.set_viewport_size({'width':width,'height':1100});p.goto(base+'systems.html');p.wait_for_load_state('networkidle');p.evaluate('document.fonts.ready')
+            ref=p.locator('[data-p36-system-card][data-code="MEDICAL"]');assert ref.count()==1 and ref.is_visible()
+            assert p.locator('[data-p36-catalog] [data-p36-system-card]').count()==55
+            expected=ref.evaluate(measure);group=p.locator('#dpro-new-systems-57-59');assert group.locator('article').count()==3
+            boxes=[]
+            for r in rows:
+             c=p.locator('#'+r[1]+' article');assert c.count()==1 and c.is_visible();actual=c.evaluate(measure)
+             checks={'buttons':actual['grid'] and actual['product_full'],'responsive_match':actual['paired']==expected['paired'] and actual['stacked']==expected['stacked'] and (actual['paired'] or actual['stacked']),'colors_match':actual['colors']==expected['colors'] and actual['text_colors']==expected['text_colors'],'inside':actual['inside'],'resources':actual['resource_visible'] and c.locator('.p36-card-resource a').count()==2,'features':c.locator('.p36-feature-list li').count()==3,'links':c.locator('.p36-card-actions a, .p36-card-resource a').evaluate_all("a=>a.map(x=>x.getAttribute('href'))")==list(r[-5:])}
+             assert all(checks.values()),(width,r[2],checks);results.append({'width':width,'code':r[2],**checks});boxes.append(c.bounding_box())
+            if width==1440:assert max(x['y'] for x in boxes)-min(x['y'] for x in boxes)<2 and max(x['height'] for x in boxes)-min(x['height'] for x in boxes)<2
+            if width<=414:assert boxes[1]['y']>=boxes[0]['y']+boxes[0]['height']-1 and boxes[2]['y']>=boxes[1]['y']+boxes[1]['height']-1
+            group.screenshot(path=str(qa/f'catalog-{width}.png'))
+           p.set_viewport_size({'width':390,'height':844});external=[]
+           def block(r):
+            if r.request.url.startswith(base):r.continue_()
+            else:external.append(r.request.url);r.abort()
+           p.unroute('**/*');p.route('**/*',block);p.goto(base+'demo-construction.html');p.locator('#demoCode').fill('0000');p.locator('#loginForm button').click();assert p.locator('#loginError').inner_text().strip();assert not p.locator('#app').is_visible()
+           p.locator('#demoCode').fill('1234');p.locator('#loginForm button').click();assert p.locator('#app').is_visible() and not p.locator('#auth').is_visible();p.locator('[data-view="sites"]').click();assert p.get_by_text('進捗＋10％',exact=True).count()>0;assert not external,external
+           p.screenshot(path=str(qa/'construction-demo.png'));b.close()
+          server.shutdown();result={'catalog':results,'existing_cards':55,'construction_demo':{'invalid_code_rejected':True,'code1234':True,'site_navigation':True,'external_requests':0},'business_mutations':0};(qa/'RESULT.json').write_text(json.dumps(result,ensure_ascii=False,indent=2));print(json.dumps(result,ensure_ascii=False))
+
+          PYCODE
+          python "$tmp/patch.py"
+          python "$tmp/qa.py"
+          git diff --check
+          test -z "$(git diff --name-only | grep -vE '^systems.html$' || true)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: DPRO-NEW-SYSTEMS-57-59-CATALOG-QA
+          path: new-catalog-qa/
+          if-no-files-found: warn
+      - name: Commit verified catalog only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- systems.html
+          if ! git diff --cached --quiet; then git commit -m 'Unify DPRO new systems 57-59 catalog cards'; git push origin HEAD:main; fi
+      - name: Request Pages build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
