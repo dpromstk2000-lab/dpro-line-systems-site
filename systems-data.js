@@ -49,7 +49,7 @@
   {
     "code": "HAIR",
     "assetSlug": "hair",
-    "name": "美容室",
+    "name": "美容室・理容室（多機能版）",
     "category": "beauty_health",
     "systemPage": "systems/hair-salon.html",
     "lpUrl": "lp-hair.html",
@@ -58,10 +58,13 @@
     "demoUrl": "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/demo-guide.html",
     "status": "AVAILABLE",
     "verificationStatus": "VERIFIED",
-    "tagline": "LINE予約・来店受付から施術カルテ・再来店フォローまでを、一つの流れにつなぐ。",
-    "summary": "美容室向けに、LINE予約・再予約、写真付きメニュー、QR来店受付などの業務をまとめる業種特化型システム。",
+    "tagline": "予約から美容カルテ・薬剤写真・再来店までを一元化。",
+    "summary": "美容室・理容室向け。LINE予約、顧客管理、美容カルテ、薬剤・写真履歴、再来店フォローまでを一体管理。",
     "targets": [
-      "美容室"
+      "美容室",
+      "理容室",
+      "美容院",
+      "多機能版"
     ],
     "features": [
       "LINE予約・再予約",
@@ -336,7 +339,7 @@
   {
     "code": "SALON",
     "assetSlug": "salon",
-    "name": "美容サロン",
+    "name": "美容サロン（予約簡易版）",
     "category": "beauty_health",
     "systemPage": "systems/salon.html",
     "lpUrl": "lp-salon.html",
@@ -345,10 +348,14 @@
     "demoUrl": "https://dpromstk2000-lab.github.io/liff-salon-reserve/demo-guide.html",
     "status": "AVAILABLE",
     "verificationStatus": "VERIFIED",
-    "tagline": "LINE・電話・店頭予約からPC・iPadでの店舗管理までを、一つの流れにつなぐ。",
-    "summary": "美容サロン向けに、予約を1か所に集約、顧客カルテ、回数券などの業務をまとめる業種特化型システム。",
+    "tagline": "LINE・電話・店頭予約とスタッフ別予定をシンプルに管理。",
+    "summary": "美容室・理容室や小規模美容サロンの予約中心運用向け。LINE・電話・店頭予約、スタッフ別予定、PC・iPad管理を一元化。",
     "targets": [
-      "美容サロン"
+      "美容サロン",
+      "美容室",
+      "理容室",
+      "美容院",
+      "予約簡易版"
     ],
     "features": [
       "LINE予約",
