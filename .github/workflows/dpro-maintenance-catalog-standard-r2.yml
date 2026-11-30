@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   improve:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -24,7 +24,7 @@ jobs:
       - name: Install QA tools
         run: |
           python -m pip install 'qrcode[pil]' beautifulsoup4 zxing-cpp pymupdf playwright==1.57.0
-          python -m playwright install chromium
+          python -m playwright install --with-deps chromium
       - name: Patch and verify
         run: |
           set -euo pipefail
