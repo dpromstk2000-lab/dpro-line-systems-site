@@ -114,16 +114,20 @@ jobs:
            b=pw.chromium.launch(args=['--no-sandbox']);p=b.new_page(viewport={'width':1440,'height':1400},device_scale_factor=2)
            p.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base) else r.abort())
            catalog=[]
-           for width in [1440,390]:
+           for width in [1440,414,390]:
             p.set_viewport_size({'width':width,'height':1100});p.goto(base+'systems.html');p.wait_for_load_state('networkidle');p.evaluate('document.fonts.ready')
             c=p.locator('#dpro-maintenance-57-entry article');assert c.is_visible();assert c.locator('.p36-card-actions a').count()==3;assert c.locator('.p36-card-resource a').count()==2
             assert c.locator('.p36-card-resource a').last.get_attribute('href')=='flyer-maintenance.html'
-            layout=c.evaluate('''c=>{const a=[...c.querySelectorAll('.p36-card-actions a')].map(e=>e.getBoundingClientRect()),r=c.getBoundingClientRect(),g=c.querySelector('.p36-card-actions');return {grid:getComputedStyle(g).display==='grid',product_full:Math.abs(a[0].width-(a[2].right-a[1].left))<2,paired:Math.abs(a[1].top-a[2].top)<2,inside:a.every(x=>x.left>=r.left-1&&x.right<=r.right+1&&x.bottom<=r.bottom+1),resource_visible:c.querySelector('.p36-card-resource').getBoundingClientRect().height>0}}''')
-            assert all(layout.values()),layout;catalog.append({'width':width,**layout});c.screenshot(path=str(qa/f'catalog-{width}.png'))
+            ref=p.locator('[data-p36-system-card][data-code="MEDICAL"]');assert ref.count()==1 and ref.is_visible(), 'MEDICAL reference not visible'
+            measure='''c=>{const g=c.querySelector('.p36-card-actions'),gr=g.getBoundingClientRect(),r=c.getBoundingClientRect(),a=[...g.querySelectorAll('a')],v=a.map(e=>e.getBoundingClientRect());const paired=Math.abs(v[1].top-v[2].top)<2;return {grid:getComputedStyle(g).display==='grid',product_full:Math.abs(v[0].width-gr.width)<2,paired,stacked:v[2].top>=v[1].bottom-1&&v[1].top>=v[0].bottom-1&&v.every(x=>Math.abs(x.width-gr.width)<2),inside:v.every(x=>x.left>=r.left-1&&x.right<=r.right+1&&x.bottom<=r.bottom+1),resource_visible:c.querySelector('.p36-card-resource').getBoundingClientRect().height>0,colors:a.map(e=>getComputedStyle(e).backgroundColor),text_colors:a.map(e=>getComputedStyle(e).color)}}'''
+            actual=c.evaluate(measure);expected=ref.evaluate(measure)
+            layout={'grid':actual['grid'] and expected['grid'],'product_full':actual['product_full'] and expected['product_full'],'responsive_match':actual['paired']==expected['paired'] and actual['stacked']==expected['stacked'] and (actual['paired'] or actual['stacked']),'inside':actual['inside'],'resource_visible':actual['resource_visible'],'colors_match':actual['colors']==expected['colors'] and actual['text_colors']==expected['text_colors']}
+            c.screenshot(path=str(qa/f'catalog-{width}.png'));ref.screenshot(path=str(qa/f'medical-{width}.png'));print(json.dumps({'width':width,'maintenance':actual,'medical':expected,'checks':layout},ensure_ascii=False))
+            assert all(layout.values()),layout;catalog.append({'width':width,**layout})
            p.set_viewport_size({'width':1440,'height':1400});p.goto(base+'flyer-maintenance.html');p.evaluate('document.fonts.ready');p.wait_for_load_state('networkidle')
            def check_flyer():
             r=p.evaluate('''()=>{const rect=e=>e.getBoundingClientRect(),g=document.querySelector('.cta-grid'),u=document.querySelector('.official-url'),c=u.closest('.cta-card'),q=c.querySelector('.qr'),a=rect(c),x=rect(u),z=rect(q),f=rect(document.querySelector('.footer'));return {url_fits:u.scrollWidth<=u.clientWidth+1,url_inside:x.left>=a.left-1&&x.right<=a.right+1&&x.bottom<=a.bottom+1,qr_clear:z.bottom<=x.top+1,footer_clear:rect(g).bottom<=f.top+1,all_images:[...document.querySelectorAll('img')].every(i=>i.complete&&i.naturalWidth>0)}}''')
-            assert all(r.values()),r;return r
+            print(json.dumps({'flyer_layout':r,'viewport':p.viewport_size},ensure_ascii=False));assert all(r.values()),r;return r
            screen=check_flyer();p.locator('.paper').screenshot(path=str(qa/'screen.png'));assert set(urls)<=decode(qa/'screen.png')
            p.emulate_media(media='print');printed=check_flyer();p.pdf(path=str(qa/'flyer-maintenance.pdf'),prefer_css_page_size=True,print_background=True)
            p.emulate_media(media='screen');p.set_viewport_size({'width':390,'height':844});mobile=check_flyer();b.close()
