@@ -1,0 +1,156 @@
+name: DPRO MAINTENANCE CATALOG STANDARD R2
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dpro-maintenance-catalog-standard-r2.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: dpro-maintenance-catalog-standard-r2
+  cancel-in-progress: false
+jobs:
+  improve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install QA tools
+        run: |
+          python -m pip install 'qrcode[pil]' beautifulsoup4 zxing-cpp pymupdf playwright==1.57.0
+          python -m playwright install chromium
+      - name: Patch and verify
+        run: |
+          set -euo pipefail
+          tmp=$(mktemp -d)
+          cat > "$tmp/patch.py" <<'PYCODE'
+          from pathlib import Path
+          import re, io, base64
+          import qrcode
+          from bs4 import BeautifulSoup
+
+          base='https://dpromstk2000-lab.github.io/dpro-line-systems-site/'
+          demo='https://dpro-maintenance-r57-prod.dpromstk2000.workers.dev/try/'
+          official='https://dpro-shop.com/systems/maintenance.html'
+          urls=['https://lin.ee/YxJGXV6D','https://dpro-shop.com/',demo]
+          card='''<article class="p36-system-card" aria-label="DPRO MAINTENANCE #57 公開DEMO">
+            <div class="p36-system-card__top"><span class="p36-code">MAINTENANCE #57</span><span class="p36-available">DEMO公開中</span></div>
+            <p class="p36-system-card__category">士業・企業支援 / 設備保守</p>
+            <h3>設備保守・定期点検</h3>
+            <p class="p36-system-card__tagline">施設・設備の台帳から、点検予定・結果・是正までをひとつに。</p>
+            <ul class="p36-feature-list"><li>施設・設備台帳と点検カレンダー</li><li>担当者・点検結果・履歴</li><li>是正・未完了・期限超過管理</li></ul>
+            <p class="p36-system-card__category">商用本番準備中 / 架空データDEMO・共通コード1234</p>
+            <div class="p36-card-actions">
+             <a class="is-product" href="maintenance.html">製品ページを見る</a>
+             <a class="is-demo" href="https://dpro-maintenance-r57-prod.dpromstk2000.workers.dev/try/" target="_blank" rel="noopener noreferrer">LIVE DEMO ↗</a>
+             <a class="is-official" href="https://dpro-shop.com/systems/maintenance.html" target="_blank" rel="noopener noreferrer">DPRO SHOPで詳しく ↗</a>
+            </div>
+            <div class="p36-card-resource"><a class="is-proposal-link" href="guide-maintenance.html">導入例・資料を見る →</a><a href="flyer-maintenance.html" target="_blank" rel="noopener noreferrer">A4チラシ ↗</a></div>
+           </article>'''
+
+          def patch_catalog(s):
+              start='<!-- DPRO_MAINTENANCE_57_CATALOG_LINK_START -->'; end='<!-- DPRO_MAINTENANCE_57_CATALOG_LINK_END -->'
+              assert s.count(start)==s.count(end)==1
+              before,rest=s.split(start,1); target,after=rest.split(end,1)
+              new,n=re.subn(r'<article class="p36-system-card" aria-label="DPRO MAINTENANCE #57 公開DEMO">.*?</article>',lambda _:card,target,flags=re.S)
+              assert n==1
+              return before+start+new+end+after
+
+          def qr_data(url):
+              q=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,box_size=12,border=4);q.add_data(url);q.make(fit=True)
+              buf=io.BytesIO();q.make_image(fill_color='black',back_color='white').save(buf,format='PNG')
+              return 'data:image/png;base64,'+base64.b64encode(buf.getvalue()).decode()
+
+          css='''<style id="dpro-maintenance-catalog-flyer-r2">
+          .cta-grid{height:46mm;grid-template-columns:1fr 1.12fr 1fr}
+          .cta-card{padding:2mm;overflow:hidden;text-decoration:none;min-width:0}
+          .cta-card .qr{width:24mm;height:24mm;background:#fff;object-fit:contain;flex:none;display:block;image-rendering:pixelated}
+          .cta-card .bottom-tag{white-space:normal;overflow:visible;text-overflow:clip}
+          .cta-card .official-url-label{display:block;font-size:5.2pt;font-weight:900;color:#52766b;border-top:1px solid #d3e7de;padding-top:.7mm;line-height:1.2}
+          .cta-card .official-url{display:block;margin-top:.55mm;padding:.65mm 1mm;background:#e9f8f2;border:1px solid #b9e4d2;border-radius:1.5mm;color:#063f30;font-size:9.8pt;font-weight:900;white-space:nowrap;line-height:1.1;letter-spacing:-.025em}
+          </style>'''
+
+          def patch_flyer(s):
+              old=re.search(r'<div class="cta-grid">.*?(?=</section>\s*<footer)',s,re.S)
+              assert old, 'CTA block missing'
+              labels=[('01 / CONTACT','相談する。','LINEで相談。<br>業務や導入範囲を確認します。','SCAN TO CONTACT / LINE相談'),('02 / OFFICIAL SITE','詳しく見る。','公式サイトで導入内容・提供条件を確認。',''),('03 / LIVE DEMO','体験する。','架空データの操作体験。<br>共通コード <b>1234</b>','SCAN TO TRY DEMO / 1234')]
+              blocks=[]
+              for idx,(k,h,p,tag) in enumerate(labels):
+                  bottom=(f'<div class="official-url-label">OFFICIAL WEB ADDRESS / PCから直接アクセス</div><div class="official-url">{urls[idx]}</div>' if idx==1 else f'<div class="bottom-tag">{tag}</div>')
+                  blocks.append(f'<a class="cta-card{" primary" if idx==1 else ""}" href="{urls[idx]}" target="_blank" rel="noopener noreferrer"><div><small>{k}</small><h3>{h}</h3></div><div class="cta-content"><div class="cta-copy"><p>{p}</p></div><img class="qr" src="{qr_data(urls[idx])}" alt="{k} QRコード"></div>{bottom}</a>')
+              s=s[:old.start()]+'<div class="cta-grid">\n'+'\n'.join(blocks)+'\n</div>\n'+s[old.end():]
+              if 'id="dpro-maintenance-catalog-flyer-r2"' not in s:
+                  assert s.count('</head>')==1;s=s.replace('</head>',css+'\n</head>',1)
+              return s
+
+          def run_patch():
+              for name,fn in [('systems.html',patch_catalog),('flyer-maintenance.html',patch_flyer)]:
+                  path=Path(name);s=path.read_text(encoding='utf-8');new=fn(s);path.write_text(new,encoding='utf-8')
+              s=BeautifulSoup(Path('systems.html').read_text(),'html.parser');c=s.select_one('#dpro-maintenance-57-entry article');assert c and len(c.select('.p36-feature-list li'))==3
+              assert [x['href'] for x in c.select('.p36-card-actions a, .p36-card-resource a')]==['maintenance.html',demo,official,'guide-maintenance.html','flyer-maintenance.html']
+              for f in ['maintenance.html','guide-maintenance.html','flyer-maintenance.html']:assert Path(f).is_file()
+              f=BeautifulSoup(Path('flyer-maintenance.html').read_text(),'html.parser');assert [a['href'] for a in f.select('.cta-grid a')]==urls and f.select_one('.official-url').get_text()==urls[1]
+
+          if __name__=='__main__':run_patch()
+          PYCODE
+          cat > "$tmp/qa.py" <<'PYCODE'
+          import functools,threading,http.server,json
+          from pathlib import Path
+          from PIL import Image
+          import fitz,zxingcpp
+          from playwright.sync_api import sync_playwright
+          from patch import urls, demo, official
+          qa=Path('maintenance-card-qa');qa.mkdir(exist_ok=True)
+          server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(Path.cwd())))
+          threading.Thread(target=server.serve_forever,daemon=True).start();base=f'http://127.0.0.1:{server.server_port}/'
+          def decode(path):return {x.text for x in zxingcpp.read_barcodes(Image.open(path))}
+          with sync_playwright() as pw:
+           b=pw.chromium.launch(args=['--no-sandbox']);p=b.new_page(viewport={'width':1440,'height':1400},device_scale_factor=2)
+           p.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base) else r.abort())
+           catalog=[]
+           for width in [1440,390]:
+            p.set_viewport_size({'width':width,'height':1100});p.goto(base+'systems.html');p.wait_for_load_state('networkidle');p.evaluate('document.fonts.ready')
+            c=p.locator('#dpro-maintenance-57-entry article');assert c.is_visible();assert c.locator('.p36-card-actions a').count()==3;assert c.locator('.p36-card-resource a').count()==2
+            assert c.locator('.p36-card-resource a').last.get_attribute('href')=='flyer-maintenance.html'
+            layout=c.evaluate('''c=>{const a=[...c.querySelectorAll('.p36-card-actions a')].map(e=>e.getBoundingClientRect()),r=c.getBoundingClientRect(),g=c.querySelector('.p36-card-actions');return {grid:getComputedStyle(g).display==='grid',product_full:Math.abs(a[0].width-(a[2].right-a[1].left))<2,paired:Math.abs(a[1].top-a[2].top)<2,inside:a.every(x=>x.left>=r.left-1&&x.right<=r.right+1&&x.bottom<=r.bottom+1),resource_visible:c.querySelector('.p36-card-resource').getBoundingClientRect().height>0}}''')
+            assert all(layout.values()),layout;catalog.append({'width':width,**layout});c.screenshot(path=str(qa/f'catalog-{width}.png'))
+           p.set_viewport_size({'width':1440,'height':1400});p.goto(base+'flyer-maintenance.html');p.evaluate('document.fonts.ready');p.wait_for_load_state('networkidle')
+           def check_flyer():
+            r=p.evaluate('''()=>{const rect=e=>e.getBoundingClientRect(),g=document.querySelector('.cta-grid'),u=document.querySelector('.official-url'),c=u.closest('.cta-card'),q=c.querySelector('.qr'),a=rect(c),x=rect(u),z=rect(q),f=rect(document.querySelector('.footer'));return {url_fits:u.scrollWidth<=u.clientWidth+1,url_inside:x.left>=a.left-1&&x.right<=a.right+1&&x.bottom<=a.bottom+1,qr_clear:z.bottom<=x.top+1,footer_clear:rect(g).bottom<=f.top+1,all_images:[...document.querySelectorAll('img')].every(i=>i.complete&&i.naturalWidth>0)}}''')
+            assert all(r.values()),r;return r
+           screen=check_flyer();p.locator('.paper').screenshot(path=str(qa/'screen.png'));assert set(urls)<=decode(qa/'screen.png')
+           p.emulate_media(media='print');printed=check_flyer();p.pdf(path=str(qa/'flyer-maintenance.pdf'),prefer_css_page_size=True,print_background=True)
+           p.emulate_media(media='screen');p.set_viewport_size({'width':390,'height':844});mobile=check_flyer();b.close()
+          with fitz.open(qa/'flyer-maintenance.pdf') as d:
+           assert len(d)==1 and abs(d[0].rect.width-595.28)<3 and abs(d[0].rect.height-841.89)<3
+           d[0].get_pixmap(matrix=fitz.Matrix(3,3),alpha=False).save(qa/'print.png')
+          assert set(urls)<=decode(qa/'print.png');server.shutdown()
+          result={'catalog':catalog,'screen_layout':screen,'mobile_layout':mobile,'print_layout':printed,'screen_qr':sorted(decode(qa/'screen.png')),'print_qr':sorted(decode(qa/'print.png')),'a4_pages':1,'business_mutations':0}
+          (qa/'RESULT.json').write_text(json.dumps(result,ensure_ascii=False,indent=2));print(json.dumps(result,ensure_ascii=False))
+          PYCODE
+          python "$tmp/patch.py"
+          python "$tmp/qa.py"
+          git diff --check
+          test -z "$(git diff --name-only | grep -vE '^(systems.html|flyer-maintenance.html)$' || true)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: DPRO-MAINTENANCE-CATALOG-R2-QA
+          path: maintenance-card-qa/
+          if-no-files-found: warn
+      - name: Commit verified files only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- systems.html flyer-maintenance.html
+          if ! git diff --cached --quiet; then git commit -m 'DPRO MAINTENANCE catalog and flyer standard R2'; git push origin HEAD:main; fi
+      - name: Request Pages build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
