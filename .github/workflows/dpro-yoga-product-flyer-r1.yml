@@ -1,4 +1,4 @@
-name: DPRO YOGA product and flyer R1
+name: DPRO YOGA product and flyer R1 print QA fix
 on:
   push:
     branches: [main]
@@ -94,16 +94,27 @@ jobs:
             img=page.locator('.action-grid img').nth(i);raw=img.screenshot();decoded=det.detectAndDecode(cv2.imdecode(np.frombuffer(raw,np.uint8),0))[0];assert decoded==url,('screen QR',i,decoded)
            assert page.locator('.action-grid a').count()==3
            assert page.evaluate('''()=>[...document.querySelectorAll('.action-grid .action')].every(a=>a.scrollWidth<=a.clientWidth+1 && a.scrollHeight<=a.clientHeight+1)'''),'contact overflow'
-           page.emulate_media(media='print');page.pdf(path='flyer-yoga.pdf',format='A4',prefer_css_page_size=True,print_background=True);browser.close()
+           page.emulate_media(media='print')
+           geom=page.evaluate('''()=>{const r=s=>{const x=document.querySelector(s).getBoundingClientRect();return [x.left,x.top,x.right,x.bottom].map(v=>v*.75)};return {sheet:r('.sheet'),hero:r('.hero-photo'),footer:r('.footer'),contact:r('.contact'),qr:[...document.querySelectorAll('.action-grid img')].map(e=>{const x=e.getBoundingClientRect();return [x.left,x.top,x.right,x.bottom].map(v=>v*.75)}),clip:getComputedStyle(document.querySelector('.hero-photo')).overflow}}''')
+           assert geom['clip']=='hidden' and geom['contact'][3]<=geom['footer'][1]+.5,('print contact/footer overlap',geom)
+           page.pdf(path='flyer-yoga.pdf',format='A4',prefer_css_page_size=True,print_background=True);browser.close()
           with fitz.open('flyer-yoga.pdf') as doc:
            assert len(doc)==1,('PDF page count',len(doc));page=doc[0];assert abs(page.rect.width-595.28)<2 and abs(page.rect.height-841.89)<2
-           decoded=set()
-           for info in page.get_image_info():
-            rect=fitz.Rect(info['bbox']);assert page.rect.contains(rect),('image clipped',rect)
-            if .8<=rect.width/max(rect.height,1)<=1.2:
-             pix=page.get_pixmap(matrix=fitz.Matrix(5,5),clip=rect,alpha=False);im=cv2.cvtColor(np.frombuffer(pix.samples,np.uint8).reshape(pix.height,pix.width,pix.n),cv2.COLOR_RGB2GRAY);result=det.detectAndDecode(im)[0]
-             if result:decoded.add(result)
-           assert decoded==set(urls),('PDF QR decode',decoded)
+           bounds=page.rect+(-.5,-.5,.5,.5)
+           for key in ['sheet','hero','contact','footer']:
+            assert bounds.contains(fitz.Rect(geom[key])),('visible print frame clipped',key,geom[key])
+           hero=fitz.Rect(geom['hero']);images=page.get_image_info();hero_candidates=[fitz.Rect(i['bbox']) for i in images if (fitz.Rect(i['bbox'])&hero).get_area()>=hero.get_area()*.95]
+           assert len(hero_candidates)==1,('hero photo missing or insufficient coverage',hero_candidates)
+           # object-fit:cover can place the raw image outside the page. The overflow:hidden frame is the visible region.
+           hp=page.get_pixmap(matrix=fitz.Matrix(2,2),clip=hero,alpha=False);hi=np.frombuffer(hp.samples,np.uint8).reshape(hp.height,hp.width,hp.n);assert hi.std()>8,'hero photo appears blank'
+           for i,(coords,url) in enumerate(zip(geom['qr'],urls)):
+            rect=fitz.Rect(coords);assert bounds.contains(rect),('QR clipped',i,rect)
+            candidates=[fitz.Rect(x['bbox']) for x in images if (fitz.Rect(x['bbox'])&rect).get_area()>=rect.get_area()*.95 and .95<=fitz.Rect(x['bbox']).width/max(rect.width,1)<=1.05 and .95<=fitz.Rect(x['bbox']).height/max(rect.height,1)<=1.05]
+            assert len(candidates)==1,('QR image geometry',i,candidates)
+            qrrect=candidates[0];assert bounds.contains(qrrect),('PDF QR image clipped',i,qrrect)
+            pix=page.get_pixmap(matrix=fitz.Matrix(5,5),clip=qrrect,alpha=False);im=cv2.cvtColor(np.frombuffer(pix.samples,np.uint8).reshape(pix.height,pix.width,pix.n),cv2.COLOR_RGB2GRAY)
+            assert det.detectAndDecode(im)[0]==url,('PDF QR decode',i)
+           print('PASS: visible photo frame and QR rectangles within A4; contact and footer do not overlap')
            assert 'DPRO SHOP' in page.get_text(),'PDF footer/official text absent'
           print('PASS: three screen QR and three PDF QR, one A4 page, approved pricing unchanged')
           PY
