@@ -1,0 +1,133 @@
+name: DPRO PHOTO product direct entries and flyer R1
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dpro-photo-product-flyer-r1.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: dpro-shared-product-site-write
+  cancel-in-progress: false
+jobs:
+  patch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare browser verification
+        run: |
+          python -m pip install playwright qrcode[pil] opencv-python-headless pymupdf numpy
+          python -m playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+      - name: Guarded patch and verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          from collections import Counter
+          from html.parser import HTMLParser
+          from urllib.request import urlopen
+          import subprocess,re,base64,io,qrcode,cv2,numpy as np,fitz
+          from playwright.sync_api import sync_playwright
+          BASE='https://dpromstk2000-lab.github.io/dpro-photo-studio-line/'
+          ROOT=BASE+'owner-demo.html';OLD=BASE+'owner.html?demo=1&v=STUDIO-11'
+          VIEWS=[('home','オーナー管理','今日の撮影と業務全体'),('calendar','撮影予約カレンダー','月・週・日表示'),('reservations','撮影予約一覧','変更・取消・進行'),('booking','電話・店頭予約','架空データの受付'),('today','今日の撮影','受付・撮影進行'),('customers','顧客・撮影対象者','撮影履歴'),('record','撮影カルテ','撮影記録と引継ぎ'),('post','セレクト・納品','撮影後の進捗'),('tasks','タスク・再注文','未完了・期限超過'),('followup','顧客フォロー','成長・再来店案内'),('plans','撮影プラン・料金','プランと所要時間'),('settings','店舗設定','営業時間・休業日'),('staff','受付・スタッフ','当日進行'),('customer','お客様予約','撮影希望・予約'),('member','お客様マイページ','予約・納品・再注文'),('system','SYSTEM CHECK','独立DEMOの確認'),('guide','操作ガイド','主要操作の流れ')]
+          expected={'systems/photo-studio.html':'6ffe287fc9842796be1e9077105f9f6b70acdcfc','systems/photo-studio.html.txt':'f18778757ee8c259db4d150bca5af9dbc1d441b2','lp-photo.html':'8daa8633df906f6f47bf2845fa30d2a87bfc6e23','flyer-photo.html':'b01969be4a24868fb94cef645c5d5e269778c380','flyer-photo.pdf':'2a51318966f9feebcc4dbb73c37858f80c06eabd'}
+          for f,h in expected.items():assert subprocess.check_output(['git','hash-object',f],text=True).strip()==h,'Baseline changed: '+f
+          with urlopen(ROOT,timeout=30) as response:demo=response.read(1000000).decode();assert response.status==200
+          assert 'DPRO PHOTO｜写真館管理 公開DEMO' in demo and "connect-src 'none'" in demo and '1234' in demo
+          for k,_,_ in VIEWS:assert re.search(r'\b'+k+r":'",demo),k
+          class Parser(HTMLParser):
+           def __init__(self):super().__init__();self.links=[];self.previews=[];self.ids=[]
+           def handle_starttag(self,t,attrs):
+            a=dict(attrs)
+            if t=='a':self.links.append(a.get('href',''))
+            for k in ('data-src','data-url'):
+             if k in a:self.previews.append(a[k])
+            if 'id' in a:self.ids.append(a['id'])
+          def parse(s):p=Parser();p.feed(s);return p
+          def one(s,a,b):assert s.count(a)==1,(a[:90],s.count(a));return s.replace(a,b)
+          def prices(s):return Counter(re.findall(r'(?:5,500|3,300|1,100)円',s))
+          css='''<style id="photo-entry-r1-style">.photo-entry-r1{margin-top:1.25rem;padding:1.1rem;border:1px solid rgba(255,255,255,.2);border-radius:1rem;background:rgba(255,255,255,.06);color:white}.photo-entry-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin-top:1rem}.photo-entry-card{display:block;padding:.85rem;border:1px solid #a9c9ba;background:#f4faf7;border-radius:.7rem;color:#143e2c!important;text-decoration:none!important;min-width:0;overflow-wrap:anywhere}.photo-entry-card strong,.photo-entry-card small{display:block}.photo-entry-card small{color:#526c60}.photo-entry-card:hover,.photo-entry-card:focus-visible{outline:2px solid #47c38c}@media(max-width:800px){.photo-entry-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:460px){.photo-entry-grid{grid-template-columns:1fr}}</style>'''
+          cards=''.join(f'<a class="photo-entry-card" href="{ROOT}?view={k}" target="_blank" rel="noopener"><strong>{n}</strong><small>{d}</small></a>' for k,n,d in VIEWS)
+          panel='<div class="photo-entry-r1" id="photo-entry-r1"><h3>体験したい業務を選ぶ</h3><p>管理・受付DEMOコード：<strong>1234</strong>。架空データ専用の模擬操作です。本番API・DB・実写真・LINE送信には接続しません。再読み込みで初期化します。既存の高度な撮影条件・外部連携・スタッフ個別認証は本DEMOの対象外です。</p><div class="photo-entry-grid">'+cards+'</div></div>'
+          for path in ['systems/photo-studio.html','systems/photo-studio.html.txt']:
+           p=Path(path);before=p.read_text();s=before;assert s.count(OLD.replace('&','&amp;'))==5
+           s=s.replace(OLD.replace('&','&amp;'),ROOT);s=s.replace(BASE+'index.html?demo=1&amp;tutorial=1',ROOT+'?view=customer').replace('>First10を開始</a>','>お客様予約DEMOを開始</a>');s=one(s,'>別タブで開く</a>','>管理DEMOを開く（1234）</a>');s=one(s,'</style></head>','</style>'+css+'</head>');anchor='</article></div></div></section><section class="dpro-section master-section" data-master-section="8"';s=one(s,anchor,'</article></div>'+panel+'</div></section><section class="dpro-section master-section" data-master-section="8"')
+           b,a=parse(before),parse(s);mapping={OLD:ROOT,BASE+'index.html?demo=1&tutorial=1':ROOT+'?view=customer'};links=Counter(mapping.get(x,x) for x in b.links);links.update(ROOT+'?view='+k for k,_,_ in VIEWS);assert Counter(a.links)==links;assert Counter(a.previews)==Counter(mapping.get(x,x) for x in b.previews);assert Counter(a.ids)==Counter(b.ids)+Counter(['photo-entry-r1','photo-entry-r1-style']);assert prices(s)==prices(before);p.write_text(s);print('PASS product target-only 17 shortcuts',path)
+          p=Path('lp-photo.html');before=p.read_text();s=before;mapping={BASE+f'{f}.html?demo=1&v=STUDIO-11':ROOT+'?view='+v for f,v in [('owner','home'),('index','customer'),('member','member'),('owner-ipad','staff'),('staff','staff')]}
+          for old,new in mapping.items():assert old in s or old.replace('&','&amp;') in s;s=s.replace(old,new).replace(old.replace('&','&amp;'),new)
+          s=one(s,'現在のPHOTO実画面で確認できます。','架空データ専用の操作DEMOで確認できます。管理・受付コード1234。実予約・実写真・LINE送信・本番APIには接続しません。');b,a=parse(before),parse(s);assert Counter(a.links)==Counter(mapping.get(x,x) for x in b.links);assert Counter(a.previews)==Counter(mapping.get(x,x) for x in b.previews);assert Counter(a.ids)==Counter(b.ids);assert prices(s)==prices(before);p.write_text(s);print('PASS LP role links and approved price')
+          p=Path('flyer-photo.html');before=p.read_text();s=before;urls=['https://lin.ee/YxJGXV6D','https://dpro-shop.com/',ROOT];alts=['LINE公式QR','DPRO SHOP公式サイトQR','写真館DEMO QR'];det=cv2.QRCodeDetector()
+          for alt,url in zip(alts,urls):
+           qr=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,box_size=12,border=4);qr.add_data(url);qr.make(fit=True);buf=io.BytesIO();qr.make_image(fill_color='black',back_color='white').save(buf,format='PNG');raw=buf.getvalue();assert det.detectAndDecode(cv2.imdecode(np.frombuffer(raw,np.uint8),0))[0]==url
+           pattern=r'(<img src=")data:image/png;base64,[^"]+(" alt="'+re.escape(alt)+r'")';s,n=re.subn(pattern,lambda m:m[1]+'data:image/png;base64,'+base64.b64encode(raw).decode()+m[2],s);assert n==1,(alt,n)
+          for cls,url in zip(['line','site','demo'],urls):
+           pat=r'<article class="action-card '+cls+r'">([\s\S]*?)</article>'
+           def rep(m):
+            body=m[1]
+            if cls=='site':
+             x=re.search(r'<div class="site-url">[^<]+</div>',body);assert x;body=body[:x.start()]+body[x.end():]+x[0]
+            if cls=='demo':body=body.replace('写真館PC管理の実画面で、予約から撮影後までの操作感を確認。','架空データで予約・撮影後の操作を体験。コード1234。')
+            return f'<a class="action-card {cls}" href="{url}" target="_blank" rel="noopener">{body}</a>'
+           s,n=re.subn(pat,rep,s);assert n==1,cls
+          s=s.replace('DEMO: '+OLD,'DEMO: '+ROOT)
+          css='''<style id="photo-flyer-qr-r1">.action-card{grid-template-columns:minmax(0,1fr) 24mm!important;gap:1mm!important;padding:1.45mm!important;text-decoration:none;color:inherit;align-content:center;min-height:36mm!important}.action-qr img{width:24mm!important;height:24mm!important;image-rendering:pixelated;background:#fff}.action-card h4{font-size:2.9mm;white-space:normal}.action-card .action-kicker{font-size:1.45mm;gap:.7mm}.action-card .action-note,.action-card .site-url-label{font-size:1.3mm}.action-card.site .site-url{grid-column:1/-1;margin:0;font-size:3.65mm;letter-spacing:-.045em;text-align:center;padding:.8mm 1mm}.action-card.site .action-copy{grid-row:1}.action-card.site .action-qr{grid-row:1}.action-card .qmini{font-size:1.25mm}.action-card .qlabel{font-size:2mm}.action-card .site-url-label{display:none}.hero{height:73mm}.main{padding-top:4mm}.feature{min-height:24.5mm}.cost-check,.price,.ecosystem{margin-top:2.6mm}</style>'''
+          s=one(s,'</head>',css+'</head>');assert prices(s)==prices(before);assert re.search(r'<div class="hero-photo">[\s\S]*?</div>',before) is not None or 'hero-photo' in before;assert 'window.print' in s
+          # The actual rendered flyer (not the un-clipped PDF source-image bounds) is checked.
+          with sync_playwright() as pw:
+           browser=pw.chromium.launch(args=['--no-sandbox']);page=browser.new_page(viewport={'width':1200,'height':1400},device_scale_factor=2);page.route('**/*',lambda route:route.abort());page.set_content(s,wait_until='load');page.locator('.action-grid img').first.wait_for();assert page.locator('.action-grid img').count()==3
+           assert page.locator('.hero-photo img').evaluate('(e)=>e.complete && e.naturalWidth>0 && e.naturalHeight>0'),'hero image not loaded'
+           for i,url in enumerate(urls):
+            img=page.locator('.action-grid img').nth(i);raw=img.screenshot();decoded=det.detectAndDecode(cv2.imdecode(np.frombuffer(raw,np.uint8),0))[0];assert decoded==url,('screen QR',i,decoded)
+           assert page.locator('.action-grid a').count()==3
+           assert page.locator('.site-url').evaluate('(e)=>e.scrollWidth<=e.clientWidth+1'),'official URL clipped'
+           assert page.evaluate('''()=>[...document.querySelectorAll('.action-grid .action-card')].every(a=>a.scrollWidth<=a.clientWidth+1 && a.scrollHeight<=a.clientHeight+1)'''),'contact overflow'
+           page.emulate_media(media='print');geom=page.evaluate('''()=>{const r=s=>{const x=document.querySelector(s).getBoundingClientRect();return [x.left,x.top,x.right,x.bottom].map(v=>v*.75)};return {sheet:r('.sheet'),hero:r('.hero-photo'),footer:r('.footer'),contact:r('.contact'),qr:[...document.querySelectorAll('.action-grid img')].map(e=>{const x=e.getBoundingClientRect();return [x.left,x.top,x.right,x.bottom].map(v=>v*.75)}),clip:getComputedStyle(document.querySelector('.hero-photo')).overflow}}''')
+           assert geom['clip']=='hidden' and geom['contact'][3]<=geom['footer'][1]+.5,('print contact/footer overlap',geom)
+           page.pdf(path='flyer-photo.pdf',format='A4',prefer_css_page_size=True,print_background=True);browser.close()
+          with fitz.open('flyer-photo.pdf') as doc:
+           assert len(doc)==1,('PDF page count',len(doc));page=doc[0];assert abs(page.rect.width-595.28)<2 and abs(page.rect.height-841.89)<2
+           bounds=page.rect+(-.5,-.5,.5,.5)
+           for key in ['sheet','hero','contact','footer']:assert bounds.contains(fitz.Rect(geom[key])),('visible print frame clipped',key,geom[key])
+           hero=fitz.Rect(geom['hero']);hp=page.get_pixmap(matrix=fitz.Matrix(2,2),clip=hero,alpha=False);hi=np.frombuffer(hp.samples,np.uint8).reshape(hp.height,hp.width,hp.n);assert hi.std()>8,'hero photo appears blank'
+           images=page.get_image_info()
+           for i,(coords,url) in enumerate(zip(geom['qr'],urls)):
+            rect=fitz.Rect(coords);assert bounds.contains(rect),('QR clipped',i,rect)
+            candidates=[fitz.Rect(x['bbox']) for x in images if (fitz.Rect(x['bbox'])&rect).get_area()>=rect.get_area()*.90 and .90<=fitz.Rect(x['bbox']).width/max(rect.width,1)<=1.10 and .90<=fitz.Rect(x['bbox']).height/max(rect.height,1)<=1.10]
+            decoded=set()
+            for qrrect in [rect]+candidates:
+             if not bounds.contains(qrrect):continue
+             for pad in (0,1,2):
+              region=(qrrect+(-pad,-pad,pad,pad))&page.rect
+              for scale in (5,4,6,8):
+               pix=page.get_pixmap(matrix=fitz.Matrix(scale,scale),clip=region,alpha=False);im=cv2.cvtColor(np.frombuffer(pix.samples,np.uint8).reshape(pix.height,pix.width,pix.n),cv2.COLOR_RGB2GRAY);result=det.detectAndDecode(im)[0]
+               if result:decoded.add(result)
+               if url in decoded:break
+              if url in decoded:break
+             if url in decoded:break
+            assert decoded=={url},('PDF QR decode',i,decoded);print('PASS PDF QR',i,url)
+           assert 'DPRO SHOP' in page.get_text(),'PDF footer/official text absent'
+          print('PASS three screen QR and three PDF QR, A4 one page, visible frames and approved pricing')
+          p.write_text(s)
+          PY
+          git diff --check
+          git add -- systems/photo-studio.html systems/photo-studio.html.txt lp-photo.html flyer-photo.html flyer-photo.pdf
+          test "$(git diff --cached --name-only | wc -l)" -eq 5
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'PHOTO: role direct entries and verified A4 QR R1'
+          git push origin HEAD:main
+      - name: Request Pages publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/pages/builds || echo 'Pages publication requires separate confirmation'
