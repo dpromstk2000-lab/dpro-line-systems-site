@@ -517,7 +517,7 @@
     "lpUrl": "lp-estate.html",
     "flyerHtml": "flyer-estate.html",
     "flyerPdf": "flyer-estate.pdf",
-    "demoUrl": "https://dpromstk2000-lab.github.io/dpro-estate-line-liff/demo-guide.html",
+    "demoUrl": "https://dpromstk2000-lab.github.io/dpro-estate-line-liff/owner-demo.html",
     "status": "AVAILABLE",
     "verificationStatus": "VERIFIED",
     "tagline": "希望条件・物件候補から再相談・内見後フォローまでを、一つの流れにつなぐ。",
