@@ -1,0 +1,171 @@
+name: DPRO GYM product direct entries R1
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dpro-gym-product-entry-r1.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: dpro-gym-product-entry-r1
+  cancel-in-progress: false
+jobs:
+  verify-and-patch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Validate published demo and patch only GYM
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/gym-product-r1
+          cat > /tmp/gym-product-r1/patch.py <<'GYM_PATCH'
+          from pathlib import Path
+          from collections import Counter
+          from html.parser import HTMLParser
+          import subprocess,re,json,sys
+          ROOT='https://dpromstk2000-lab.github.io/liff-gym-demo/dashboard-demo.html'
+          OLD='https://dpromstk2000-lab.github.io/liff-gym-demo/dashboard.html?demo=1&amp;v=gym-next-10'
+          OLD_GUIDE='https://dpromstk2000-lab.github.io/liff-gym-demo/demo-guide.html'
+          GUIDE='https://dpromstk2000-lab.github.io/liff-gym-demo/guide-center.html'
+          TUTORIAL='https://dpromstk2000-lab.github.io/liff-gym-demo/tutorial.html?mode=start'
+          VIEWS=[('today','今日やること','承認待ち・相談・期限到来の確認'),('calendar','予約カレンダー','月間の予約状況・日付別の予約'),('reservations','予約・受付管理','電話・店頭予約、来店・開始・完了'),('customers','会員・回数券管理','会員情報、残回数、セッション履歴'),('trials','体験・入会・プラン','体験結果、入会処理、プラン設定'),('followups','継続フォロー','期限・残回数、LINE文面コピー'),('inquiries','相談・連絡','未対応相談と対応状況'),('settings','施設設定','営業時間、定休日、予約枠'),('trainers','担当トレーナー','架空の担当者一覧（編集なし）'),('history','操作履歴','模擬処理の履歴確認'),('system','SYSTEM CHECK','模擬API・安全設定確認'),('guide','操作ガイド','管理DEMOの操作手順')]
+          ANCHOR='</article></div></div></section><section class="dpro-section master-section" data-master-section="8" id="connected"'
+          STYLE='''<style id="gym-owner-entry-r1-style">.gym-entry-r1{margin-top:1.25rem;padding:1.1rem;border:1px solid #c9ded5;border-radius:1rem;background:#edf7f2;color:#173129}.gym-entry-r1 h3{margin:0 0 .5rem;color:#123a2a}.gym-entry-r1 p{line-height:1.65;margin:.5rem 0 1rem;color:#31594b}.gym-entry-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:.7rem}.gym-entry-card{display:flex;flex-direction:column;gap:.35rem;min-width:0;min-height:80px;padding:.85rem;border-radius:.8rem;background:#fff;color:#16392b;text-decoration:none;border:1px solid #c6ded3;overflow-wrap:anywhere}.gym-entry-card strong{font-size:1rem}.gym-entry-card small{font-size:.82rem;color:#395a4d;line-height:1.5}.gym-entry-card:hover,.gym-entry-card:focus-visible{outline:3px solid #19865b;outline-offset:2px}</style>'''
+          CARDS=''.join(f'<a class="gym-entry-card" href="{ROOT}?view={key}" target="_blank" rel="noopener"><strong>{title}</strong><small>{detail}</small></a>' for key,title,detail in VIEWS)
+          PANEL='<div class="gym-entry-r1" id="gym-owner-entry-r1"><h3>体験したい業務を選ぶ</h3><p>管理DEMOコード：<strong>1234</strong>。架空データ専用の管理画面です。実際の予約・LINE送信・決済・本番保存は行いません。再読み込みで初期化されます。スタッフ・受付・会員側の独立DEMOは別途整備中です。</p><div class="gym-entry-grid">'+CARDS+'</div></div>'
+          def replace(s,a,b,n=1):
+           assert s.count(a)==n,(a[:120],s.count(a),n)
+           return s.replace(a,b)
+          class Parser(HTMLParser):
+           def __init__(self):super().__init__();self.ids=[];self.links=[];self.previews=[]
+           def handle_starttag(self,tag,attrs):
+            a=dict(attrs)
+            if 'id' in a:self.ids.append(a['id'])
+            if tag=='a' and 'href' in a:self.links.append(a['href'])
+            if 'data-src' in a:self.previews.append(a['data-src'])
+          def parse(s):
+           p=Parser();p.feed(s);return p
+          def product(original):
+           s=replace(original,OLD,ROOT,5)
+           s=replace(s,'<h3>パーソナルジム LIVE DEMO</h3>','<h3>パーソナルジム｜管理 LIVE DEMO</h3>')
+           s=replace(s,'>別タブで開く</a>','>管理DEMOを開く（1234）</a>')
+           s=replace(s,'href="'+GUIDE+'"','href="'+ROOT+'?view=guide"')
+           s=replace(s,'href="'+TUTORIAL+'"','href="'+ROOT+'?view=today"')
+           s=replace(s,'>チュートリアル開始</a>','>最初の画面を体験</a>')
+           s=replace(s,'</style></head>','</style>'+STYLE+'</head>')
+           s=replace(s,ANCHOR,'</article></div>'+PANEL+'</div></section><section class="dpro-section master-section" data-master-section="8" id="connected"')
+           b,a=parse(original),parse(s);old=OLD.replace('&amp;','&');expected=Counter(b.links)
+           for src,dst in [(old,ROOT),(GUIDE,ROOT+'?view=guide'),(TUTORIAL,ROOT+'?view=today')]:expected[dst]+=expected.pop(src,0)
+           for key,_,_ in VIEWS:expected[ROOT+'?view='+key]+=1
+           assert Counter(a.links)==expected,'Existing links modified unexpectedly'
+           exp=Counter(b.previews);exp[ROOT]+=exp.pop(old,0);assert Counter(a.previews)==exp
+           assert Counter(a.ids)==Counter(b.ids)+Counter(['gym-owner-entry-r1','gym-owner-entry-r1-style'])
+           assert len(a.ids)==len(set(a.ids))
+           for token in ['5,500円','3,300円','1,100円','../flyer-gym.html','../flyer-gym.pdf','DPRO_TUTORIAL_GYM_QUICK_START_V1.0.pdf','DPRO_TUTORIAL_GYM_DETAILED_MANUAL_V1.0.pdf']:
+            assert original.count(token)==s.count(token),token
+           return s
+          def catalog(s):
+           # Match one GYM entry only; preserve all bytes outside it, even if another product has just changed.
+           matches=list(re.finditer(r'(?m)^  \{\s*\n\s*"code": "GYM",[\s\S]*?^  \}',s));assert len(matches)==1,'GYM entry ambiguous'
+           m=matches[0];block=m.group();obj=json.loads(block)
+           assert obj['code']=='GYM' and obj['assetSlug']=='gym' and obj['systemPage']=='systems/gym.html' and obj['demoUrl']==OLD_GUIDE
+           new=replace(block,'"demoUrl": "'+OLD_GUIDE+'"','"demoUrl": "'+ROOT+'"')
+           after=json.loads(new);assert after=={**obj,'demoUrl':ROOT}
+           return s[:m.start()]+new+s[m.end():]
+          def lp(s):
+           new=replace(s,OLD,ROOT,4)
+           assert new.count('5,500円')==s.count('5,500円')
+           return new
+          if __name__=='__main__':
+           p=Path('systems/gym.html');m=Path('systems/gym.html.txt');l=Path('lp-gym.html');c=Path('systems-data.js')
+           for f,sha in [(p,'5bf5dcc19fd4b4361da510f66970cc74938ba24c'),(m,'5bf5dcc19fd4b4361da510f66970cc74938ba24c'),(l,'c2337e6d7a12e4905bf803d52b53c87e4b6a5a86')]:
+            assert subprocess.check_output(['git','hash-object',str(f)],text=True).strip()==sha,f'Baseline changed: {f}. Stop without overwrite.'
+           original=p.read_text(encoding='utf-8');assert p.read_bytes()==m.read_bytes()
+           outputs={p:product(original),m:product(original),l:lp(l.read_text(encoding='utf-8')),c:catalog(c.read_text(encoding='utf-8'))}
+           for f,s in outputs.items():f.write_text(s,encoding='utf-8')
+           assert p.read_bytes()==m.read_bytes()
+           print('PASS: 12 direct entries, price/manuals/section IDs/link preservation, product mirror, GYM-only catalog and LP owner links')
+          GYM_PATCH
+          cat > /tmp/gym-product-r1/verify.py <<'GYM_VERIFY'
+          from urllib.request import urlopen, Request
+          import time
+          from patch import ROOT,VIEWS
+          for attempt in range(3):
+           try:
+            with urlopen(Request(ROOT,headers={'User-Agent':'DPRO-GYM-QA'}),timeout=20) as response:
+             assert response.status==200
+             demo=response.read(2_000_001).decode('utf-8')
+            assert len(demo)<2_000_000
+            assert 'DPRO GYM｜独立管理DEMO R1' in demo and "connect-src 'none'" in demo and '1234' in demo
+            for key,_,_ in VIEWS:assert f'id="view-{key}"' in demo,key
+            break
+           except Exception as e:
+            print('Public DEMO check:',e,flush=True)
+            if attempt==2:raise
+            time.sleep(5)
+          print('PASS: published independent demo and all 12 destination IDs')
+          GYM_VERIFY
+          cat > /tmp/gym-product-r1/browser.py <<'GYM_BROWSER'
+          from playwright.sync_api import sync_playwright
+          from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+          from threading import Thread
+          from pathlib import Path
+          from patch import ROOT,VIEWS
+          server=ThreadingHTTPServer(('127.0.0.1',0),SimpleHTTPRequestHandler)
+          Thread(target=server.serve_forever,daemon=True).start()
+          base=f'http://127.0.0.1:{server.server_port}'
+          with sync_playwright() as pw:
+           browser=pw.chromium.launch(headless=True,args=['--no-sandbox'])
+           for w,h in [(1440,900),(768,1024),(390,844)]:
+            page=browser.new_page(viewport={'width':w,'height':h})
+            page.route('**/*',lambda route:route.continue_() if route.request.url.startswith(base+'/') else route.abort())
+            page.goto(base+'/systems/gym.html',wait_until='domcontentloaded')
+            panel=page.locator('#gym-owner-entry-r1');assert panel.count()==1
+            links=panel.locator('a.gym-entry-card');assert links.count()==12
+            for i,(key,_,_) in enumerate(VIEWS):
+             link=links.nth(i);assert link.get_attribute('href')==ROOT+'?view='+key
+             assert link.is_visible()
+             assert link.evaluate('(el)=>el.scrollWidth<=el.clientWidth+2'),f'overflow {w} {key}'
+            assert panel.evaluate('(el)=>el.scrollWidth<=el.clientWidth+2'),f'panel overflow {w}'
+            assert panel.bounding_box()['width']<=w+2
+            panel.screenshot(path=f'/tmp/gym-product-{w}.png')
+            print(f'PASS {w}px: twelve links, visible cards and panel width')
+            page.close()
+           browser.close()
+          server.shutdown()
+          GYM_BROWSER
+          python3 /tmp/gym-product-r1/verify.py
+          python3 /tmp/gym-product-r1/patch.py
+          node --check systems-data.js
+          git diff --check
+      - name: Verify product cards at desktop tablet and phone widths
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+          python3 /tmp/gym-product-r1/browser.py
+      - name: Commit only verified GYM changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add -- systems/gym.html systems/gym.html.txt lp-gym.html systems-data.js
+          git diff --cached --check
+          test "$(git diff --cached --name-only | sort)" = "$(printf '%s\n' lp-gym.html systems-data.js systems/gym.html systems/gym.html.txt | sort)"
+          git fetch origin main
+          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" || { echo 'Concurrent main update detected; stop without overwrite.'; exit 1; }
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'GYM R1: safe owner demo direct entries and scoped catalog link'
+          git push origin HEAD:main
+      - name: Request Pages publication (verify separately)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/pages/builds || echo 'Pages publication must be verified separately'
