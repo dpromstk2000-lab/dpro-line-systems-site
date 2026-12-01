@@ -489,7 +489,7 @@
     "lpUrl": "lp-gym.html",
     "flyerHtml": "flyer-gym.html",
     "flyerPdf": "flyer-gym.pdf",
-    "demoUrl": "https://dpromstk2000-lab.github.io/liff-gym-demo/demo-guide.html",
+    "demoUrl": "https://dpromstk2000-lab.github.io/liff-gym-demo/dashboard-demo.html",
     "status": "AVAILABLE",
     "verificationStatus": "VERIFIED",
     "tagline": "LINE予約から回数券・継続管理までを、一つの流れにつなぐ。",
