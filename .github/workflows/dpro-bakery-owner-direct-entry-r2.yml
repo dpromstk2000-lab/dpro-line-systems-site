@@ -1,0 +1,79 @@
+name: DPRO BAKERY owner direct entry R2
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dpro-bakery-owner-direct-entry-r2.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: bakery-owner-direct-entry-r2
+  cancel-in-progress: false
+jobs:
+  patch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Patch and verify BAKERY R2 product page and mirror
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          from collections import Counter
+          from html.parser import HTMLParser
+          import subprocess
+          p=Path('systems/bakery.html');m=Path('systems/bakery.html.txt')
+          base='72cda7dabb75ae3cb70c26b0e03edd0236364af4'
+          for f in (p,m):
+              assert subprocess.check_output(['git','hash-object',str(f)],text=True).strip()==base, f'Baseline changed: {f}'
+          original=p.read_bytes();assert original==m.read_bytes();s=original.decode('utf-8')
+          root='https://dpromstk2000-lab.github.io/bakery-line-system/owner-demo.html'
+          def rep(a,b):
+              global s
+              assert s.count(a)==1,(a,s.count(a))
+              s=s.replace(a,b)
+          def card(key,title,detail):
+              return f'<a class="bakery-entry-card" href="{root}?view={key}" target="_blank" rel="noopener"><strong>{title}</strong><small>{detail}</small></a>'
+          rep('>お客様取り置き体験</a>','>写真付きパンカタログ・取り置き</a>')
+          rep('<ul><li>取り置き一覧・準備・受け渡し</li><li>商品別上限・受付設定</li><li>ECO文面・架空会員確認</li></ul>','<ul><li>取り置き一覧・準備・受け渡し</li><li>写真付き商品管理・店舗設定</li><li>QR会員証・ECOレスキュー</li></ul>')
+          rep('すべて架空データ専用の管理DEMOです。管理コード1234。実取り置き・LINE送信・QR実読・チャージ・決済は行いません。カタログ・商品・店舗設定は架空データの模擬操作です。','すべて架空データ専用の管理DEMOです。管理コード1234。写真付きパンカタログ・商品写真編集・店舗設定・QR会員証を体験できます。QRは架空会員コードをエンコードしたものです。実取り置き・実会員認証・カメラ読取・LINE送信・チャージ・決済は行いません。設定と写真の変更は画面内のみです。')
+          rep(card('products','商品・上限','価格・受付・数量の模擬設定'),card('products','商品・写真管理','写真・商品説明・価格・数量上限'))
+          rep(card('settings','営業日・休業日','受取枠・臨時休業の模擬設定'),card('settings','店舗設定・営業日','店舗名・受取枠・定休日・臨時休業'))
+          rep(card('wallet','会員証・上位オプション','チャージ機能の説明のみ'),card('wallet','QRデジタル会員証','架空会員証発行・取り置き履歴・ECO希望')+card('catalog','写真付きパンカタログ','商品写真・価格・架空取り置き')+card('charge','チャージ表示設定','上位オプション・残高表示ON／OFF'))
+          rep(card('guide','操作ガイド','架空DEMOの操作方法'),card('system','SYSTEM CHECK','架空データ・DEMO状態の確認')+card('guide','操作ガイド','架空DEMOの操作方法'))
+          class Parser(HTMLParser):
+              def __init__(self):super().__init__();self.links=[];self.previews=[];self.ids=[]
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  if tag=='a':self.links.append(a.get('href',''))
+                  if 'data-src' in a:self.previews.append(a['data-src'])
+                  if 'id' in a:self.ids.append(a['id'])
+          b=Parser();b.feed(original.decode());a=Parser();a.feed(s)
+          for url,n in Counter(b.links).items():assert a.links.count(url)>=n,url
+          assert Counter(a.ids)==Counter(b.ids) and Counter(a.previews)==Counter(b.previews)
+          assert a.links.count(root)==4 and a.previews.count(root)==4
+          for key in ['preorders','staff','products','customers','settings','eco','wallet','catalog','charge','system','guide']:
+              assert a.links.count(root+'?view='+key)==(2 if key=='catalog' else 1),key
+          assert s.count('5,500円')==original.decode().count('5,500円')
+          for f in (p,m):f.write_bytes(s.encode())
+          assert p.read_bytes()==m.read_bytes()
+          print('PASS: 4 owner entrances, 4 previews, 12 shortcut links to 11 views, existing links, sections, prices, and mirror preserved')
+          PY
+          git diff --check
+          git add -- systems/bakery.html systems/bakery.html.txt
+          test "$(git diff --cached --name-only | wc -l)" -eq 2
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "BAKERY R2: clarify store settings, QR member card and photo catalog entrances"
+          git push origin HEAD:main
+      - name: Request Pages publication (verify separately)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/pages/builds || echo 'Automatic Pages publication will be checked separately'
