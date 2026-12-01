@@ -1,0 +1,99 @@
+name: DPRO EYE product direct entry R1
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dpro-eye-product-entry-r1.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: dpro-eye-product-entry-r1
+  cancel-in-progress: false
+jobs:
+  patch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Check baseline, validate and commit EYE files only
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          from collections import Counter
+          from html.parser import HTMLParser
+          from urllib.request import urlopen
+          import subprocess,re
+          root='https://dpromstk2000-lab.github.io/dpro-eye-salon-line/'
+          demo=root+'owner-demo.html';guide=root+'demo-guide.html';old=root+'index.html?demo=1'
+          paths=['systems/eye-salon.html','systems/eye-salon.html.txt','lp-eye.html']
+          for p,sha in zip(paths,['b0195b7506442d97d661168f8ea953c534ac6d07','b0195b7506442d97d661168f8ea953c534ac6d07','237bce2fbd2b69636c23655d085fcf60d1af2347']):
+              assert subprocess.check_output(['git','hash-object',p],text=True).strip()==sha,'target changed: '+p
+          with urlopen(demo,timeout=25) as r: published=r.read(2_000_001).decode();assert r.status==200
+          with urlopen(guide,timeout=25) as r: g=r.read(1_000_001).decode();assert r.status==200
+          assert 'DPRO EYE SALON｜公開管理DEMO' in published and "connect-src 'none'" in published and '1234' in published
+          assert 'owner-demo.html?view=dashboard' in g and '架空データ専用' in g
+          views=[('dashboard','オーナー管理','ダッシュボード・本日の予約'),('calendar','予約カレンダー','日付・予約件数・休業日'),('reservations','店舗iPad相当・施術進行','来店から施術完了・取消確認'),('booking','電話・Instagram・店頭受付','新規予約・日程変更'),('customers','顧客管理・専用カルテ','ロッド・カール・デザイン・眉・前回履歴'),('photos','施術前後写真','架空イラストのみで登録体験'),('followups','再来店フォロー','期限到来・超過の確認'),('staff','スタッフ・メニュー管理','架空担当・施術時間'),('settings','店舗設定・営業日','定休日・臨時休業・特別営業'),('customer','お客様用LINE予約（模擬）','単一メニュー・担当・30分枠'),('member','お客様用予約確認・再予約（模擬）','変更・取消申請・前回内容'),('migration','既存システム移行（説明のみ）','公開DEMOでは実行不可'),('system','SYSTEM CHECK','模擬環境・安全条件'),('guide','操作ガイド','初めての方向け')]
+          for key,_,_ in views:assert re.search(r'\b'+key+r':',published),key
+          class Parser(HTMLParser):
+              def __init__(self):super().__init__();self.links=[];self.sources=[];self.ids=[]
+              def handle_starttag(self,t,attrs):
+                  a=dict(attrs)
+                  if t=='a':self.links.append(a.get('href',''))
+                  for k in ['data-src','data-demo']:
+                      if k in a:self.sources.append(a[k])
+                  if 'id' in a:self.ids.append(a['id'])
+          def parse(s):p=Parser();p.feed(s);return p
+          p=Path(paths[0]);original=p.read_text();s=original
+          assert s.count(old)==5;s=s.replace(old,demo)
+          def replace(a,b,n=1):
+              global s
+              assert s.count(a)==n,(a[:80],s.count(a),n);s=s.replace(a,b)
+          replace('<a class="dpro-button dpro-button--primary" href="#live">LIVE DEMO</a>',f'<a class="dpro-button dpro-button--primary" href="{demo}" target="_blank" rel="noopener">管理DEMO（1234）</a>')
+          replace('<h2>まつげ・アイサロン LIVE DEMO</h2>','<h2>店舗・オーナー管理DEMO</h2>')
+          replace('初期表示では実画面を読み込みません。操作を試す時だけ、LIVE DEMOを起動します。','架空データ専用の操作DEMO。管理コード1234、メール登録不要。必要な時だけ読み込みます。')
+          replace('<h3>まつげ・アイサロン LIVE DEMO</h3>','<h3>店舗・オーナー管理DEMO</h3>')
+          replace('>別タブで開く</a>','>管理DEMOを体験（1234）</a>')
+          replace('実際のデモ画面で、操作の流れをご確認いただけます。','本番と分離した架空データの操作DEMOで、業務の流れを体験できます。')
+          css='<style id="eye-entry-r1-css">.eye-entry{margin-top:1.2rem;padding:1rem;border:1px solid rgba(255,255,255,.25);border-radius:1rem;background:rgba(255,255,255,.06)}.eye-entry h3{color:white}.eye-entry p{color:#e4eee7;line-height:1.75}.eye-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:.7rem}.eye-entry-card{display:flex;flex-direction:column;gap:.4rem;padding:.85rem;border:1px solid #d5e8db;border-radius:.8rem;min-height:76px;background:#fff;color:#16392b;text-decoration:none;overflow-wrap:anywhere}.eye-entry-card small{color:#395a4d;font-size:.82rem;line-height:1.5}.eye-entry-card:focus-visible,.eye-entry-card:hover{outline:3px solid #75e8b4;outline-offset:2px}</style>'
+          replace('</style></head>','</style>'+css+'</head>')
+          cards=''.join(f'<a class="eye-entry-card" href="{demo}?view={v}" target="_blank" rel="noopener"><strong>{t}</strong><small>{d}</small></a>' for v,t,d in views)
+          panel=f'<div class="eye-entry" id="eye-entry-r1"><h3>体験したい業務を選ぶ</h3><p>管理DEMOコード：<strong>1234</strong>。メール登録不要。すべて架空データの模擬処理です。本番API・DB・LINE通知・実予約・決済・実写真アップロードには接続しません。同じタブ内で業務画面を切り替えるとデータが反映されます。再読み込み・ログアウトで初期化。実際の役割認証ではありません。<a style="color:#b8f8dd" href="{guide}" target="_blank" rel="noopener">公開DEMO画面一覧</a></p><div class="eye-grid">{cards}</div></div>'
+          anchor='</article></div></div></section><section class="dpro-section master-section" data-master-section="8" id="connected"'
+          replace(anchor,'</article></div>'+panel+'</div></section><section class="dpro-section master-section" data-master-section="8" id="connected"')
+          b,a=parse(original),parse(s);links=Counter(b.links);links[demo]+=links.pop(old,0);links['#live']-=1;links[demo]+=1;links[guide]+=1
+          for v,_,_ in views:links[demo+'?view='+v]+=1
+          assert Counter(a.links)==+links
+          sources=Counter(b.sources);sources[demo]+=sources.pop(old,0);assert Counter(a.sources)==sources
+          assert Counter(a.ids)==Counter(b.ids)+Counter(['eye-entry-r1-css','eye-entry-r1']);assert len(a.ids)==len(set(a.ids));assert s.count('5,500円')==original.count('5,500円')
+          for f in paths[:2]:Path(f).write_text(s,encoding='utf-8')
+          assert Path(paths[0]).read_bytes()==Path(paths[1]).read_bytes()
+          # LP: only change existing demo URLs and explicit misleading live-operation copy.
+          lp=Path(paths[2]);original=lp.read_text();s=original
+          mapping={root+'index.html?demo=1':demo+'?view=customer',root+'member.html?demo=1':demo+'?view=member',root+'owner.html?demo=1':demo+'?view=dashboard',root+'owner-ipad.html?demo=1':demo+'?view=reservations',root+'migration.html?demo=1':demo+'?view=migration'}
+          for u,v in mapping.items():assert u in s;s=s.replace(u,v)
+          s=s.replace('予約する側・店舗で使う側の現在の実画面を、その場で開いて確認できます。','予約する側・店舗で使う側の操作を、架空データの独立DEMOで確認できます。管理コード1234。実際のLINE認証・本番通信・写真アップロード・移行実行は行いません。')
+          s=s.replace('実際の予約画面を見てみる','お客様予約DEMO（1234）').replace('オーナー実画面を開く','オーナーDEMO（1234）').replace('店舗iPad実画面を開く','店舗iPad相当DEMO（1234）').replace('実画面を開く','操作DEMOを開く').replace('DPROの実画面を体験する','DPRO操作DEMOを体験する')
+          b,a=parse(original),parse(s);assert Counter(a.links)==Counter(b.links);assert Counter(a.ids)==Counter(b.ids);assert Counter(a.sources)==Counter(mapping.get(x,x) for x in b.sources);assert s.count('5,500円')==original.count('5,500円')
+          lp.write_text(s,encoding='utf-8');print('PASS: 14 direct entries, product and LP links, original price/IDs, mirror, isolated demo publication precondition')
+          PYCODE
+          git diff --check
+          git add -- systems/eye-salon.html systems/eye-salon.html.txt lp-eye.html
+          test "$(git diff --cached --name-only | sort | paste -sd " " -)" = "lp-eye.html systems/eye-salon.html systems/eye-salon.html.txt"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'EYE: product direct entry R1 '
+          git fetch origin main
+          # A concurrent main update is intentionally not overwritten.
+          test "$(git rev-parse HEAD^)" = "$(git rev-parse origin/main)"
+          git push origin HEAD:main
+      - name: Request Pages build (publication checked separately)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/pages/builds || echo 'Pages build request not confirmed; check Pages separately'
