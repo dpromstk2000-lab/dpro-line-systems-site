@@ -1,0 +1,180 @@
+name: DPRO BUYBACK product and flyer R1
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dpro-buyback-product-flyer-r1.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: dpro-buyback-product-flyer-r1
+  cancel-in-progress: false
+jobs:
+  patch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Prepare rendering tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check qrcode pillow playwright opencv-python-headless pymupdf
+          if ! fc-list :lang=ja | grep -q .; then sudo apt-get update -qq && sudo apt-get install -y fonts-noto-cjk; fi
+          mkdir -p /tmp/buyback-flyer-qa
+      - name: Verify public demo, patch product and render/decode A4 before commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          from collections import Counter
+          from html.parser import HTMLParser
+          from urllib.request import urlopen
+          import subprocess,re,io,base64,qrcode
+          root='https://dpromstk2000-lab.github.io/dpro-buyback-line/'
+          demo=root+'owner-demo.html';guide=root+'demo-guide.html';old=root+'index.html?demo=1&amp;v=buyback-10'
+          paths=['systems/buyback.html','systems/buyback.html.txt','lp-buyback.html','flyer-buyback.html','flyer-buyback.pdf']
+          shas=['7d799fda6055b5179349751607cb009f8888a778','7d799fda6055b5179349751607cb009f8888a778','1329d881e682c1543e1ad5b0a50280e8b8b85d23','f2caa13c9d6454334cce9bbf0120a0f8db8a5312','c4e32a8eaee2a4845801f7a06ec2ab81c6c8349c']
+          for p,sha in zip(paths,shas):assert subprocess.check_output(['git','hash-object',p],text=True).strip()==sha,'target changed: '+p
+          with urlopen(demo,timeout=25) as r: published=r.read(2_000_000).decode();assert r.status==200
+          with urlopen(guide,timeout=25) as r: g=r.read(1_000_000).decode();assert r.status==200
+          assert 'DPRO BUYBACK｜公開管理DEMO' in published and "connect-src 'none'" in published and '1234' in published and 'owner-demo.html?view=dashboard' in g
+          views=[('dashboard','オーナー管理','ダッシュボード・進行中案件'),('calendar','予定カレンダー','月・週・日／来店・出張・催事'),('cases','査定案件・商品別査定','概算・正式提示額・部分売却'),('intake','店舗iPad相当・電話店頭受付','顧客検索・複数商品の受付'),('customers','顧客・案件検索','受付番号・顧客・履歴'),('photos','商品写真','テスト画像の選択・拡大・削除'),('external','本部・外部査定','依頼・回答額管理'),('tasks','フォロータスク','未完了・期限超過'),('staff','査定スタッフ','担当案件・スタッフ管理（模擬）'),('settings','店舗設定','営業時間・休業日・カテゴリー'),('customer','お客様用 写真査定','複数商品・テスト画像（模擬）'),('member','お客様用 査定状況','商品別金額・売却回答（模擬）'),('system','SYSTEM CHECK','模擬環境・安全条件'),('guide','操作ガイド','初めての方向け')]
+          for k,t,d in views:assert re.search(r'\b'+k+r':',published),k
+          class P(HTMLParser):
+           def __init__(self):super().__init__();self.ids=[];self.links=[];self.sources=[];self.images={};self.sections=[]
+           def handle_starttag(self,t,a):
+            d=dict(a)
+            if 'id' in d:self.ids.append(d['id'])
+            if t=='a':self.links.append(d.get('href',''))
+            if t=='img':self.images[d.get('alt','')]=d.get('src','')
+            if t=='section':self.sections.append(d.get('id',''))
+            for k in ['data-src','data-url','data-demo']: 
+             if k in d:self.sources.append(d[k])
+          def parse(s):p=P();p.feed(s);return p
+          def replace(s,a,b,n=1):assert s.count(a)==n,(a[:100],s.count(a),n);return s.replace(a,b)
+          p=Path(paths[0]);o=p.read_text();s=o
+          s=replace(s,old,demo,5)
+          s=replace(s,'<a class="dpro-button dpro-button--primary" href="#live">LIVE DEMO</a>',f'<a class="dpro-button dpro-button--primary" href="{demo}" target="_blank" rel="noopener">管理DEMO（1234）</a>')
+          s=replace(s,'<h2>買取・査定 LIVE DEMO</h2>','<h2>買取・査定 管理DEMO</h2>')
+          s=replace(s,'<h3>買取・査定 LIVE DEMO</h3>','<h3>店舗・オーナー管理DEMO</h3>')
+          s=replace(s,'初期表示では実画面を読み込みません。操作を試す時だけ、LIVE DEMOを起動します。','架空データの操作DEMO。管理コード1234、メール登録不要。必要な時だけ読み込みます。')
+          s=replace(s,'>別タブで開く</a>','>管理DEMOを体験（1234）</a>')
+          s=replace(s,'実際のデモ画面で、操作の流れをご確認いただけます。','本番と分離した架空データの操作DEMOで、受付から売却回答までを体験できます。')
+          css='<style id="buyback-entry-r1-css">.bb-entry{margin-top:1.2rem;padding:1rem;border:1px solid rgba(255,255,255,.25);border-radius:1rem;background:rgba(255,255,255,.06)}.bb-entry h3{color:white}.bb-entry p{color:#e4eee7;line-height:1.75}.bb-entry a.bb-guide{color:#b7f8df}.bb-entry-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:.7rem}.bb-entry-card{display:flex;flex-direction:column;gap:.4rem;padding:.85rem;border:1px solid #d5e8db;border-radius:.8rem;min-height:76px;background:#fff;color:#16392b;text-decoration:none;overflow-wrap:anywhere}.bb-entry-card small{color:#395a4d;font-size:.82rem;line-height:1.5}.bb-entry-card:focus-visible,.bb-entry-card:hover{outline:3px solid #75e8b4;outline-offset:2px}</style>'
+          s=replace(s,'</style></head>','</style>'+css+'</head>')
+          cards=''.join(f'<a class="bb-entry-card" href="{demo}?view={k}" target="_blank" rel="noopener"><strong>{t}</strong><small>{d}</small></a>' for k,t,d in views)
+          panel=f'<div class="bb-entry" id="buyback-entry-r1"><h3>体験したい業務を選ぶ</h3><p>管理DEMOコード：<strong>1234</strong>。メール登録不要。架空データ専用・実契約・支払い・本番通信なし。テスト画像のみ端末内で処理します。同じタブ内の画面切替で登録内容が連動し、再読み込み・ログアウトで初期化します。実際の役割認証ではありません。 <a class="bb-guide" href="{guide}" target="_blank" rel="noopener">公開DEMO画面一覧</a></p><div class="bb-entry-grid">{cards}</div></div>'
+          a='</article></div></div></section><section class="dpro-section master-section" data-master-section="8" id="connected"'
+          s=replace(s,a,'</article></div>'+panel+'</div></section><section class="dpro-section master-section" data-master-section="8" id="connected"')
+          # Keep all existing R6 print manuals and the real-system guide in its original repo. Public operation entrances point only to the isolated demo.
+          s=replace(s,root+'guide-center.html',demo+'?view=guide')
+          s=replace(s,root+'tutorial.html',guide)
+          s=replace(s,'10ステップの入口を確認','操作ガイドで業務を確認')
+          s=replace(s,'First10の全体像を確認して、そのままTutorialを開始できます。','新しい独立操作DEMOのガイドを確認できます。')
+          s=replace(s,'First10を実画面で体験','役割別DEMOの入口')
+          s=replace(s,'受付→査定結果→スタッフ査定→オーナー管理をexactly 10で確認します。','受付・査定結果・スタッフ・オーナー・店頭の模擬操作入口を確認できます。')
+          s=replace(s,'STANDARD V1.1のFirst10、Guide Center、R5印刷マニュアルを、現在のBUYBACK公開デモへつながる導線としてまとめています。','公開操作DEMOへのガイドと、従来の本体画面の印刷マニュアルをまとめています。')
+          s=replace(s,'A4クイックスタート。Guide CenterとTutorialのQRを実読取確認済みです。','既存の本体画面用クイックスタートです。旧画面の参考資料としてご覧ください。')
+          s=replace(s,'Tutorialは操作場所と流れを確認するための導線です。送信・写真アップロード・査定保存・担当変更・タスク完了などの業務更新は行いません。','公開DEMOの操作は架空データの模擬処理です。既存の印刷マニュアルは従来画面の参考資料です。記載の旧導線で本番データの入力・送信をしないでください。')
+          b,a=parse(o),parse(s);assert Counter(a.sections)==Counter(b.sections);assert a.images==b.images;assert Counter(a.ids)==Counter(b.ids)+Counter(['buyback-entry-r1-css','buyback-entry-r1']);assert s.count('5,500円')==o.count('5,500円')
+          assert all(x in a.links for x in [demo+'?view='+k for k,_,_ in views]);assert not any('index.html?demo=1' in x for x in a.links+a.sources)
+          for f in paths[:2]:Path(f).write_text(s,encoding='utf-8')
+          assert Path(paths[0]).read_bytes()==Path(paths[1]).read_bytes()
+          p=Path(paths[2]);o=p.read_text();s=o
+          mapping={root+'index.html?demo=1&v=buyback-10':demo+'?view=customer',root+'member.html?shop_code=dpro_buyback_demo&line_user_id=demo_buyback_line_003&demo=1&v=buyback-10':demo+'?view=member',root+'owner.html?demo=1&v=buyback-10':demo+'?view=dashboard',root+'staff.html?demo=1&v=buyback-10':demo+'?view=staff',root+'owner-ipad.html?demo=1&v=buyback-10':demo+'?view=intake'}
+          for u,v in mapping.items():assert u in s;s=s.replace(u,v)
+          s=s.replace('役割ごとの実画面で、同じ査定案件の受付・査定・予定・回答・フォローを確認できます。','架空データの独立DEMOで受付・査定・予定・回答・フォローを確認できます。管理コード1234。テスト画像は端末内のみ。本番通信・実契約・支払いなし。掲載写真は既存本体画面の参考です。')
+          s=s.replace('実際の査定画面を見てみる','査定受付DEMO（1234）').replace('実際のDPRO画面を見る','操作DEMOを体験（1234）').replace('｜実際の操作DEMO','｜架空データ操作DEMO')
+          b,a=parse(o),parse(s);assert Counter(a.ids)==Counter(b.ids);assert a.images==b.images;assert Counter(a.links)==Counter(mapping.get(x,x) for x in b.links);assert Counter(a.sources)==Counter(mapping.get(x,x) for x in b.sources);assert s.count('5,500円')==o.count('5,500円');p.write_text(s,encoding='utf-8')
+          # Flyer: existing photo, six functions, price and all other links preserved. QR generated from actual destinations.
+          p=Path(paths[3]);o=p.read_text();s=o
+          oldurl=root+'index.html?demo=1';urls=['https://lin.ee/YxJGXV6D','https://dpro-shop.com/',guide]
+          s=replace(s,oldurl,guide,2)
+          s=replace(s,'写真付き査定相談を体験。結果はお客様ページで確認。','写真査定・商品別回答を架空データで体験。管理DEMOコード1234。')
+          for alt,url in zip(['LINE相談QR','DPRO SHOP公式サイトQR','BUYBACK LIVE DEMO QR'],urls):
+           qr=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,box_size=12,border=4);qr.add_data(url);qr.make(fit=True);buf=io.BytesIO();qr.make_image(fill_color='black',back_color='white').save(buf,format='PNG')
+           pat=r'(<img src=")[^"]+(" alt="'+re.escape(alt)+r'" data-target="'+re.escape(url)+r'">)';s,n=re.subn(pat,lambda m:m.group(1)+'data:image/png;base64,'+base64.b64encode(buf.getvalue()).decode()+m.group(2),s);assert n==1,alt
+          css="""<style id="buyback-qr-r1">.action-card,.action-card.demo{grid-template-columns:minmax(0,1fr) 24mm;gap:1mm;padding:1.5mm 1.6mm}.action-qr img,.action-card.demo .action-qr img{width:24mm;height:24mm;max-width:none;max-height:none}.action-card.site{position:relative;padding-bottom:7.4mm}.action-card.site .site-url-label{display:none}.action-card.site .site-url{position:absolute;left:1.6mm;right:1.6mm;bottom:1mm;margin:0!important;padding:.7mm 1mm!important;font-size:3.5mm!important;text-align:center}.action-card.site .action-copy{justify-content:flex-start}.action-card .action-kicker{font-size:1.52mm}.action-card .qmini{font-size:1.35mm!important}.action-card.site h4{white-space:normal;overflow-wrap:anywhere}</style>"""
+          s=replace(s,'</head>',css+'</head>')
+          b,a=parse(o),parse(s);assert Counter(a.links)==Counter(guide if x==oldurl else x for x in b.links);assert set(a.images)==set(b.images);assert all(a.images[k]==v for k,v in b.images.items() if k not in ['LINE相談QR','DPRO SHOP公式サイトQR','BUYBACK LIVE DEMO QR']);assert s.count('5,500円')==o.count('5,500円');p.write_text(s,encoding='utf-8')
+          print('PASS: scoped hashes, 14 demo entrances, original non-QR images/price/sections, mirrors, guide and flyer QR link mapping')
+          PYCODE
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          import cv2,numpy as np,fitz,shutil
+          urls=['https://lin.ee/YxJGXV6D','https://dpro-shop.com/','https://dpromstk2000-lab.github.io/dpro-buyback-line/demo-guide.html']
+          assert shutil.which('google-chrome')
+          qa=Path('/tmp/buyback-flyer-qa');qa.mkdir(exist_ok=True)
+          def decode(image):
+              detector=cv2.QRCodeDetector()
+              for scale in (1,2,.75):
+                  a=cv2.resize(image,None,fx=scale,fy=scale,interpolation=cv2.INTER_NEAREST if scale>1 else cv2.INTER_AREA)
+                  value,_,_=detector.detectAndDecode(a)
+                  if value:return value
+              return ''
+          with sync_playwright() as p:
+              browser=p.chromium.launch(executable_path=shutil.which('google-chrome'),args=['--no-sandbox'])
+              page=browser.new_page(viewport={'width':1440,'height':1800},device_scale_factor=3)
+              page.route('http**/*',lambda r:r.abort())
+              page.goto(Path('flyer-buyback.html').resolve().as_uri());page.evaluate('document.fonts.ready')
+              assert page.locator('.action-qr img').count()==3
+              for i,url in enumerate(urls):
+                  img=page.locator('.action-qr img').nth(i);assert img.evaluate('(e)=>e.complete&&e.naturalWidth>0')
+                  b=img.screenshot(path=str(qa/f'screen-qr-{i+1}.png'))
+                  assert decode(cv2.imdecode(np.frombuffer(b,np.uint8),cv2.IMREAD_COLOR))==url, f'screen QR {i+1}'
+              page.locator('.sheet').screenshot(path=str(qa/'screen-flyer.png'))
+              page.emulate_media(media='print');page.evaluate('window.scrollTo(0,0)');page.evaluate('document.fonts.ready')
+              # The A4 footer and all three cards must remain disjoint; the central URL must remain inside its card.
+              layout=page.evaluate('''()=>{const R=e=>{let r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom}};let cards=[...document.querySelectorAll('.action-card')];return {sheet:R(document.querySelector('.sheet')),footer:R(document.querySelector('.footer')),cards:cards.map(R),url:R(document.querySelector('.site-url')),urlFits:(()=>{let e=document.querySelector('.site-url');return e.scrollWidth<=e.clientWidth+1})(),qrs:[...document.querySelectorAll('.action-qr img')].map(R),hero:document.querySelector('.hero-photo img').complete&&document.querySelector('.hero-photo img').naturalWidth>0}}''')
+              assert layout['hero'] and layout['urlFits'],layout
+              assert all(c['bottom']<=layout['footer']['y']+1 for c in layout['cards']),layout
+              c=layout['cards'][1];u=layout['url'];assert u['x']>=c['x'] and u['right']<=c['right']+1 and u['bottom']<=c['bottom']+1,layout
+              for q,c in zip(layout['qrs'],layout['cards']):
+                  assert q['x']>=c['x']-1 and q['right']<=c['right']+1 and q['bottom']<=c['bottom']+1,layout
+              assert layout['qrs'][1]['bottom']<=u['y']+1,layout
+              pdf=qa/'flyer-buyback.pdf';page.pdf(path=str(pdf),format='A4',prefer_css_page_size=True,print_background=True)
+              browser.close()
+          with fitz.open(pdf) as d:
+              assert len(d)==1,'A4 PDF must be one page'
+              page=d[0];assert abs(page.rect.width-595.28)<2 and abs(page.rect.height-841.89)<2,page.rect
+              pix=page.get_pixmap(matrix=fitz.Matrix(4,4),alpha=False);pix.save(str(qa/'print-flyer.png'));image=cv2.imread(str(qa/'print-flyer.png'))
+              # CSS px to PDF pt to 4x raster. The existing print transform is included in getBoundingClientRect().
+              for i,(q,url) in enumerate(zip(layout['qrs'],urls)):
+                  x,y,w,h=[round(q[k]*.75*4) for k in ('x','y','w','h')]
+                  margin=10;crop=image[max(0,y-margin):min(image.shape[0],y+h+margin),max(0,x-margin):min(image.shape[1],x+w+margin)]
+                  cv2.imwrite(str(qa/f'print-qr-{i+1}.png'),crop)
+                  assert decode(crop)==url,f'PDF QR {i+1}'
+              uris={l.get('uri') for l in page.get_links()};assert set(urls)<=uris,uris
+          Path('flyer-buyback.pdf').write_bytes(pdf.read_bytes())
+          print('PASS: A4 1 page, 3/3 screen QR and 3/3 PDF QR, card/footer/URL geometry, PDF link targets')
+          PYCODE
+          git diff --check
+          git add -- systems/buyback.html systems/buyback.html.txt lp-buyback.html flyer-buyback.html flyer-buyback.pdf
+          git diff --cached --check
+          test "$(git diff --cached --name-only | sort | paste -sd ' ' -)" = 'flyer-buyback.html flyer-buyback.pdf lp-buyback.html systems/buyback.html systems/buyback.html.txt'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'BUYBACK R1: product direct entries and verified A4 flyer'
+          git fetch origin main
+          # Never overwrite concurrent work, and never force push.
+          test "$(git rev-parse HEAD^)" = "$(git rev-parse origin/main)"
+          git push origin HEAD:main
+      - name: Upload validation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: BUYBACK-R1-flyer-QA
+          path: /tmp/buyback-flyer-qa/
+          if-no-files-found: ignore
+      - name: Request Pages build (check publication separately)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/pages/builds || echo 'Pages build request not confirmed; check Pages separately'
