@@ -1,0 +1,91 @@
+name: DPRO CAKE owner direct entry R1
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dpro-cake-owner-direct-entry-r1.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: cake-owner-direct-entry-r1
+  cancel-in-progress: false
+jobs:
+  patch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Verify published independent demo and patch CAKE page only
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          from collections import Counter
+          from html.parser import HTMLParser
+          from urllib.request import urlopen
+          import subprocess
+          p=Path('systems/cake.html'); m=Path('systems/cake.html.txt')
+          root='https://dpromstk2000-lab.github.io/dpro-cake-line-liff/owner-demo.html'
+          old='https://dpromstk2000-lab.github.io/dpro-cake-line-liff/index.html?demo=1&v=CAKE-16'
+          old_encoded=old.replace('&','&amp;')
+          for f,sha in [(p,'fbaf2ade4164a29dffecf93fa4cc4c940c2320b7'),(m,'94818ef9bb617fa301eb22d2278cb8c530281f76')]:
+              assert subprocess.check_output(['git','hash-object',str(f)],text=True).strip()==sha, f'Baseline changed: {f}'
+          with urlopen(root, timeout=25) as response:
+              assert response.status==200
+              demo=response.read(15_000_001).decode('utf-8')
+          assert len(demo)<15_000_000 and 'DPRO CAKE｜店舗管理 公開DEMO' in demo
+          assert "connect-src 'none'" in demo and '1234' in demo
+          views=[('orders','予約・取り置き管理','当日取り置き・事前予約・オーダー相談'),('calendar','予約カレンダー','日付別の受取・予約状況'),('staff','製作・受け渡し','スタッフの製作状況・支払い確認'),('products','商品・写真管理','商品写真・サイズ・価格・販売方法'),('daily','日別受付・数量制限','売切・受付上限・日別設定'),('options','オプション設定','プレート・ろうそく等'),('settings','店舗設定','店舗情報・公開カタログ設定'),('hours','営業時間・休業日','30分単位の受付枠・休業日'),('customers','顧客・履歴管理','架空顧客・予約履歴'),('customer','写真付き商品カタログ','お客様の取り置き・予約・相談体験'),('member','会員・予約履歴','架空会員の予約確認・取消依頼'),('system','SYSTEM CHECK','架空DEMOの状態確認'),('guide','操作ガイド','初めての方向け操作案内')]
+          for key,_,_ in views: assert f'id="v-{key}"' in demo, key
+          original=p.read_text(encoding='utf-8');s=original
+          def rep(a,b,n=1):
+              global s
+              assert s.count(a)==n,(a[:100],s.count(a),n)
+              s=s.replace(a,b)
+          rep(old_encoded,root,5)
+          rep('<h3>ケーキ・洋菓子 LIVE DEMO</h3>','<h3>店舗管理 LIVE DEMO</h3>')
+          rep('>別タブで開く</a>','>店舗管理を体験（1234）</a>')
+          rep('<ul><li>写真付き商品カタログ</li><li>予約・相談受付</li><li>製作・受け渡し管理</li></ul>','<ul><li>写真付き商品カタログ・商品設定</li><li>予約・相談受付・店舗設定</li><li>製作・受け渡し・顧客履歴</li></ul>')
+          css='''<style id="cake-owner-entry-r1-style">.cake-entry-r1{margin-top:1.25rem;padding:1.1rem;border:1px solid rgba(255,255,255,.18);border-radius:1rem;background:rgba(255,255,255,.055)}.cake-entry-r1 h3{color:#fff;margin:0 0 .5rem}.cake-entry-r1 p{color:#d6e9df;line-height:1.7}.cake-entry-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:.7rem}.cake-entry-card{display:flex;flex-direction:column;gap:.35rem;min-height:74px;padding:.85rem;border-radius:.8rem;background:#fff;color:#16392b;text-decoration:none;border:1px solid #d5e8db;overflow-wrap:anywhere}.cake-entry-card strong{font-size:1rem}.cake-entry-card small{font-size:.82rem;color:#395a4d;line-height:1.5}.cake-entry-card:hover,.cake-entry-card:focus-visible{outline:3px solid #75e8b4;outline-offset:2px}</style>'''
+          rep('</style></head>','</style>'+css+'</head>')
+          cards=''.join(f'<a class="cake-entry-card" href="{root}?view={key}" target="_blank" rel="noopener"><strong>{title}</strong><small>{detail}</small></a>' for key,title,detail in views)
+          panel='<div class="cake-entry-r1" id="cake-owner-entry-r1"><h3>体験したい業務を選ぶ</h3><p>管理DEMOコード：<strong>1234</strong>。すべて架空データ専用です。操作は画面内の模擬処理で、本番API・DB・LINE送信・実予約・決済には接続しません。再読み込みで架空データが初期化されます。</p><div class="cake-entry-grid">'+cards+'</div></div>'
+          anchor='</article></div></div></section><section class="dpro-section ps-section-soft" id="tutorial"'
+          rep(anchor,'</article></div>'+panel+'</div></section><section class="dpro-section ps-section-soft" id="tutorial"')
+          class Parser(HTMLParser):
+              def __init__(self):super().__init__();self.links=[];self.previews=[];self.ids=[]
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  if tag=='a':self.links.append(a.get('href',''))
+                  if 'data-src' in a:self.previews.append(a['data-src'])
+                  if 'id' in a:self.ids.append(a['id'])
+          b=Parser();b.feed(original);a=Parser();a.feed(s)
+          expected=Counter(b.links);expected[root]+=expected.pop(old,0)
+          for key,_,_ in views:expected[root+'?view='+key]+=1
+          assert Counter(a.links)==expected
+          expected_previews=Counter(b.previews);expected_previews[root]+=expected_previews.pop(old,0)
+          assert Counter(a.previews)==expected_previews
+          assert Counter(a.ids)==Counter(b.ids)+Counter(['cake-owner-entry-r1','cake-owner-entry-r1-style'])
+          assert len(a.ids)==len(set(a.ids))
+          assert s.count('5,500円')==original.count('5,500円') and old_encoded not in s
+          for f in (p,m):f.write_bytes(s.encode('utf-8'))
+          assert p.read_bytes()==m.read_bytes()
+          print('PASS: 13 role shortcuts, existing link and preview guards, price unchanged, latest tutorial preserved, mirror synchronized')
+          PY
+          git diff --check
+          git add -- systems/cake.html systems/cake.html.txt
+          test "$(git diff --cached --name-only | wc -l)" -eq 2
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'CAKE: direct isolated owner demo and management shortcuts'
+          git push origin HEAD:main
+      - name: Request Pages publication (verify separately)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/pages/builds || echo 'Automatic Pages publication will be checked separately'
