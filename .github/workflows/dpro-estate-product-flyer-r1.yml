@@ -1,0 +1,179 @@
+name: DPRO ESTATE product and flyer R1
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dpro-estate-product-flyer-r1.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: estate-product-flyer-r1
+  cancel-in-progress: false
+jobs:
+  patch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install print and QR QA
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-noto-cjk
+          python -m pip install playwright==1.51.0 qrcode pillow pymupdf zxing-cpp
+          python -m playwright install --with-deps chromium
+      - name: Patch ESTATE only and run mandatory QA
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PATCH_PY'
+          from pathlib import Path
+          from html.parser import HTMLParser
+          import re, io, base64, subprocess, qrcode, json
+          ROOT='https://dpromstk2000-lab.github.io/dpro-estate-line-liff/'
+          DEMO=ROOT+'owner-demo.html'
+          views=[('today','オーナー管理','今日の内見・追客・空室確認'),('reservations','内見予約','予約・ステータス管理'),('calendar','内見カレンダー','月間・週間・日別の内見件数'),('customers','顧客カルテ','希望エリア・家賃・間取り'),('properties','物件管理','物件・空室確認'),('cases','案件進捗','申込・初期費用・必要書類'),('followups','追客・再相談','期限と次の提案'),('messages','LINE文面','確認・コピー（送信なし）'),('settings','店舗設定','店舗・営業時間・予約設定'),('staff','スタッフ画面','担当・現場業務'),('customer','お客様画面','希望条件・物件候補・内見予約'),('member','会員履歴','架空予約の確認・取消'),('system','SYSTEM CHECK','架空DEMOの確認'),('guide','操作ガイド','操作手順')]
+          files={'systems/estate.html':'5fb5b7dddfbf0b80a8e8645ee80874b6ab3b3098','systems/estate.html.txt':'5fb5b7dddfbf0b80a8e8645ee80874b6ab3b3098','lp-estate.html':'f032bab57b4bf631010dfa0fd0f85c96ceefd97e','flyer-estate.html':'e5c2329317d16b387f8ec847be21a103c02a4a53'}
+          for path,sha in files.items():
+           assert subprocess.check_output(['git','hash-object',path],text=True).strip()==sha, 'STOP: ESTATE baseline changed '+path
+
+          def once(s,a,b):
+           assert s.count(a)==1,(a[:120],s.count(a))
+           return s.replace(a,b,1)
+
+          def exact_url(s,old,new):
+           pattern=re.compile(r'(["\'])'+re.escape(old)+r'\1')
+           return pattern.sub(lambda m:m[1]+new+m[1],s)
+
+          def patch_product(s):
+           for old,new in [(ROOT,DEMO),(ROOT+'index.html?demo=1',DEMO+'?view=customer'),(ROOT+'guide-center.html?demo=1',DEMO+'?view=guide')]:
+            s=exact_url(s,old,new)
+           s=once(s,'<h3>不動産・賃貸 LIVE DEMO</h3>','<h3>不動産・賃貸 店舗管理 LIVE DEMO</h3>')
+           s=once(s,'>別タブで開く</a>','>管理DEMOを開く（1234）</a>')
+           cards=''.join(f'<a class="estate-entry-card" href="{DEMO}?view={v}" target="_blank" rel="noopener"><strong>{t}</strong><small>{d}</small></a>' for v,t,d in views)
+           panel='<div id="estate-entry-r1" class="estate-entry-r1"><h3>体験したい業務を選ぶ</h3><p>管理DEMOコード：<strong>1234</strong>。架空データ専用。実予約・LINE送信・本番APIへの接続はありません。再読み込みで初期化されます。</p><div class="estate-entry-grid">'+cards+'</div></div>'
+           anchor='</article></div></div></section><section class="dpro-section master-section" data-master-section="8" id="connected"'
+           s=once(s,anchor,'</article></div>'+panel+'</div></section><section class="dpro-section master-section" data-master-section="8" id="connected"')
+           css='<style id="estate-entry-style-r1">.estate-entry-r1{margin-top:1.25rem;padding:1rem;border:1px solid #ffffff35;border-radius:1rem;background:#ffffff0d}.estate-entry-r1 h3{color:#fff;margin:0 0 .5rem}.estate-entry-r1 p{color:#d6e9df;line-height:1.7}.estate-entry-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:.7rem}.estate-entry-card{display:flex;flex-direction:column;gap:.3rem;min-width:0;padding:.85rem;background:white;color:#123b2f;text-decoration:none;border-radius:.7rem;border:1px solid #d3e9df;overflow-wrap:anywhere}.estate-entry-card small{color:#49685a}.estate-entry-card:focus-visible,.estate-entry-card:hover{outline:3px solid #80e9b7;outline-offset:2px}</style>'
+           return once(s,'</style></head>','</style>'+css+'</head>')
+
+          def patch_lp(s):
+           mapping={ROOT:DEMO,ROOT+'owner.html':DEMO+'?view=today',ROOT+'owner-ipad.html':DEMO+'?view=staff',ROOT+'followup.html':DEMO+'?view=followups',ROOT+'member.html?demo=1':DEMO+'?view=member'}
+           for old,new in mapping.items():s=exact_url(s,old,new)
+           s=s.replace('公開DEMOは架空データで動作します。','公開DEMOは架空データ専用です。管理DEMOコード1234。実予約・LINE送信・本番API接続はありません。')
+           return s
+
+          def qr(url):
+           b=io.BytesIO();q=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,box_size=12,border=4);q.add_data(url);q.make(fit=True);q.make_image(fill_color='black',back_color='white').convert('RGB').save(b,format='PNG');return 'data:image/png;base64,'+base64.b64encode(b.getvalue()).decode()
+
+          def patch_flyer(s):
+           s=once(s,'LIVE DEMO: '+ROOT,'LIVE DEMO: '+DEMO)
+           targets={'line':'https://lin.ee/YxJGXV6D','site':'https://dpro-shop.com/','demo':DEMO}
+           for key,url in targets.items():
+            pat=r'<article class="action-card '+key+r'" data-target-url="([^"]+)">([\s\S]*?)</article>'
+            m=re.search(pat,s);assert m and len(re.findall(pat,s))==1,key
+            assert m[1]==(ROOT if key=='demo' else url),(key,m[1])
+            body=m[2];body,n=re.subn(r'(<img alt="[^"]+" src=")data:image/[^" ]+("/>)',lambda m:m[1]+qr(url)+m[2],body);assert n==1,key
+            if key=='site':
+             a='<div class="site-url-label">OFFICIAL WEB ADDRESS / PCから直接アクセス</div><div class="site-url">https://dpro-shop.com/</div>'
+             assert body.count(a)==1
+             body=body.replace(a,'')+'<div class="estate-site-full">'+a+'</div>'
+            s=s[:m.start()]+f'<a class="action-card {key}" href="{url}" data-target-url="{url}" target="_blank" rel="noopener">'+body+'</a>'+s[m.end():]
+           css="""
+          /* ESTATE R1: QR24mm / full-width official URL / clickable cards */
+          .action-card{grid-template-columns:minmax(0,1fr) 24mm;gap:1.1mm;padding:1.45mm 1.5mm;min-height:35.5mm;color:inherit;text-decoration:none;align-items:start}
+          .action-card h4{font-size:2.85mm;white-space:normal}.action-card p{font-size:1.62mm;overflow-wrap:anywhere}.action-qr img{width:24mm;height:24mm;background:white;margin-bottom:.4mm}.action-qr .qlabel{font-size:2mm}.action-qr .qmini{font-size:1.35mm}.action-card.site{grid-template-rows:auto auto;gap:.55mm 1mm}.estate-site-full{grid-column:1/-1;min-width:0}.estate-site-full .site-url-label{font-size:1.3mm;padding-top:.4mm}.estate-site-full .site-url{font-size:3.5mm;letter-spacing:-.035em;line-height:1.08;padding:.7mm .8mm;text-align:center;white-space:nowrap}.action-note{padding-top:.7mm}.action-copy{align-self:center}.action-card.site .action-copy{align-self:start}
+          /* Preserve the A4 content/footer gap. */
+          .hero{height:72mm}.contact-head{margin-bottom:1.2mm}.contact{margin-top:1.2mm;padding-top:1.2mm}.feature{min-height:22.5mm}.ecosystem,.cost-check,.price{margin-top:2mm}
+          @media print{.sheet{width:210mm;height:297mm}}
+          """
+           return once(s,'</style>',css+'</style>')
+
+          p=Path('systems/estate.html');original=p.read_text();new=patch_product(original)
+          assert new.count('5,500円')==original.count('5,500円')
+          assert all(new.count(DEMO+'?view='+v)>=1 for v,_,_ in views)
+          for path in (p,Path('systems/estate.html.txt')):path.write_text(new,encoding='utf-8',newline='\n')
+          p=Path('lp-estate.html');old=p.read_text();new=patch_lp(old);assert new!=old;p.write_text(new,encoding='utf-8',newline='\n')
+          p=Path('flyer-estate.html');old=p.read_text();new=patch_flyer(old);assert '5,500' in new and 'A4で印刷 / PDF保存' in new;p.write_text(new,encoding='utf-8',newline='\n')
+          # Do not pin or rewrite the entire shared catalog: patch one record on latest main only.
+          p=Path('systems-data.js');s=p.read_text();m=re.search(r'("code"\s*:\s*"ESTATE"[\s\S]*?"demoUrl"\s*:\s*")([^"\n]+)(")',s);assert m and m[2]==ROOT+'demo-guide.html', 'STOP: ESTATE record changed'
+          assert len(re.findall(r'"code"\s*:\s*"ESTATE"',s))==1
+          p.write_text(s[:m.start(2)]+DEMO+s[m.end(2):],encoding='utf-8',newline='\n')
+          print('PASS: targeted ESTATE source patch; 14 entry cards; shared catalog single-field change; QR generation')
+          PATCH_PY
+          node --check systems-data.js
+          python3 - <<'QA_PY'
+          from pathlib import Path
+          from html.parser import HTMLParser
+          from playwright.sync_api import sync_playwright
+          from PIL import Image
+          import io, fitz, zxingcpp, re
+          ROOT='https://dpromstk2000-lab.github.io/dpro-estate-line-liff/'
+          DEMO=ROOT+'owner-demo.html'
+          expected=['https://lin.ee/YxJGXV6D','https://dpro-shop.com/',DEMO]
+          class Parser(HTMLParser):
+           def __init__(self):super().__init__();self.ids=[];self.routes=[]
+           def handle_starttag(self,t,a):
+            a=dict(a)
+            if 'id' in a:self.ids.append(a['id'])
+            for k in ('href','data-src','data-url'):
+             if a.get(k,'').startswith(ROOT):self.routes.append(a[k])
+          for f in ['systems/estate.html','lp-estate.html','flyer-estate.html']:
+           p=Parser();p.feed(Path(f).read_text());assert len(p.ids)==len(set(p.ids)),f+' duplicate ids'
+           assert all(u.startswith(DEMO) or u.endswith('.pdf') for u in p.routes),(f,p.routes)
+          assert Path('systems/estate.html').read_bytes()==Path('systems/estate.html.txt').read_bytes()
+          with sync_playwright() as w:
+           browser=w.chromium.launch(headless=True,args=['--no-sandbox'])
+           page=browser.new_page(viewport={'width':1280,'height':1200},device_scale_factor=2)
+           page.route('http://**/*',lambda r:r.abort());page.route('https://**/*',lambda r:r.abort())
+           for width,height in [(1440,900),(390,844)]:
+            page.set_viewport_size({'width':width,'height':height});page.goto(Path('systems/estate.html').resolve().as_uri());assert page.locator('.estate-entry-card').count()==14
+            assert page.locator('#estate-entry-r1').evaluate('(e)=>e.scrollWidth<=e.clientWidth+2'),f'entry overflow {width}'
+           page.set_viewport_size({'width':1280,'height':1400});page.goto(Path('flyer-estate.html').resolve().as_uri());page.evaluate('document.fonts.ready')
+           assert page.locator('.action-card').count()==3
+           assert page.locator('.hero-photo img').evaluate('(e)=>e.complete&&e.naturalWidth>0')
+           for i,url in enumerate(expected):
+            card=page.locator('.action-card').nth(i);assert card.get_attribute('href')==url
+            data=card.locator('img').screenshot();res=zxingcpp.read_barcodes(Image.open(io.BytesIO(data)));assert [r.text for r in res]==[url],('screen QR',i,[r.text for r in res])
+           # Check complete card/URL fit and footer gap with print transform applied.
+           page.emulate_media(media='print')
+           def check():return page.evaluate("""()=>{const rect=e=>e.getBoundingClientRect(),s=rect(document.querySelector('.sheet')),f=rect(document.querySelector('.footer')),cards=[...document.querySelectorAll('.action-card')],url=document.querySelector('.site-url');return {gap:f.top-Math.max(...cards.map(e=>rect(e).bottom)),within:cards.every(e=>{const r=rect(e);return r.left>=s.left-1&&r.right<=s.right+1&&e.scrollWidth<=e.clientWidth+2&&e.scrollHeight<=e.clientHeight+2}),urlFit:url.scrollWidth<=url.clientWidth+1,heroFit:document.querySelector('.hero-copy').scrollHeight<=document.querySelector('.hero-copy').clientHeight+2}}""")
+           m=check();assert m['gap']>=0 and m['within'] and m['urlFit'] and m['heroFit'],m
+           page.pdf(path='flyer-estate.pdf',format='A4',print_background=True,prefer_css_page_size=True,margin={'top':'0','right':'0','bottom':'0','left':'0'})
+           browser.close()
+          doc=fitz.open('flyer-estate.pdf');assert len(doc)==1,len(doc)
+          p=doc[0];assert abs(p.rect.width-595.28)<2 and abs(p.rect.height-841.89)<2,p.rect
+          pix=p.get_pixmap(matrix=fitz.Matrix(4,4),alpha=False);img=Image.frombytes('RGB',[pix.width,pix.height],pix.samples);img.save('/tmp/estate-flyer-print.png')
+          actual={r.text for r in zxingcpp.read_barcodes(img)};assert actual==set(expected),('PDF QR',actual)
+          assert 'dpro-shop.com/' in p.get_text(), 'official URL missing in PDF'
+          print('PASS: 14 entry links, 2 viewport checks, 3 screen QR + 3 printed QR, 1 A4 PDF, footer and official URL layout')
+          QA_PY
+          git diff --check
+          git add -- systems/estate.html systems/estate.html.txt lp-estate.html flyer-estate.html flyer-estate.pdf systems-data.js
+          python3 - <<'SCOPE_PY'
+          import subprocess
+          actual=set(subprocess.check_output(['git','diff','--cached','--name-only'],text=True).splitlines())
+          expected={'systems/estate.html','systems/estate.html.txt','lp-estate.html','flyer-estate.html','flyer-estate.pdf','systems-data.js'}
+          assert actual==expected,actual
+          SCOPE_PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'ESTATE: isolated role demo, A4 flyer and QR R1'
+          git push origin HEAD:main
+      - name: Save print proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: estate-flyer-print-proof
+          path: /tmp/estate-flyer-print.png
+          if-no-files-found: ignore
+      - name: Request Pages publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/pages/builds || echo 'Check Pages publication separately'
