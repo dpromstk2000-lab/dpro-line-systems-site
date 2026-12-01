@@ -1,0 +1,145 @@
+name: DPRO EYE flyer and QR R1
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dpro-eye-flyer-qr-r1.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: dpro-eye-flyer-qr-r1
+  cancel-in-progress: false
+jobs:
+  patch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Prepare rendering and QR verification tools
+        run: |
+          python3 -m pip install --disable-pip-version-check qrcode pillow playwright opencv-python-headless pymupdf
+          if ! fc-list :lang=ja | grep -q .; then sudo apt-get update -qq && sudo apt-get install -y fonts-noto-cjk; fi
+      - name: Verify latest flyer, render and decode, commit only on success
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          from urllib.request import urlopen
+          from html.parser import HTMLParser
+          import base64,io,re,subprocess,qrcode
+          from PIL import Image
+          from collections import Counter
+          root='https://dpromstk2000-lab.github.io/dpro-eye-salon-line/'
+          urls=['https://lin.ee/YxJGXV6D','https://dpro-shop.com/',root+'demo-guide.html']
+          with urlopen(urls[-1],timeout=25) as r:
+              assert r.status==200 and 'owner-demo.html?view=dashboard' in r.read(1_000_000).decode()
+          for path,sha in [('flyer-eye.html','7ece921a7eb70dd833fedf85ef1a6e2482e116d2'),('flyer-eye.pdf','e70ecdf8fd148448c097df0d6327143902411b6a')]:
+              assert subprocess.check_output(['git','hash-object',path],text=True).strip()==sha,'source changed: '+path
+          p=Path('flyer-eye.html');old=p.read_text();s=old
+          oldurl=root+'index.html?demo=1'
+          assert s.count(oldurl)==1;s=s.replace(oldurl,urls[-1])
+          a='予約する側の実画面から、まつげ・アイサロン向けDPROの操作感を確認。'
+          b='予約・カルテ・店舗管理を架空データで体験。管理DEMOコード1234。'
+          assert s.count(a)==1;s=s.replace(a,b)
+          # Use real QR codes, not generated art. Keep the existing hero photo and every non-QR image unchanged.
+          for alt,url in zip(['LINE公式QR','DPRO SHOP公式サイトQR','EYE DEMO QR'],urls):
+              qr=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,box_size=12,border=4);qr.add_data(url);qr.make(fit=True)
+              buf=io.BytesIO();qr.make_image(fill_color='black',back_color='white').save(buf,format='PNG');b64=base64.b64encode(buf.getvalue()).decode()
+              pat=r'(<img src=")[^"]+(" alt="'+re.escape(alt)+r'">)'
+              s,n=re.subn(pat,lambda m:m.group(1)+'data:image/png;base64,'+b64+m.group(2),s);assert n==1,alt
+          # The original 20.5mm QR columns are too narrow for 24mm. Keep the central URL on its own full-width row.
+          # A compact 23mm printed QR (24mm at screen size before the existing .954 scale) is prioritized over changing the A4 master.
+          css='''<style id="eye-qr-r1">.action-card{grid-template-columns:minmax(0,1fr) 24mm;gap:1mm;padding:1.5mm 1.6mm}.action-qr img{width:24mm;height:24mm}.action-card.site{position:relative;padding-bottom:7.4mm}.action-card.site .site-url-label{display:none}.action-card.site .site-url{position:absolute;left:1.6mm;right:1.6mm;bottom:1mm;margin:0;padding:.7mm 1mm;font-size:3.5mm;text-align:center}.action-card.site .action-copy{justify-content:flex-start}.action-card .action-kicker{font-size:1.52mm}.action-card .qmini{font-size:1.35mm}.action-card .action-note{font-size:1.35mm}</style>'''
+          assert s.count('</head>')==1;s=s.replace('</head>',css+'</head>')
+          class Parser(HTMLParser):
+              def __init__(self):super().__init__();self.links=[];self.images={}
+              def handle_starttag(self,t,a):
+                  d=dict(a)
+                  if t=='a':self.links.append(d.get('href'))
+                  if t=='img':self.images[d.get('alt')]=d.get('src')
+          def parse(t):p=Parser();p.feed(t);return p
+          x,y=parse(old),parse(s);assert Counter(y.links)==Counter(urls[-1] if v==oldurl else v for v in x.links)
+          assert set(x.images)==set(y.images)
+          for alt,src in x.images.items():
+              if alt not in ['LINE公式QR','DPRO SHOP公式サイトQR','EYE DEMO QR']:assert y.images[alt]==src
+          assert s.count('5,500円')==old.count('5,500円') and 'https://dpro-shop.com/' in s
+          p.write_text(s,encoding='utf-8')
+          print('PASS: target hashes, link guards, 3 generated QR codes, unchanged hero and price')
+          PYCODE
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          import cv2,numpy as np,fitz,shutil
+          urls=['https://lin.ee/YxJGXV6D','https://dpro-shop.com/','https://dpromstk2000-lab.github.io/dpro-eye-salon-line/demo-guide.html']
+          assert shutil.which('google-chrome')
+          qa=Path('/tmp/eye-flyer-qa');qa.mkdir(exist_ok=True)
+          def decode(image):
+              detector=cv2.QRCodeDetector()
+              for scale in (1,2,.75):
+                  a=cv2.resize(image,None,fx=scale,fy=scale,interpolation=cv2.INTER_NEAREST if scale>1 else cv2.INTER_AREA)
+                  value,_,_=detector.detectAndDecode(a)
+                  if value:return value
+              return ''
+          with sync_playwright() as p:
+              browser=p.chromium.launch(executable_path=shutil.which('google-chrome'),args=['--no-sandbox'])
+              page=browser.new_page(viewport={'width':1440,'height':1800},device_scale_factor=3)
+              page.route('http**/*',lambda r:r.abort())
+              page.goto(Path('flyer-eye.html').resolve().as_uri());page.evaluate('document.fonts.ready')
+              assert page.locator('.action-qr img').count()==3
+              for i,url in enumerate(urls):
+                  img=page.locator('.action-qr img').nth(i);assert img.evaluate('(e)=>e.complete&&e.naturalWidth>0')
+                  b=img.screenshot(path=str(qa/f'screen-qr-{i+1}.png'))
+                  assert decode(cv2.imdecode(np.frombuffer(b,np.uint8),cv2.IMREAD_COLOR))==url, f'screen QR {i+1}'
+              page.locator('.sheet').screenshot(path=str(qa/'screen-flyer.png'))
+              page.emulate_media(media='print');page.evaluate('window.scrollTo(0,0)');page.evaluate('document.fonts.ready')
+              # The A4 footer and all three cards must remain disjoint; the central URL must remain inside its card.
+              layout=page.evaluate('''()=>{const R=e=>{let r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom}};let cards=[...document.querySelectorAll('.action-card')];return {sheet:R(document.querySelector('.sheet')),footer:R(document.querySelector('.footer')),cards:cards.map(R),url:R(document.querySelector('.site-url')),urlFits:(()=>{let e=document.querySelector('.site-url');return e.scrollWidth<=e.clientWidth+1})(),qrs:[...document.querySelectorAll('.action-qr img')].map(R),hero:document.querySelector('.hero-photo img').complete&&document.querySelector('.hero-photo img').naturalWidth>0}}''')
+              assert layout['hero'] and layout['urlFits'],layout
+              assert all(c['bottom']<=layout['footer']['y']+1 for c in layout['cards']),layout
+              c=layout['cards'][1];u=layout['url'];assert u['x']>=c['x'] and u['right']<=c['right']+1 and u['bottom']<=c['bottom']+1,layout
+              for q,c in zip(layout['qrs'],layout['cards']):
+                  assert q['x']>=c['x']-1 and q['right']<=c['right']+1 and q['bottom']<=c['bottom']+1,layout
+              assert layout['qrs'][1]['bottom']<=u['y']+1,layout
+              pdf=qa/'flyer-eye.pdf';page.pdf(path=str(pdf),format='A4',prefer_css_page_size=True,print_background=True)
+              browser.close()
+          with fitz.open(pdf) as d:
+              assert len(d)==1,'A4 PDF must be one page'
+              page=d[0];assert abs(page.rect.width-595.28)<2 and abs(page.rect.height-841.89)<2,page.rect
+              pix=page.get_pixmap(matrix=fitz.Matrix(4,4),alpha=False);pix.save(str(qa/'print-flyer.png'));image=cv2.imread(str(qa/'print-flyer.png'))
+              # CSS px to PDF pt to 4x raster. The existing print transform is included in getBoundingClientRect().
+              for i,(q,url) in enumerate(zip(layout['qrs'],urls)):
+                  x,y,w,h=[round(q[k]*.75*4) for k in ('x','y','w','h')]
+                  margin=10;crop=image[max(0,y-margin):min(image.shape[0],y+h+margin),max(0,x-margin):min(image.shape[1],x+w+margin)]
+                  cv2.imwrite(str(qa/f'print-qr-{i+1}.png'),crop)
+                  assert decode(crop)==url,f'PDF QR {i+1}'
+              uris={l.get('uri') for l in page.get_links()};assert set(urls)<=uris,uris
+          Path('flyer-eye.pdf').write_bytes(pdf.read_bytes())
+          print('PASS: A4 1 page, 3/3 screen QR and 3/3 PDF QR, card/footer/URL geometry, PDF link targets')
+          PYCODE
+          git diff --check
+          git add -- flyer-eye.html flyer-eye.pdf
+          git diff --cached --check
+          test "$(git diff --cached --name-only | sort | paste -sd ' ' -)" = 'flyer-eye.html flyer-eye.pdf'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'EYE: align A4 flyer and QR with isolated public demo'
+          git fetch origin main
+          test "$(git rev-parse HEAD^)" = "$(git rev-parse origin/main)"
+          git push origin HEAD:main
+      - name: Upload actual print and QR evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: EYE-R1-flyer-QA
+          path: /tmp/eye-flyer-qa/
+          if-no-files-found: ignore
+      - name: Request Pages build (publication checked separately)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/pages/builds || echo 'Pages build request not confirmed'
