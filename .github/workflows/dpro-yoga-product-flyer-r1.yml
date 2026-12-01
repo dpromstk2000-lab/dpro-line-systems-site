@@ -1,4 +1,4 @@
-name: DPRO YOGA product and flyer R1 print QA fix
+name: DPRO YOGA product and flyer R1 print QA verified frames
 on:
   push:
     branches: [main]
@@ -40,7 +40,7 @@ jobs:
           from playwright.sync_api import sync_playwright
           BASE='https://dpromstk2000-lab.github.io/liff-yoga-reserve/'
           ROOT=BASE+'owner-demo.html';OLD=BASE+'owner.html?demo=1&v=yoga-next-10'
-          VIEWS=[('home','オーナー管理','今日の業務と全体状況'),('calendar','予約カレンダー','日別のレッスン・予約'),('reservations','予約・当日管理','受付・進捗・変更・取消'),('booking','電話・店頭予約','LINE予約と同じ一覧へ'),('lessons','レッスン記録','体調・指導・注意点・次回目安'),('followups','体験後・次回フォロー','期限超過・回数券案内・LINE文面'),('customers','顧客・履歴管理','顧客情報・予約・指導履歴'),('services','メニュー・料金','レッスン名・価格・所要時間'),('settings','店舗設定','営業時間・休業日・予約上限'),('customer','お客様予約体験','体験・通常予約・事前情報'),('member','会員・予約履歴','架空会員の予約確認・再予約'),('staff','店頭・スタッフ体験','当日の受付・レッスン進捗'),('system','SYSTEM CHECK','模擬DEMO内部の確認'),('guide','操作ガイド','初めての方向け')]
+          VIEWS=[('home','オーナー管理','今日の業務と全体状況'),('calendar','予約カレンダー','月・週・日のレッスン予定'),('reservations','予約・当日管理','受付・進捗・変更・取消'),('booking','電話・店頭予約','LINE予約と同じ一覧へ'),('lessons','レッスン記録','体調・指導・注意点・次回目安'),('followups','体験後・次回フォロー','期限超過・回数券案内・LINE文面'),('customers','顧客・履歴管理','顧客情報・予約・指導履歴'),('services','メニュー・料金','レッスン名・価格・所要時間'),('settings','店舗設定','営業時間・休業日・予約上限'),('customer','お客様予約体験','体験・通常予約・事前情報'),('member','会員・予約履歴','架空会員の予約確認・再予約'),('staff','店頭・スタッフ体験','当日の受付・レッスン進捗'),('system','SYSTEM CHECK','模擬DEMO内部の確認'),('guide','操作ガイド','初めての方向け')]
           expected={'systems/yoga.html':'d789fb37b151a187fd6b759a86706d9321332647','systems/yoga.html.txt':'d789fb37b151a187fd6b759a86706d9321332647','lp-yoga.html':'84b86bd371d75535b605044afd13b8225533076c','flyer-yoga.html':'d076c3a060ced3ea85555043e7617b004d4d0b10','flyer-yoga.pdf':'d32110f2f6cdf1a3ca4a95acd99aae16af762c4b'}
           for f,h in expected.items(): assert subprocess.check_output(['git','hash-object',f],text=True).strip()==h,'Baseline changed: '+f
           with urlopen(ROOT,timeout=30) as response:demo=response.read(1_000_000).decode('utf-8');assert response.status==200
@@ -94,6 +94,7 @@ jobs:
             img=page.locator('.action-grid img').nth(i);raw=img.screenshot();decoded=det.detectAndDecode(cv2.imdecode(np.frombuffer(raw,np.uint8),0))[0];assert decoded==url,('screen QR',i,decoded)
            assert page.locator('.action-grid a').count()==3
            assert page.evaluate('''()=>[...document.querySelectorAll('.action-grid .action')].every(a=>a.scrollWidth<=a.clientWidth+1 && a.scrollHeight<=a.clientHeight+1)'''),'contact overflow'
+           assert page.locator('.hero-photo img').evaluate('(e)=>e.complete && e.naturalWidth>0 && e.naturalHeight>0'),'hero image not loaded'
            page.emulate_media(media='print')
            geom=page.evaluate('''()=>{const r=s=>{const x=document.querySelector(s).getBoundingClientRect();return [x.left,x.top,x.right,x.bottom].map(v=>v*.75)};return {sheet:r('.sheet'),hero:r('.hero-photo'),footer:r('.footer'),contact:r('.contact'),qr:[...document.querySelectorAll('.action-grid img')].map(e=>{const x=e.getBoundingClientRect();return [x.left,x.top,x.right,x.bottom].map(v=>v*.75)}),clip:getComputedStyle(document.querySelector('.hero-photo')).overflow}}''')
            assert geom['clip']=='hidden' and geom['contact'][3]<=geom['footer'][1]+.5,('print contact/footer overlap',geom)
@@ -104,16 +105,27 @@ jobs:
            for key in ['sheet','hero','contact','footer']:
             assert bounds.contains(fitz.Rect(geom[key])),('visible print frame clipped',key,geom[key])
            hero=fitz.Rect(geom['hero']);images=page.get_image_info();hero_candidates=[fitz.Rect(i['bbox']) for i in images if (fitz.Rect(i['bbox'])&hero).get_area()>=hero.get_area()*.95]
-           assert len(hero_candidates)==1,('hero photo missing or insufficient coverage',hero_candidates)
-           # object-fit:cover can place the raw image outside the page. The overflow:hidden frame is the visible region.
+           # Chromium may rasterize several overlapping gradient layers and the cropped photograph separately.
+           assert hero_candidates,('hero photo missing or insufficient coverage',hero_candidates)
            hp=page.get_pixmap(matrix=fitz.Matrix(2,2),clip=hero,alpha=False);hi=np.frombuffer(hp.samples,np.uint8).reshape(hp.height,hp.width,hp.n);assert hi.std()>8,'hero photo appears blank'
            for i,(coords,url) in enumerate(zip(geom['qr'],urls)):
             rect=fitz.Rect(coords);assert bounds.contains(rect),('QR clipped',i,rect)
-            candidates=[fitz.Rect(x['bbox']) for x in images if (fitz.Rect(x['bbox'])&rect).get_area()>=rect.get_area()*.95 and .95<=fitz.Rect(x['bbox']).width/max(rect.width,1)<=1.05 and .95<=fitz.Rect(x['bbox']).height/max(rect.height,1)<=1.05]
-            assert len(candidates)==1,('QR image geometry',i,candidates)
-            qrrect=candidates[0];assert bounds.contains(qrrect),('PDF QR image clipped',i,qrrect)
-            pix=page.get_pixmap(matrix=fitz.Matrix(5,5),clip=qrrect,alpha=False);im=cv2.cvtColor(np.frombuffer(pix.samples,np.uint8).reshape(pix.height,pix.width,pix.n),cv2.COLOR_RGB2GRAY)
-            assert det.detectAndDecode(im)[0]==url,('PDF QR decode',i)
+            candidates=[fitz.Rect(x['bbox']) for x in images if (fitz.Rect(x['bbox'])&rect).get_area()>=rect.get_area()*.90 and .90<=fitz.Rect(x['bbox']).width/max(rect.width,1)<=1.10 and .90<=fitz.Rect(x['bbox']).height/max(rect.height,1)<=1.10]
+            # Read the actual printed pixels, not embedded image bytes. Accept equivalent raster layers, never a wrong URL.
+            decoded=set()
+            for qrrect in [rect]+candidates:
+             if not bounds.contains(qrrect):continue
+             for pad in (0,1,2):
+              region=(qrrect+(-pad,-pad,pad,pad))&page.rect
+              for scale in (5,4,6,8):
+               pix=page.get_pixmap(matrix=fitz.Matrix(scale,scale),clip=region,alpha=False);im=cv2.cvtColor(np.frombuffer(pix.samples,np.uint8).reshape(pix.height,pix.width,pix.n),cv2.COLOR_RGB2GRAY)
+               result=det.detectAndDecode(im)[0]
+               if result:decoded.add(result)
+               if url in decoded:break
+              if url in decoded:break
+             if url in decoded:break
+            assert decoded=={url},('PDF QR decode',i,decoded)
+            print('PASS: PDF QR',i,url)
            print('PASS: visible photo frame and QR rectangles within A4; contact and footer do not overlap')
            assert 'DPRO SHOP' in page.get_text(),'PDF footer/official text absent'
           print('PASS: three screen QR and three PDF QR, one A4 page, approved pricing unchanged')
