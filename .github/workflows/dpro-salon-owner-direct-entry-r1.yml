@@ -1,0 +1,110 @@
+name: DPRO SALON owner direct entry R1
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dpro-salon-owner-direct-entry-r1.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: salon-owner-direct-entry-r1
+  cancel-in-progress: false
+jobs:
+  patch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Patch and verify SALON product page and mirror
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          from html.parser import HTMLParser
+          import subprocess
+
+          p=Path('systems/salon.html')
+          m=Path('systems/salon.html.txt')
+          bases={p:'38477f53bb49b8cefeb9a3b2258e276d4516956e',m:'075a361ee928b92ddc2ea09565fb2a3ac24b57e0'}
+          for f,base in bases.items():
+              assert subprocess.check_output(['git','hash-object',str(f)],text=True).strip()==base, f'Baseline changed: {f}'
+          original=p.read_bytes()
+          mirror_before=m.read_bytes()
+          # Canonical published HTML contains approved simple/full distinction absent from stale mirror.
+          assert b'data-dpro-hair-salon-distinction' in original
+          assert b'data-dpro-hair-salon-distinction' not in mirror_before
+          s=original.decode('utf-8')
+          root='https://dpromstk2000-lab.github.io/liff-salon-reserve/'
+          old=root+'?embed_demo=1'
+          new=root+'owner-demo.html'
+          def rep(a,b,n=1):
+              global s
+              assert s.count(a)==n, f'Anchor count: {a[:120]} = {s.count(a)} expected {n}'
+              s=s.replace(a,b)
+          def link(label,cls='dpro-button dpro-button--primary',url=new):
+              return f'<a class="{cls}" href="{url}" target="_blank" rel="noopener">{label}</a>'
+          rep('<a class="dpro-button dpro-button--primary" href="#live">LIVE DEMO</a>',link('店舗管理DEMO（1234）'))
+          rep('<a class="dpro-button dpro-button--secondary" href="#live">LIVE DEMOへ</a>',link('店舗管理DEMO（1234）','dpro-button dpro-button--secondary'))
+          rep('<a class="dpro-button dpro-button--demo" href="#live">DEMO</a>',link('管理DEMO','dpro-button dpro-button--demo'))
+          rep('data-src="'+old+'"','data-src="'+new+'"',4)
+          rep('aria-label="お客様画面LIVEプレビュー"','aria-label="店舗管理画面LIVEプレビュー"')
+          rep('<h2>美容サロン向け LIVE DEMO</h2>','<h2>店舗・オーナー管理DEMO</h2>')
+          rep('ボタンを押すと、実際のデモ画面を操作できます。','架空データで店舗管理を体験。管理コード1234、メール登録不要。')
+          rep('<h3>美容サロン向け LIVE DEMO</h3>','<h3>店舗・オーナー管理DEMO</h3>')
+          rep('<ul><li>LINE予約</li><li>担当スタッフ選択</li><li>電話・店頭受付</li></ul>','<ul><li>月間・週間・日別予約カレンダー</li><li>電話・店頭予約</li><li>スタッフ確認・店舗設定の模擬操作</li></ul>')
+          rep('<h4>SALON LIVE DEMO</h4>','<h4>SALON OWNER DEMO</h4>')
+          rep('<div class="ps-live-links"><a class="dpro-button dpro-button--secondary" href="'+old+'" rel="noopener" target="_blank">別タブで開く</a></div>', '<div class="ps-live-links">'+link('店舗管理DEMO（1234）','dpro-button dpro-button--secondary')+link('お客様予約体験','dpro-button dpro-button--secondary',new+'?view=customer')+'</div>')
+          roles=[('calendar','予約カレンダー','月間・週間・日別の予約確認'),('reception','電話・店頭予約','架空予約の登録・取消'),('staff','スタッフ予約確認','担当別の予定を確認'),('settings','店舗設定','スタッフ・営業時間・休業日の模擬設定'),('line','LINE文面','連絡文面の作成・確認'),('guide','操作ガイド','架空DEMOの操作方法')]
+          role_cards=''.join(f'<a class="salon-entry-card" href="{new}?view={key}" target="_blank" rel="noopener"><strong>{label}</strong><small>{desc}</small></a>' for key,label,desc in roles)
+          extra='<div class="salon-entry"><h3>見たい管理画面から直接体験</h3><p>すべて架空データ専用の管理DEMOです。管理コード1234。実予約・LINE送信・実店舗設定の変更は行いません。PC・iPad・スマホで体験できます。</p><div class="salon-entry-grid">'+role_cards+'</div></div>'
+          rep('</article></div></div></section><section aria-labelledby="connected-title"','</article></div>'+extra+'</div></section><section aria-labelledby="connected-title"')
+          rep('</style>','\n.salon-entry{margin-top:1.5rem;color:white}.salon-entry h3{margin:0 0 .35rem;font-size:1.3rem}.salon-entry p{color:#d0e7dd;margin:.3rem 0 1rem}.salon-entry-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem}.salon-entry-card{display:flex;flex-direction:column;gap:.35rem;background:#fff;color:#153d32;border:1px solid #d3e6dc;border-radius:12px;padding:1rem;min-width:0;text-decoration:none;overflow-wrap:anywhere}.salon-entry-card strong{font-size:1rem}.salon-entry-card small{color:#4e6d60;font-size:.8rem}.salon-entry-card:hover,.salon-entry-card:focus-visible{outline:3px solid #75d8aa;outline-offset:2px}@media(max-width:980px){.salon-entry-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.salon-entry-grid{grid-template-columns:1fr}}\n</style>')
+          class Parser(HTMLParser):
+              def __init__(self):
+                  super().__init__();self.links=[];self.previews=[];self.ids=[]
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  if tag=='a':self.links.append(a.get('href',''))
+                  if 'data-src' in a:self.previews.append(a['data-src'])
+                  if 'id' in a:self.ids.append(a['id'])
+          before=Parser();before.feed(original.decode('utf-8'))
+          after=Parser();after.feed(s)
+          assert after.links.count(new)==4
+          assert after.previews.count(new)==4
+          for key,_,_ in roles:assert after.links.count(new+'?view='+key)==1
+          assert after.links.count(new+'?view=customer')==1
+          assert root+'guide-center.html' in after.links and root+'tutorial.html' in after.links
+          assert old.replace('&amp;','&') not in after.links and old.replace('&amp;','&') not in after.previews
+          # Preserve all non-demo destinations and section IDs.
+          from collections import Counter
+          old_links=Counter(before.links);new_links=Counter(after.links)
+          for url,n in old_links.items():
+              if url not in ('#live',old.replace('&amp;','&')):assert new_links[url]>=n, f'Existing link lost: {url}'
+          assert Counter(before.ids)==Counter(after.ids)
+          mb=Parser();mb.feed(mirror_before.decode('utf-8'))
+          for url,n in Counter(mb.links).items():
+              if url not in ('#live',old):assert new_links[url]>=n, f'Mirror link lost: {url}'
+          assert Counter(mb.ids)==Counter(after.ids)
+          assert 'data-dpro-hair-salon-distinction' in s and 'hair-salon.html' in after.links
+          assert s.count('5,500円')==original.decode('utf-8').count('5,500円')
+          for f in (p,m):f.write_bytes(s.encode('utf-8'))
+          assert p.read_bytes()==m.read_bytes()
+          print('PASS: 4 owner links, 4 previews, 7 isolated shortcuts, existing links, section IDs, pricing and HAIR distinction preserved; stale mirror synchronized')
+          PY
+          git diff --check
+          git add -- systems/salon.html systems/salon.html.txt
+          test "$(git diff --cached --name-only | wc -l)" -eq 2
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'SALON: direct isolated owner demo and management shortcuts'
+          git push origin HEAD:main
+      - name: Request Pages publication (verify separately)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/pages/builds || echo 'Automatic Pages publication will be checked separately'
