@@ -601,7 +601,7 @@
     "lpUrl": "lp-reform.html",
     "flyerHtml": "flyer-reform.html",
     "flyerPdf": "flyer-reform.pdf",
-    "demoUrl": "https://dpromstk2000-lab.github.io/dpro-reform-line-liff/demo-guide.html",
+    "demoUrl": "https://dpromstk2000-lab.github.io/dpro-reform-line-liff/owner-demo.html",
     "status": "AVAILABLE",
     "verificationStatus": "VERIFIED",
     "tagline": "写真付き相談・現地調査から見積・工事進捗・お客様共有までを、一つの流れにつなぐ。",
