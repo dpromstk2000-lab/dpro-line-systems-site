@@ -1,0 +1,120 @@
+name: DPRO YOGA product and flyer R1
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dpro-yoga-product-flyer-r1.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: dpro-shared-product-site-write
+  cancel-in-progress: false
+jobs:
+  patch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare browser verification
+        run: |
+          python -m pip install playwright qrcode[pil] opencv-python-headless pymupdf numpy
+          python -m playwright install --with-deps chromium
+      - name: Apply target-only guarded patch and verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          from collections import Counter
+          from html.parser import HTMLParser
+          from urllib.request import urlopen
+          import subprocess,re,base64,io,qrcode,cv2,numpy as np,fitz
+          from playwright.sync_api import sync_playwright
+          BASE='https://dpromstk2000-lab.github.io/liff-yoga-reserve/'
+          ROOT=BASE+'owner-demo.html';OLD=BASE+'owner.html?demo=1&v=yoga-next-10'
+          VIEWS=[('home','オーナー管理','今日の業務と全体状況'),('calendar','予約カレンダー','日別のレッスン・予約'),('reservations','予約・当日管理','受付・進捗・変更・取消'),('booking','電話・店頭予約','LINE予約と同じ一覧へ'),('lessons','レッスン記録','体調・指導・注意点・次回目安'),('followups','体験後・次回フォロー','期限超過・回数券案内・LINE文面'),('customers','顧客・履歴管理','顧客情報・予約・指導履歴'),('services','メニュー・料金','レッスン名・価格・所要時間'),('settings','店舗設定','営業時間・休業日・予約上限'),('customer','お客様予約体験','体験・通常予約・事前情報'),('member','会員・予約履歴','架空会員の予約確認・再予約'),('staff','店頭・スタッフ体験','当日の受付・レッスン進捗'),('system','SYSTEM CHECK','模擬DEMO内部の確認'),('guide','操作ガイド','初めての方向け')]
+          expected={'systems/yoga.html':'d789fb37b151a187fd6b759a86706d9321332647','systems/yoga.html.txt':'d789fb37b151a187fd6b759a86706d9321332647','lp-yoga.html':'84b86bd371d75535b605044afd13b8225533076c','flyer-yoga.html':'d076c3a060ced3ea85555043e7617b004d4d0b10','flyer-yoga.pdf':'d32110f2f6cdf1a3ca4a95acd99aae16af762c4b'}
+          for f,h in expected.items(): assert subprocess.check_output(['git','hash-object',f],text=True).strip()==h,'Baseline changed: '+f
+          with urlopen(ROOT,timeout=30) as response:demo=response.read(1_000_000).decode('utf-8');assert response.status==200
+          assert 'DPRO YOGA｜スタジオ管理 公開DEMO' in demo and "connect-src 'none'" in demo and '1234' in demo
+          for k,_,_ in VIEWS:assert re.search(r'\b'+k+r":'",demo),k
+          class Parser(HTMLParser):
+           def __init__(self):super().__init__();self.links=[];self.previews=[];self.ids=[]
+           def handle_starttag(self,t,attrs):
+            a=dict(attrs)
+            if t=='a':self.links.append(a.get('href',''))
+            for k in ('data-src','data-url'):
+             if k in a:self.previews.append(a[k])
+            if 'id' in a:self.ids.append(a['id'])
+          def parse(s):p=Parser();p.feed(s);return p
+          def replace_once(s,a,b):assert s.count(a)==1,(a[:70],s.count(a));return s.replace(a,b)
+          def prices(s):return Counter(re.findall(r'(?:5,500|3,300|1,100)円',s))
+          p=Path('systems/yoga.html');before=p.read_text(encoding='utf-8');assert before.count(OLD.replace('&','&amp;'))==5
+          s=before.replace(OLD.replace('&','&amp;'),ROOT)
+          s=replace_once(s,'<h3>ヨガ・ピラティス LIVE DEMO</h3>','<h3>ヨガ・ピラティス スタジオ管理 LIVE DEMO</h3>')
+          s=replace_once(s,'>別タブで開く</a>','>店舗管理を体験（1234）</a>')
+          css='''<style id="yoga-owner-entry-r1-style">.yoga-entry-r1{margin-top:1.25rem;padding:1.1rem;border:1px solid rgba(255,255,255,.2);border-radius:1rem;background:rgba(255,255,255,.06)}.yoga-entry-r1 h3{color:#fff;margin:0 0 .5rem}.yoga-entry-r1 p{color:#d9ebe2;line-height:1.7}.yoga-entry-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:.7rem}.yoga-entry-card{display:flex;flex-direction:column;gap:.35rem;min-height:74px;padding:.85rem;border-radius:.8rem;background:#fff;color:#16392b;text-decoration:none;border:1px solid #d5e8db;overflow-wrap:anywhere}.yoga-entry-card strong{font-size:1rem}.yoga-entry-card small{font-size:.82rem;color:#395a4d;line-height:1.5}.yoga-entry-card:hover,.yoga-entry-card:focus-visible{outline:3px solid #75e8b4;outline-offset:2px}</style>'''
+          s=replace_once(s,'</style></head>','</style>'+css+'</head>')
+          cards=''.join(f'<a class="yoga-entry-card" href="{ROOT}?view={k}" target="_blank" rel="noopener"><strong>{n}</strong><small>{d}</small></a>' for k,n,d in VIEWS)
+          panel='<div class="yoga-entry-r1" id="yoga-owner-entry-r1"><h3>体験したい業務を選ぶ</h3><p>管理DEMOコード：<strong>1234</strong>。架空データ専用の模擬操作です。本番API・DB・LINE送信・実予約に接続しません。再読み込みで初期化されます。お客様・会員・スタッフの入口も本番認証ではありません。</p><div class="yoga-entry-grid">'+cards+'</div></div>'
+          anchor='</article></div></div></section><section class="dpro-section master-section" data-master-section="8"'
+          s=replace_once(s,anchor,'</article></div>'+panel+'</div></section><section class="dpro-section master-section" data-master-section="8"')
+          b,a=parse(before),parse(s);links=Counter(b.links);links[ROOT]+=links.pop(OLD,0)
+          for k,_,_ in VIEWS:links[ROOT+'?view='+k]+=1
+          assert Counter(a.links)==links
+          previews=Counter(b.previews);previews[ROOT]+=previews.pop(OLD,0);assert Counter(a.previews)==previews
+          assert Counter(a.ids)==Counter(b.ids)+Counter(['yoga-owner-entry-r1','yoga-owner-entry-r1-style']) and len(a.ids)==len(set(a.ids));assert prices(s)==prices(before)
+          p.write_text(s,encoding='utf-8');Path('systems/yoga.html.txt').write_bytes(p.read_bytes());print('PASS: product links, previews, ids, pricing, 14 shortcuts')
+          p=Path('lp-yoga.html');before=p.read_text(encoding='utf-8');s=before
+          mapping={BASE+'index.html?demo=1&v=yoga-next-10':ROOT+'?view=customer',BASE+'member.html?demo=1&v=yoga-next-10':ROOT+'?view=member',OLD:ROOT+'?view=home',BASE+'owner-ipad.html?demo=1&v=yoga-next-10':ROOT+'?view=staff'}
+          for old,new in mapping.items():assert old in s;s=s.replace(old,new).replace(old.replace('&','&amp;'),new)
+          s=replace_once(s,'画像で作った架空画面ではなく、現在のDPRO YOGA公開DEMOへ接続します。','架空データ専用の操作DEMOへ接続します。コード1234で体験できます。実予約・実LINE送信・本番APIには接続しません。')
+          b,a=parse(before),parse(s);assert Counter(a.links)==Counter(mapping.get(x,x) for x in b.links);assert Counter(a.previews)==Counter(mapping.get(x,x) for x in b.previews);assert Counter(a.ids)==Counter(b.ids);assert prices(s)==prices(before);p.write_text(s,encoding='utf-8');print('PASS: LP four roles, other links and pricing unchanged')
+          p=Path('flyer-yoga.html');before=p.read_text(encoding='utf-8');s=before
+          urls=['https://lin.ee/YxJGXV6D','https://dpro-shop.com/',ROOT];oldurls=urls[:2]+[BASE+'owner.html?demo=1'];det=cv2.QRCodeDetector()
+          for old,new in zip(oldurls,urls):
+           pattern=r'(<a class="action" href=")'+re.escape(old)+r'("[^>]*><img alt="[^"]+" src=")data:image/png;base64,[^"]+("/>)'
+           qr=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,box_size=12,border=4);qr.add_data(new);qr.make(fit=True);buf=io.BytesIO();qr.make_image(fill_color='black',back_color='white').save(buf,format='PNG');raw=buf.getvalue();im=cv2.imdecode(np.frombuffer(raw,np.uint8),0);assert det.detectAndDecode(im)[0]==new
+           s,count=re.subn(pattern,lambda m:m[1]+new+m[2]+'data:image/png;base64,'+base64.b64encode(raw).decode()+m[3],s);assert count==1,(old,count)
+          s=replace_once(s,'当日管理・レッスン記録・次回案内の実画面へ。','架空データで操作体験。コード1234。');s=replace_once(s,'</style></head><body>','</style><style id="yoga-qr-r2">.action-grid .action{grid-template-columns:24mm minmax(0,1fr)!important}.action-grid .action img{width:24mm!important;height:24mm!important;image-rendering:pixelated}</style></head><body>')
+          assert prices(s)==prices(before) and 'https://dpro-shop.com/' in s and 'window.print()' in s
+          p.write_text(s,encoding='utf-8')
+          # Browser screenshot and print checks: no real endpoints are called by the test.
+          with sync_playwright() as pw:
+           browser=pw.chromium.launch(args=['--no-sandbox']);page=browser.new_page(viewport={'width':1200,'height':1400},device_scale_factor=2);page.route('**/*',lambda route:route.abort());page.set_content(s,wait_until='load');page.locator('.action-grid img').first.wait_for();assert page.locator('.action-grid img').count()==3
+           for i,url in enumerate(urls):
+            img=page.locator('.action-grid img').nth(i);raw=img.screenshot();decoded=det.detectAndDecode(cv2.imdecode(np.frombuffer(raw,np.uint8),0))[0];assert decoded==url,('screen QR',i,decoded)
+           assert page.locator('.action-grid a').count()==3
+           assert page.evaluate('''()=>[...document.querySelectorAll('.action-grid .action')].every(a=>a.scrollWidth<=a.clientWidth+1 && a.scrollHeight<=a.clientHeight+1)'''),'contact overflow'
+           page.emulate_media(media='print');page.pdf(path='flyer-yoga.pdf',format='A4',prefer_css_page_size=True,print_background=True);browser.close()
+          with fitz.open('flyer-yoga.pdf') as doc:
+           assert len(doc)==1,('PDF page count',len(doc));page=doc[0];assert abs(page.rect.width-595.28)<2 and abs(page.rect.height-841.89)<2
+           decoded=set()
+           for info in page.get_image_info():
+            rect=fitz.Rect(info['bbox']);assert page.rect.contains(rect),('image clipped',rect)
+            if .8<=rect.width/max(rect.height,1)<=1.2:
+             pix=page.get_pixmap(matrix=fitz.Matrix(5,5),clip=rect,alpha=False);im=cv2.cvtColor(np.frombuffer(pix.samples,np.uint8).reshape(pix.height,pix.width,pix.n),cv2.COLOR_RGB2GRAY);result=det.detectAndDecode(im)[0]
+             if result:decoded.add(result)
+           assert decoded==set(urls),('PDF QR decode',decoded)
+           assert 'DPRO SHOP' in page.get_text(),'PDF footer/official text absent'
+          print('PASS: three screen QR and three PDF QR, one A4 page, approved pricing unchanged')
+          PY
+          git diff --check
+          git add -- systems/yoga.html systems/yoga.html.txt lp-yoga.html flyer-yoga.html flyer-yoga.pdf
+          test "$(git diff --cached --name-only | wc -l)" -eq 5
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'YOGA: product entries and verified flyer QR R1'
+          git push origin HEAD:main
+      - name: Request Pages publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/pages/builds || echo 'Pages publication requires separate confirmation'
