@@ -1,0 +1,228 @@
+name: DPRO REFORM product and A4 flyer R1
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dpro-reform-product-flyer-r1.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: dpro-reform-product-flyer-r1
+  cancel-in-progress: false
+jobs:
+  verify-and-commit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Prepare targeted patch and QA
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/reform_product
+          cat > /tmp/reform_product/patch.py <<'REFORM_PATCH'
+          from pathlib import Path
+          from html.parser import HTMLParser
+          from collections import Counter
+          import base64,io,re,subprocess,json
+          import qrcode
+          from qrcode.constants import ERROR_CORRECT_M
+          BASE='https://dpromstk2000-lab.github.io/dpro-reform-line-liff/'
+          OWNER=BASE+'owner-demo.html'
+          TARGETS=['https://lin.ee/YxJGXV6D','https://dpro-shop.com/',OWNER]
+          VIEWS=[('dashboard','今日の仕事','相談・現調・工事・期限の確認'),('calendar','日程カレンダー','日・週・月／複数日工事'),('projects','相談・案件','案件・施工先・受付'),('tasks','未完了タスク','期限超過・担当・完了'),('search','顧客検索','電話・氏名・施工先・履歴'),('surveys','現地調査','希望・調整・確定・記録'),('estimates','見積管理','作成・送付・回答待ち'),('works','工事予定・進捗','着工・材料・工事・完了'),('photos','写真報告','架空写真・公開範囲'),('settings','会社設定','会社・担当者・工事種別'),('system','SYSTEM CHECK','模擬APIと安全条件'),('guide','操作ガイド','公開DEMOの操作手順')]
+          FILES={'systems/reform.html':'8f1c239214247e09a79bf5b63fcc2694692c981b','systems/reform.html.txt':'8f1c239214247e09a79bf5b63fcc2694692c981b','lp-reform.html':'4be1aaa9de413b8537fbafde4ecc6922766c9597','flyer-reform.html':'e6c0bf92110010025aa50152ecb8028417ffe75d','flyer-reform.pdf':'0047b9e36ab884d6bca9805abf2ca92fcd4ddee9'}
+          def sub(s,a,b,n=1):
+           assert s.count(a)==n,(a[:150],s.count(a),n)
+           return s.replace(a,b)
+          class Parse(HTMLParser):
+           def __init__(self,s):super().__init__();self.ids=[];self.links=[];self.feed(s)
+           def handle_starttag(self,t,a):
+            d=dict(a)
+            if 'id' in d:self.ids.append(d['id'])
+            if t=='a' and 'href' in d:self.links.append(d['href'])
+          STYLE='<style id="reform-owner-entry-r1-style">.reform-entry-r1{margin-top:1.2rem;padding:1rem;border:1px solid #c7ded3;border-radius:1rem;background:#edf7f2;color:#183c31}.reform-entry-r1 h3,.reform-entry-r1 p{color:#183c31}.reform-entry-r1 h3{margin:0 0 .5rem}.reform-entry-r1 p{line-height:1.6;margin:.5rem 0 1rem}.reform-entry-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:.7rem}.reform-entry-card{display:flex;flex-direction:column;gap:.35rem;min-width:0;min-height:80px;padding:.85rem;border-radius:.8rem;background:#fff;color:#16392b;text-decoration:none;border:1px solid #c6ded3;overflow-wrap:anywhere}.reform-entry-card strong{font-size:1rem}.reform-entry-card small{font-size:.82rem;color:#395a4d;line-height:1.5}.reform-entry-card:hover,.reform-entry-card:focus-visible{outline:3px solid #19865b;outline-offset:2px}</style>'
+          def product(s):
+           old=s;s=sub(s,BASE+'owner.html?demo=1&amp;v=reform-10',OWNER,5)
+           s=sub(s,'>別タブで開く</a>','>管理DEMOを開く（1234）</a>')
+           s=sub(s,'href="'+BASE+'guide-center.html"','href="'+OWNER+'?view=guide"')
+           s=sub(s,'href="'+BASE+'demo-guide.html"','href="'+OWNER+'"')
+           s=sub(s,'First10をStart / Resume / Replay','公開DEMO操作ガイド')
+           s=sub(s,'Guide Centerから全10ステップを開始・再開・Replayできます。業務データは変更しません。','新しい独立管理DEMO内の操作ガイドを確認できます。')
+           s=sub(s,'Guide Centerを開く','操作ガイドを開く')
+           s=sub(s,'公開デモ画面一覧','独立管理DEMO')
+           s=sub(s,'お客様・Member・Staff・Ownerの確認入口と推奨順を開きます。','管理DEMOを開きます。お客様・担当者・共有iPadの独立体験は整備中です。')
+           s=sub(s,'STANDARD V1.1のFirst10、Guide Center、R5印刷マニュアルを、現在のREFORM公開デモへつながる導線としてまとめています。','独立管理DEMOの操作ガイドと既存R5印刷マニュアルを掲載しています。マニュアルは既存本番画面向けのため新DEMOとは一部表示が異なります。')
+           s=sub(s,'First10 / Guide Center / マニュアル確認では、相談送信・写真アップロード・見積・契約・工事・タスク・進捗などの業務更新を実行しません。','独立DEMOは架空データ専用です。実際の相談送信、LINE通知、契約、写真の外部保存は行いません。')
+           s=sub(s,'</style></head>','</style>'+STYLE+'</head>')
+           anchor='</article></div></div></section><section class="dpro-section ps-section-soft" id="tutorial-guide"'
+           cards=''.join(f'<a class="reform-entry-card" href="{OWNER}?view={v}" target="_blank" rel="noopener"><strong>{t}</strong><small>{d}</small></a>' for v,t,d in VIEWS)
+           panel='<div class="reform-entry-r1" id="reform-owner-entry-r1"><h3>体験したい業務を選ぶ</h3><p>管理DEMOコード：<strong>1234</strong>。架空データ専用、再読み込みで初期化します。実際の相談送信・LINE送信・契約・写真の外部保存はありません。役割別の独立体験は整備中です。</p><div class="reform-entry-grid">'+cards+'</div></div>'
+           s=sub(s,anchor,'</article></div>'+panel+'</div></section><section class="dpro-section ps-section-soft" id="tutorial-guide"')
+           a,b=Parse(old),Parse(s);expected=Counter(a.links)
+           for x,y in [(BASE+'owner.html?demo=1&v=reform-10',OWNER),(BASE+'guide-center.html',OWNER+'?view=guide'),(BASE+'demo-guide.html',OWNER)]:expected[y]+=expected.pop(x,0)
+           for v,_,_ in VIEWS:expected[OWNER+'?view='+v]+=1
+           assert Counter(b.links)==expected
+           assert Counter(b.ids)==Counter(a.ids)+Counter(['reform-owner-entry-r1','reform-owner-entry-r1-style'])
+           return s
+          def lp(s):
+           s=sub(s,BASE+'owner.html?demo=1&v=reform-10',OWNER,1)
+           s=sub(s,BASE+'owner.html?demo=1&amp;v=reform-10',OWNER,2)
+           # Disable only unisolated role public controls; retain feature explanations and actual source pages unchanged.
+           role=re.escape(BASE)+r'(?:index|member|owner-ipad|staff)\.html\?demo=1(?:&amp;|&)v=reform-10'
+           s,n=re.subn(r'<a\b[^>]*href="'+role+r'"[^>]*>[\s\S]*?</a>','<span class="small" style="font-weight:700">独立DEMO整備中</span>',s);assert n==6,n
+           s,n=re.subn(r'<button\b[^>]*data-demo-url="'+role+r'"[^>]*>[\s\S]*?</button>','<span class="small" style="font-weight:700">独立DEMO整備中</span>',s);assert n==4,n
+           assert not re.search(role,s)
+           return s
+          def catalog(s):
+           matches=list(re.finditer(r'(?m)^  \{\s*\n\s*"code": "REFORM",[\s\S]*?^  \}',s));assert len(matches)==1
+           m=matches[0];block=m.group();obj=json.loads(block)
+           assert obj['assetSlug']=='reform' and obj['systemPage']=='systems/reform.html' and obj['demoUrl']==BASE+'demo-guide.html'
+           new=sub(block,'"demoUrl": "'+BASE+'demo-guide.html"','"demoUrl": "'+OWNER+'"')
+           assert json.loads(new)=={**obj,'demoUrl':OWNER}
+           return s[:m.start()]+new+s[m.end():]
+          def qr(url):
+           q=qrcode.QRCode(error_correction=ERROR_CORRECT_M,box_size=12,border=4);q.add_data(url);q.make(fit=True);f=io.BytesIO();q.make_image(fill_color='black',back_color='white').save(f,format='PNG');return 'data:image/png;base64,'+base64.b64encode(f.getvalue()).decode()
+          CSS='/* REFORM public demo / A4 footer R1 */\n.hero{height:70mm}.hero-copy{padding-top:6.5mm;padding-bottom:4mm}.hero h1{font-size:7.3mm}.lead .lead-line{white-space:normal}.pillrow{margin-top:2mm}\n.action-grid{grid-template-columns:1fr 1.14fr 1fr;gap:1.7mm}.action-card{grid-template-columns:minmax(0,1fr) 25.2mm;gap:1mm;padding:1.7mm 1.5mm;min-height:39mm;color:inherit;text-decoration:none}.action-card h4{white-space:normal;font-size:2.85mm}.action-card p,.action-kicker,.action-note{overflow-wrap:anywhere}.action-card.site{grid-template-rows:1fr auto;align-items:center}.action-card.site .site-address{grid-column:1/-1;min-width:0}.site-url-label{font-size:1.45mm;padding-top:.7mm;margin-top:0}.site-url{font-size:3.75mm;text-align:center;white-space:nowrap;padding:.8mm .6mm;margin-top:.4mm;letter-spacing:-.025em}.action-qr img{width:25.2mm;height:25.2mm;padding:0;border:0;background:white;margin:0 auto .5mm}.action-card.demo{grid-template-columns:minmax(0,1fr) 25.2mm;gap:1mm}.action-card.demo .action-qr img{width:25.2mm;height:25.2mm}.qlabel{font-size:1.9mm}.qmini{font-size:1.3mm}.action-card:focus-visible{outline:2px solid #0c8c64}.cost-item strong,.price-message strong,.price-message .message-line{white-space:normal}.contact-head p{font-size:1.85mm}.action-card .action-note{font-size:1.3mm;letter-spacing:.02em}\n'
+          def flyer(s):
+           old=s
+           assert s.count('class="feature"')==6
+           s=sub(s,'</style>\n</head><body>','</style><style>'+CSS+'</style>\n</head><body>')
+           s=sub(s,'リフォーム向けオーナーPCで、相談・現調・見積・工事進捗などの管理画面を確認。','架空データで相談・現地調査・見積・工事進捗を体験。')
+           s=sub(s,'SCAN TO TRY DEMO','管理DEMOコード 1234')
+           for cls,url,label in zip(['line','site','demo'],TARGETS,['LINE公式QR','DPRO SHOP公式サイトQR','リフォームDEMO QR']):
+            pattern=r'<article class="action-card '+cls+r'">([\s\S]*?)</article>'
+            def convert(m):
+             body=m[1];body,n=re.subn(r'<a\b[^>]*>\s*(<img[^>]+>)\s*</a>',lambda q:q[1],body);assert n==1
+             body,n=re.subn(r'<img[^>]*alt="'+re.escape(label)+r'"[^>]*>',lambda q:f'<img src="{qr(url)}" alt="{label}" data-target="{url}">',body);assert n==1
+             if cls=='site':
+              address='<div class="site-url-label">OFFICIAL WEB ADDRESS / PCから直接アクセス</div><div class="site-url">https://dpro-shop.com/</div>'
+              body=sub(body,address,'')+'<div class="site-address">'+address+'</div>'
+             return f'<a class="action-card {cls}" href="{url}" target="_blank" rel="noopener">'+body+'</a>'
+            s,n=re.subn(pattern,convert,s);assert n==1,cls
+           assert Parse(s).links==TARGETS or all(u in Parse(s).links for u in TARGETS)
+           assert re.findall(r'<div class="hero-photo">[\s\S]*?</div>',old)==re.findall(r'<div class="hero-photo">[\s\S]*?</div>',s)
+           assert s.count('class="feature"')==6 and 'window.print()' in s
+           return s
+          def main():
+           for f,h in FILES.items():assert subprocess.check_output(['git','hash-object',f],text=True).strip()==h,'Baseline changed: '+f
+           p,m,l,f=map(Path,list(FILES)[:4]);assert p.read_bytes()==m.read_bytes()
+           outputs={p:product(p.read_text()),m:product(m.read_text()),l:lp(l.read_text()),f:flyer(f.read_text()),Path('systems-data.js'):catalog(Path('systems-data.js').read_text())}
+           for path,new in outputs.items():
+            old=path.read_text()
+            for x in ['5,500円','3,300円','1,100円']:assert old.count(x)==new.count(x),(path,x)
+            path.write_text(new,encoding='utf-8')
+           assert p.read_bytes()==m.read_bytes()
+           print('PASS: 12 management entrances, safe LP, six functions, photo, price, QR links, REFORM catalog only')
+          if __name__=='__main__':main()
+          REFORM_PATCH
+          cat > /tmp/reform_product/qa.py <<'REFORM_QA'
+          from pathlib import Path
+          from urllib.request import urlopen,Request
+          from collections import Counter
+          from playwright.sync_api import sync_playwright
+          from PIL import Image
+          import fitz,zxingcpp,io,time,base64
+          from patch import TARGETS,OWNER,VIEWS
+
+          def check_url(url,marker=None):
+           for attempt in range(3):
+            try:
+             with urlopen(Request(url,headers={'User-Agent':'Mozilla/5.0 DPRO QA'}),timeout=20) as r:
+              assert 200<=r.status<300,(url,r.status)
+              data=r.read(2_000_000)
+             if marker:assert marker.encode() in data and b"connect-src 'none'" in data,url
+             print('PASS URL',url);return
+            except Exception as e:
+             print(url,e,flush=True)
+             if attempt==2:raise
+             time.sleep(5)
+          def codes(im):return Counter(b.text for b in zxingcpp.read_barcodes(im))
+          check_url(OWNER,'DPRO REFORM｜独立管理DEMO R1')
+          for u in TARGETS[:2]:check_url(u)
+          with sync_playwright() as p:
+           browser=p.chromium.launch(args=['--no-sandbox'])
+           page=browser.new_page(viewport={'width':1200,'height':1600},device_scale_factor=2)
+           page.route('**/*',lambda r:r.continue_() if r.request.url.startswith('file:') else r.abort())
+           page.goto(Path('flyer-reform.html').resolve().as_uri());page.evaluate('document.fonts.ready')
+           assert page.locator('.hero-photo img').evaluate('(e)=>e.complete&&e.naturalWidth>0')
+           assert page.locator('.action-card').count()==3
+           assert page.locator('.site-url').inner_text()=='https://dpro-shop.com/'
+           assert page.locator('.site-url').evaluate('(e)=>e.scrollWidth<=e.clientWidth+1')
+           assert page.locator('.contact').bounding_box()['y']+page.locator('.contact').bounding_box()['height']<=page.locator('.footer').bounding_box()['y']+1,'footer overlaps'
+           for i,url in enumerate(TARGETS):
+            card=page.locator('.action-card').nth(i);assert card.get_attribute('href')==url
+            img=card.locator('img');assert img.bounding_box()['width']>=94
+            assert codes(Image.open(io.BytesIO(img.screenshot())))==Counter([url]),('screen QR',url)
+            assert card.evaluate('(e)=>e.scrollWidth<=e.clientWidth+2'),('card overflow',url)
+           print('PASS all three screen QR codes and URL/card/footer layout')
+           page.locator('.sheet').screenshot(path='/tmp/reform-flyer-screen.png')
+           page.emulate_media(media='print');page.pdf(path='flyer-reform.pdf',format='A4',prefer_css_page_size=True,print_background=True,display_header_footer=False)
+           doc=fitz.open('flyer-reform.pdf');assert len(doc)==1,len(doc);pdf=doc[0];assert abs(pdf.rect.width-595.28)<2 and abs(pdf.rect.height-841.89)<2
+           pix=pdf.get_pixmap(matrix=fitz.Matrix(4,4),alpha=False);im=Image.frombytes('RGB',(pix.width,pix.height),pix.samples);im.save('/tmp/reform-flyer-print.png')
+           # Read each code from the rendered PDF, not the embedded source image.
+           decoded=codes(im);assert all(decoded[u]>=1 for u in TARGETS),(decoded,TARGETS)
+           assert all(u in [x.get('uri') for x in pdf.get_links()] for u in TARGETS)
+           print('PASS one-page A4 PDF, three rendered QR decodes, three clickable URLs')
+           doc.close();page.close()
+           for w,h in [(1440,900),(768,1024),(390,844)]:
+            page=browser.new_page(viewport={'width':w,'height':h});page.route('**/*',lambda r:r.continue_() if r.request.url.startswith('file:') else r.abort())
+            page.goto(Path('systems/reform.html').resolve().as_uri());panel=page.locator('#reform-owner-entry-r1');assert panel.count()==1
+            for i,(r,_,_) in enumerate(VIEWS):
+             a=panel.locator('a').nth(i);assert a.is_visible() and a.get_attribute('href')==OWNER+'?view='+r
+             assert a.evaluate('(e)=>e.scrollWidth<=e.clientWidth+2')
+            assert panel.bounding_box()['width']<=w+2
+            assert panel.locator('a').count()==12
+            print('PASS 12 owner entries',w);page.close()
+           browser.close()
+
+          REFORM_QA
+      - name: Generate and verify A4 PDF and product
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-noto-cjk
+          python3 -m pip install qrcode pillow playwright pymupdf zxing-cpp
+          python3 -m playwright install --with-deps chromium
+          python3 /tmp/reform_product/patch.py
+          python3 /tmp/reform_product/qa.py
+      - name: Commit verified REFORM files only
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          for f in systems/reform.html systems/reform.html.txt lp-reform.html flyer-reform.html flyer-reform.pdf; do
+            test "$(git rev-parse HEAD:"$f")" = "$(git rev-parse origin/main:"$f")" || { echo "Concurrent target edit: $f"; exit 1; }
+          done
+          # If catalog changed concurrently, reapply the one-record patch to the latest catalog, without overwriting other records.
+          if [ "$(git rev-parse HEAD:systems-data.js)" != "$(git rev-parse origin/main:systems-data.js)" ]; then
+            echo 'Concurrent catalog edit detected. Rerun workflow on latest main to preserve changes.'; exit 1
+          fi
+          node --check systems-data.js
+          git add -- systems/reform.html systems/reform.html.txt lp-reform.html flyer-reform.html flyer-reform.pdf systems-data.js
+          git diff --cached --check
+          test "$(git diff --cached --name-only | sort)" = "$(printf '%s\n' systems/reform.html systems/reform.html.txt lp-reform.html flyer-reform.html flyer-reform.pdf systems-data.js | sort)"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'REFORM R1: safe management entrances and verified A4 flyer'
+          git rebase origin/main
+          git push origin HEAD:main
+      - name: Request Pages publication (verify separately)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/pages/builds || echo 'Pages publication must be verified separately'
+      - name: Save QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reform-product-flyer-r1-qa
+          path: |
+            /tmp/reform-flyer-screen.png
+            /tmp/reform-flyer-print.png
+          if-no-files-found: ignore
