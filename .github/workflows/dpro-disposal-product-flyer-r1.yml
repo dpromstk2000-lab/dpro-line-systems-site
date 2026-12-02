@@ -1,0 +1,166 @@
+name: DPRO DISPOSAL product and flyer R1
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dpro-disposal-product-flyer-r1.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: disposal-product-flyer-r1
+  cancel-in-progress: false
+jobs:
+  patch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install print and QR QA
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-noto-cjk
+          python -m pip install playwright==1.56.1 qrcode==8.2 pillow==11.3.0 pymupdf==1.26.5 zxing-cpp==2.3.0
+          python -m playwright install --with-deps chromium
+      - name: Patch DISPOSAL only and run mandatory QA
+        run: |
+          python3 - <<'PATCH_PY'
+          from pathlib import Path
+          import re, io, base64, subprocess, qrcode, html
+          from qrcode.constants import ERROR_CORRECT_M
+          ROOT='https://dpromstk2000-lab.github.io/dpro-disposal-line-liff/'
+          DEMO=ROOT+'owner-demo.html'
+          OLD=ROOT+'index.html?demo=1&amp;v=disposal-8-r2'
+          LOCKS={'systems/disposal.html':'6b44c72d30ef58955134326e5780ef1cfd3db10d','systems/disposal.html.txt':'6b44c72d30ef58955134326e5780ef1cfd3db10d','flyer-disposal.html':'06767186640ac1e6fc13e1a1d8bc41d7798c9cc5','lp-disposal.html':'89aed1bba15730616dfd6a350841450decc5a524'}
+          for p,sha in LOCKS.items():
+           assert subprocess.check_output(['git','hash-object',p],text=True).strip()==sha, 'STOP: changed source '+p
+
+          def once(s,a,b):
+           assert s.count(a)==1, ('anchor',a[:100],s.count(a))
+           return s.replace(a,b,1)
+          def save(p,s,old):
+           assert s!=old and s.count('5,500')==old.count('5,500'),p
+           Path(p).write_text(s,encoding='utf-8',newline='\n')
+          def qr(url):
+           q=qrcode.QRCode(error_correction=ERROR_CORRECT_M,box_size=12,border=4);q.add_data(url);q.make(fit=True)
+           b=io.BytesIO();q.make_image(fill_color='black',back_color='white').save(b,format='PNG');return 'data:image/png;base64,'+base64.b64encode(b.getvalue()).decode()
+          p='systems/disposal.html';old=Path(p).read_text();s=old
+          assert s.count(OLD)==5,s.count(OLD)
+          s=s.replace(OLD,DEMO)
+          s=once(s,'現行の公開デモをそのまま使用し、初期表示では実画面は必要な時に開けます。','管理コード1234。架空案件で受付・進捗の模擬操作、見積りの閲覧、日・週・月カレンダーを確認できます。実予約・実写真送信・LINE送信・本番API接続はありません。')
+          s=once(s,'<span class="ps-live-role">01 / LIVE DEMO</span><h3>不用品回収 LIVE DEMO</h3>','<span class="ps-live-role">01 / OWNER LIVE DEMO</span><h3>不用品回収 管理者LIVE DEMO</h3>')
+          s=once(s,'href="'+ROOT+'owner.html?demo=1&amp;tutorial=start" target="_blank" rel="noopener">Tutorial Start</a>','href="'+DEMO+'" target="_blank" rel="noopener">管理者DEMO（1234）</a>')
+          s=once(s,'href="'+ROOT+'guide-center.html" target="_blank" rel="noopener">Guide Center</a>','href="'+DEMO+'" target="_blank" rel="noopener">操作ガイド（DEMO内）</a>')
+          s=once(s,'<div class="ps-preview-note">ボタンから実画面を確認</div>','<div class="ps-preview-note">管理コード1234・架空データ専用</div>')
+          save(p,s,old);Path(p+'.txt').write_bytes(Path(p).read_bytes())
+          p='lp-disposal.html';old=Path(p).read_text();s=old
+          anchor='<a class="btn btn-line btn-arrow" href="https://lin.ee/YxJGXV6D" target="_blank" rel="noopener">DPRO 不用品回収・遺品整理について相談する</a>'
+          s=once(s,anchor,'<p><a class="btn btn-outline" href="'+DEMO+'" target="_blank" rel="noopener">管理者LIVE DEMO（1234）</a></p><p>架空データ専用。実予約・写真送信・LINE送信は行いません。</p>'+anchor)
+          s=once(s,'<a class="btn btn-outline" href="#p9">DEMOを見る</a>','<a class="btn btn-outline" href="'+DEMO+'" target="_blank" rel="noopener">LIVE DEMO</a>')
+          save(p,s,old)
+          p='flyer-disposal.html';old=Path(p).read_text();s=old
+          for key,url in {'line':'https://lin.ee/YxJGXV6D','site':'https://dpro-shop.com/','demo':DEMO}.items():
+           pat=r'<article class="action-card '+key+r'">([\s\S]*?)</article>'
+           matches=list(re.finditer(pat,s));assert len(matches)==1,key
+           m=matches[0];body=m[1]
+           body,n=re.subn(r'(<img\s+src=")data:image/[^" ]+("[^>]*>)',lambda m:m[1]+qr(url)+m[2],body);assert n==1,key
+           body,n=re.subn(r'data-url="[^"]+"','data-url="'+url+'"',body);assert n==1,key
+           if key=='site':
+            a='<div class="site-url-label">OFFICIAL WEB ADDRESS / PCから直接アクセス</div><div class="site-url">https://dpro-shop.com/</div>'
+            assert body.count(a)==1;body=body.replace(a,'')+'<div class="disposal-site-full">'+a+'</div>'
+           if key=='demo':
+            body=once(body,'不用品回収・遺品整理向けの無料相談受付を、実際の画面で確認。','架空案件で受付・進捗・予定を体験。')
+            body=once(body,'DISPOSAL SYSTEM</div>','公開DEMO 1234</div>')
+           s=s[:m.start()]+'<a class="action-card '+key+'" href="'+url+'" target="_blank" rel="noopener">'+body+'</a>'+s[m.end():]
+          css='''
+          .action-grid{grid-template-columns:.94fr 1.12fr .94fr}
+          .action-card,.action-card.demo{grid-template-columns:minmax(0,1fr) 24mm;gap:1.1mm;padding:1.45mm 1.5mm;min-height:35.5mm;color:inherit;text-decoration:none;align-items:start}
+          .action-card h4{font-size:2.85mm;white-space:normal}.action-card p{font-size:1.62mm;overflow-wrap:anywhere}.action-card .action-qr img,.action-card.demo .action-qr img{width:24mm;height:24mm;max-width:none;max-height:none;background:white;margin-bottom:.4mm}.action-card .action-qr .qlabel{font-size:2mm}.action-card .action-qr .qmini{font-size:1.35mm}.action-card.site{grid-template-rows:auto auto;gap:.55mm 1mm}.disposal-site-full{grid-column:1/-1;min-width:0}.disposal-site-full .site-url-label{font-size:1.3mm;padding-top:.4mm}.action-card .disposal-site-full .site-url{font-size:3.5mm;letter-spacing:-.035em;line-height:1.08;padding:.7mm .8mm;text-align:center;white-space:nowrap;overflow-wrap:normal}.action-copy{align-self:center}.action-card.site .action-copy{align-self:start}
+          .hero{height:72mm}.contact-head{margin-bottom:1.2mm}.contact{margin-top:1.2mm;padding-top:1.2mm}.feature{min-height:22.5mm}.ecosystem,.price{margin-top:2mm}
+          '''
+          s=once(s,'</head>','<style id="disposal-print-r1">'+css+'</style></head>')
+          save(p,s,old)
+          p='systems-data.js';old=Path(p).read_text();s=old
+          m=re.search(r'("code"\s*:\s*"DISPOSAL"(?:(?!"code"\s*:)[\s\S])*?"demoUrl"\s*:\s*")([^"\n]+)(")',s)
+          assert m and m[2]==ROOT+'demo-guide.html','STOP: DISPOSAL catalog changed'
+          assert len(re.findall(r'"code"\s*:\s*"DISPOSAL"',s))==1
+          save(p,s[:m.start(2)]+DEMO+s[m.end(2):],old)
+          print('PASS: target source lock, DISPOSAL-only links, existing photos and price preserved, 3 QR regenerated')
+          PATCH_PY
+          node --check systems-data.js
+          python3 - <<'QA_PY'
+          from pathlib import Path
+          from html.parser import HTMLParser
+          from playwright.sync_api import sync_playwright
+          from PIL import Image
+          import io, fitz, zxingcpp
+          ROOT='https://dpromstk2000-lab.github.io/dpro-disposal-line-liff/'
+          DEMO=ROOT+'owner-demo.html'
+          expected=['https://lin.ee/YxJGXV6D','https://dpro-shop.com/',DEMO]
+          class Parser(HTMLParser):
+           def __init__(self):super().__init__();self.ids=[];self.routes=[]
+           def handle_starttag(self,t,a):
+            a=dict(a)
+            if 'id' in a:self.ids.append(a['id'])
+            for k in ('href','src','data-src','data-url'):
+             if a.get(k,'').startswith(ROOT):self.routes.append(a[k])
+          for f in ['systems/disposal.html','lp-disposal.html','flyer-disposal.html']:
+           p=Parser();p.feed(Path(f).read_text());assert len(p.ids)==len(set(p.ids)),f+' duplicate ids'
+           assert p.routes and all(u==DEMO or u.endswith('.pdf') for u in p.routes),(f,p.routes)
+          assert Path('systems/disposal.html').read_bytes()==Path('systems/disposal.html.txt').read_bytes()
+          with sync_playwright() as w:
+           browser=w.chromium.launch(headless=True,args=['--no-sandbox'])
+           page=browser.new_page(viewport={'width':1280,'height':1400},device_scale_factor=2)
+           page.route('http://**/*',lambda r:r.abort());page.route('https://**/*',lambda r:r.abort())
+           for width,height in [(1440,900),(390,844)]:
+            page.set_viewport_size({'width':width,'height':height});page.goto(Path('systems/disposal.html').resolve().as_uri())
+            assert page.locator('a[href="'+DEMO+'"]').count()>=3
+            assert page.locator('#live-primary').get_attribute('data-src')==DEMO
+            assert page.locator('body').evaluate('(e)=>e.scrollWidth<=innerWidth+2'),f'product overflow {width}'
+           page.set_viewport_size({'width':1280,'height':1400});page.goto(Path('flyer-disposal.html').resolve().as_uri());page.evaluate('document.fonts.ready')
+           assert page.locator('.action-card').count()==3
+           assert page.locator('.hero-photo img').evaluate('(e)=>e.complete&&e.naturalWidth>0')
+           for i,url in enumerate(expected):
+            card=page.locator('.action-card').nth(i);assert card.get_attribute('href')==url
+            res=zxingcpp.read_barcodes(Image.open(io.BytesIO(card.locator('img').screenshot())));assert [r.text for r in res]==[url],('screen QR',i,[r.text for r in res])
+           page.emulate_media(media='print')
+           m=page.evaluate("""()=>{const rect=e=>e.getBoundingClientRect(),s=rect(document.querySelector('.sheet')),f=rect(document.querySelector('.footer')),cards=[...document.querySelectorAll('.action-card')],url=document.querySelector('.site-url');return {gap:f.top-Math.max(...cards.map(e=>rect(e).bottom)),within:cards.every(e=>{const r=rect(e);return r.left>=s.left-1&&r.right<=s.right+1&&e.scrollWidth<=e.clientWidth+2&&e.scrollHeight<=e.clientHeight+2}),urlFit:url.scrollWidth<=url.clientWidth+1,heroFit:document.querySelector('.hero-copy').scrollHeight<=document.querySelector('.hero-copy').clientHeight+2}}""")
+           assert m['gap']>=0 and m['within'] and m['urlFit'] and m['heroFit'],m
+           page.pdf(path='flyer-disposal.pdf',format='A4',print_background=True,prefer_css_page_size=True,margin={'top':'0','right':'0','bottom':'0','left':'0'})
+           browser.close()
+          doc=fitz.open('flyer-disposal.pdf');assert len(doc)==1,len(doc)
+          p=doc[0];assert abs(p.rect.width-595.28)<2 and abs(p.rect.height-841.89)<2,p.rect
+          pix=p.get_pixmap(matrix=fitz.Matrix(4,4),alpha=False);img=Image.frombytes('RGB',[pix.width,pix.height],pix.samples);img.save('/tmp/disposal-flyer-print.png')
+          actual={r.text for r in zxingcpp.read_barcodes(img)};assert actual==set(expected),('PDF QR',actual)
+          assert 'dpro-shop.com/' in p.get_text(),'official URL missing in PDF'
+          print('PASS: product links, 2 viewports, 3 screen QR + 3 PDF QR, A4 one page, footer and official URL fit')
+          QA_PY
+          git diff --check
+          git add -- systems/disposal.html systems/disposal.html.txt lp-disposal.html flyer-disposal.html flyer-disposal.pdf systems-data.js
+          python3 - <<'SCOPE_PY'
+          import subprocess
+          actual=set(subprocess.check_output(['git','diff','--cached','--name-only'],text=True).splitlines())
+          expected={'systems/disposal.html','systems/disposal.html.txt','lp-disposal.html','flyer-disposal.html','flyer-disposal.pdf','systems-data.js'}
+          assert actual==expected,actual
+          SCOPE_PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'DISPOSAL: isolated owner demo entry and A4 flyer QR R1'
+          git push origin HEAD:main
+      - name: Save print proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: disposal-flyer-print-proof
+          path: /tmp/disposal-flyer-print.png
+          if-no-files-found: ignore
+      - name: Request Pages publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/pages/builds || echo 'Check Pages publication separately'
