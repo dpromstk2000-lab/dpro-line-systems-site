@@ -1,0 +1,174 @@
+name: DPRO FUNERAL final role entrances R1
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dpro-funeral-final-roles-r1.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: dpro-funeral-final-roles-r1
+  cancel-in-progress: false
+jobs:
+  verify-and-commit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Prepare scoped patch and QA
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/funeral_final
+          cat > /tmp/funeral_final/patch.py <<'FUNERAL_FINAL_0'
+          from pathlib import Path
+          import re, subprocess
+          BASE='https://dpromstk2000-lab.github.io/dpro-funeral-line/'
+          ROLE=BASE+'funeral-role-demo.html'
+          OWNER=BASE+'owner-demo.html'
+          GUIDE=BASE+'demo-guide.html'
+          ROLES=[('booking','ご家族・相談受付','事前相談・会館見学・資料請求'),('member','ご家族マイページ','相談履歴・葬儀後・確定法要'),('reception','会館受付iPad','電話・来館受付・問い合わせ'),('staff','担当スタッフ','担当案件・法要確認・タスク'),('owner','管理者・役割間連携','架空データの役割間連動')]
+          TARGETS={'systems/funeral.html':'c8f095556fc9855a701ddd0d2bde8828cae1e97b','systems/funeral.html.txt':'c8f095556fc9855a701ddd0d2bde8828cae1e97b','lp-funeral.html':'ce12b3d5d47e62c9eca3c6fb3b854b425c4b537b'}
+          ANCHOR='</a></div></div></div></section><section class="dpro-section master-section" data-master-section="8" id="connected"'
+          PENDING='役割別の独立体験は整備中です。'
+          LINK_PREFIX='<span class="funeral-role-pending-link" style="display:block;padding:10px;color:#465b51">'
+          LINK_SUFFIX='（独立DEMO整備中）</span>'
+          PREVIEW='<div class="funeral-role-pending" style="min-height:140px;display:grid;place-items:center;padding:16px;background:#f2f6f4;color:#304b41">独立DEMO整備中</div>'
+          LP_ROLES=[('booking','ご家族向け相談受付','LINE / Webから相談'),('member','ご家族マイページ','相談後も情報を確認'),('staff','担当スタッフ画面','担当業務を確認'),('reception','会館受付iPad','電話・来館受付')]
+          def replace(s,a,b,n=1):
+           assert s.count(a)==n,(a[:160],s.count(a),n)
+           return s.replace(a,b)
+          def product(s):
+           assert s.count('id="funeral-owner-entry-r1"')==1
+           s=replace(s,PENDING,'役割別の独立DEMOも下から体験できます。')
+           links=''.join(f'<a class="funeral-entry-card" href="{ROLE}?role={r}" target="_blank" rel="noopener"><strong>{name}</strong><small>{desc}</small></a>' for r,name,desc in ROLES)
+           panel='<div class="funeral-entry-r1" id="funeral-role-entry-r1"><h3>役割別LIVE DEMO</h3><p>管理者・会館受付・担当スタッフのDEMOコード：<strong>1234</strong>。ご家族情報は架空データのみ。役割別DEMO内で操作が連動します。PC総合管理DEMOとは別のデータです。未確認法要・内部メモはご家族に表示しません。</p><div class="funeral-entry-grid">'+links+f'<a class="funeral-entry-card" href="{GUIDE}" target="_blank" rel="noopener"><strong>公開DEMO・操作ガイド</strong><small>体験の順番と安全な使い方</small></a></div></div>'
+           s=replace(s,ANCHOR,'</a></div></div>'+panel+'</div></section><section class="dpro-section master-section" data-master-section="8" id="connected"')
+           a=f'data-r6-resource="guide-center" href="{OWNER}?view=guide" target="_blank" rel="noopener">ガイドを確認</a>'
+           s=replace(s,a,f'data-r6-resource="guide-center" href="{GUIDE}#guideCenter" target="_blank" rel="noopener">役割別ガイドを確認</a>')
+           assert '整備中' not in s
+           return s
+          
+          def lp(s):
+           assert s.count(PREVIEW)==4 and s.count(LINK_PREFIX)==8
+           for r,name,desc in LP_ROLES:
+            old=LINK_PREFIX+f'<span>{name}<small>{desc}</small></span>'+LINK_SUFFIX
+            new=f'<a href="{ROLE}?role={r}" target="_blank" rel="noopener"><span>{name}<small>{desc}</small></span><b>↗</b></a>'
+            s=replace(s,old,new)
+            pat=r'(<div class="demo-card"><div class="mini-title">'+re.escape(name)+r'<span class="mini-sub">[^<]+</span></div>)'+re.escape(PREVIEW+LINK_PREFIX+'実画面を開く ↗'+LINK_SUFFIX)
+            s,n=re.subn(pat,lambda m:m[1]+f'<iframe loading="lazy" title="{name}・独立DEMO" src="{ROLE}?role={r}"></iframe><a href="{ROLE}?role={r}" target="_blank" rel="noopener">実画面を開く ↗</a>',s)
+            assert n==1,(name,n)
+           assert '整備中' not in s and 'funeral-role-pending' not in s
+           # Add safe owner/guide links alongside the restored role entrances.
+           anchor='<div class="demo-links">'
+           s=replace(s,anchor,anchor+f'<a href="{OWNER}" target="_blank" rel="noopener"><span>PC総合管理DEMO<small>管理コード1234</small></span><b>↗</b></a><a href="{ROLE}?role=owner" target="_blank" rel="noopener"><span>管理者・役割間連携<small>架空データの連動体験</small></span><b>↗</b></a><a href="{GUIDE}" target="_blank" rel="noopener"><span>公開DEMO・操作ガイド<small>操作手順と安全条件</small></span><b>↗</b></a>')
+           return s
+          
+          def validate(s,kind):
+           assert not re.search(re.escape(BASE)+r'(?:owner|index|member|staff|owner-ipad)\.html(?:[?"\'])',s)
+           assert '整備中' not in s
+           for r,*_ in ROLES: assert ROLE+'?role='+r in s,r
+           if kind=='product':
+            assert len(set(re.findall(re.escape(OWNER)+r'\?view=([a-z]+)',s)))==13
+            assert '5,500円' in s and 'QUICK_START_V1.0.pdf' in s and 'DETAILED_MANUAL_V1.0.pdf' in s
+           else:
+            assert s.count('src="'+ROLE+'?role=')==4
+          
+          def main():
+           for p,h in TARGETS.items():
+            assert subprocess.check_output(['git','hash-object',p],text=True).strip()==h, 'Concurrent target modification: '+p
+           orig={p:Path(p).read_bytes() for p in TARGETS}
+           assert orig['systems/funeral.html']==orig['systems/funeral.html.txt']
+           for p,raw in orig.items():
+            s=raw.decode('utf-8'); kind='lp' if p.startswith('lp-') else 'product'
+            t=lp(s) if kind=='lp' else product(s);validate(t,kind)
+            assert re.findall(r'data:image/[^"\']+',s)==re.findall(r'data:image/[^"\']+',t),'Embedded photo changed'
+            Path(p).write_bytes(t.encode('utf-8'))
+           assert Path('systems/funeral.html').read_bytes()==Path('systems/funeral.html.txt').read_bytes()
+           print('PASS scoped FUNERAL patch: 13 management views, 5 roles, 4 restored LP previews, photos and manuals preserved')
+          if __name__=='__main__':main()
+          FUNERAL_FINAL_0
+          cat > /tmp/funeral_final/qa.py <<'FUNERAL_FINAL_1'
+          from pathlib import Path
+          from urllib.request import urlopen,Request
+          from playwright.sync_api import sync_playwright
+          from patch import ROLE,OWNER,GUIDE,ROLES,LP_ROLES
+          import time
+          
+          def fetch(url,marker):
+           for i in range(3):
+            try:
+             with urlopen(Request(url,headers={'User-Agent':'Mozilla/5.0 DPRO QA'}),timeout=25) as res:
+              assert res.status==200
+              s=res.read().decode('utf-8')
+             assert marker in s and "connect-src 'none'" in s and "form-action 'none'" in s,url
+             print('PASS published endpoint',url);return s
+            except Exception:
+             if i==2:raise
+             time.sleep(4)
+          role=fetch(ROLE,'DPRO FUNERAL｜役割別公開DEMO R1')
+          owner=fetch(OWNER,'DPRO FUNERAL｜独立管理DEMO R1')
+          guide=fetch(GUIDE,'funeral-role-demo.html?role=booking')
+          with sync_playwright() as p:
+           b=p.chromium.launch(args=['--no-sandbox']);page=b.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+           def route(r):
+            u=r.request.url
+            for prefix,html in [(ROLE,role),(OWNER,owner),(GUIDE,guide)]:
+             if u.startswith(prefix):r.fulfill(status=200,content_type='text/html; charset=utf-8',body=html);return
+            if u.startswith('file:'):r.continue_()
+            else:r.abort()
+           page.route('**/*',route)
+           for r,*_ in ROLES:
+            page.goto(ROLE+'?role='+r);page.locator(f'[data-role="{r}"][aria-current="true"]').wait_for()
+            print('PASS role selection',r)
+           for w,h in [(1440,900),(768,1024),(390,844),(360,800)]:
+            page.set_viewport_size({'width':w,'height':h});page.goto(Path('systems/funeral.html').resolve().as_uri());panel=page.locator('#funeral-role-entry-r1');assert panel.count()==1
+            assert page.locator('#funeral-owner-entry-r1 a').count()==13
+            assert panel.locator('a').count()==6
+            for i,(r,*_) in enumerate(ROLES):
+             a=panel.locator('a').nth(i);assert a.is_visible() and a.get_attribute('href')==ROLE+'?role='+r
+             assert a.evaluate('(e)=>e.scrollWidth<=e.clientWidth+3')
+            assert panel.bounding_box()['width']<=w+3
+            print('PASS 13 owner and 5 role entrances',w)
+           page.set_viewport_size({'width':1440,'height':900});page.goto(Path('lp-funeral.html').resolve().as_uri());assert page.locator('a[href^="'+ROLE+'?role="]').count()==9
+           for r,*_ in LP_ROLES:
+            f=page.locator('iframe[src="'+ROLE+'?role='+r+'"]');assert f.count()==1;f.scroll_into_view_if_needed();f.content_frame.locator(f'[data-role="{r}"][aria-current="true"]').wait_for()
+            assert page.locator('a[href="'+ROLE+'?role='+r+'"]').count()==2
+            print('PASS restored LP preview and links',r)
+           assert not errors,errors
+           b.close()
+          FUNERAL_FINAL_1
+      - name: Verify target source and public DEMO links
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+          python3 /tmp/funeral_final/patch.py
+          git diff --check
+          python3 /tmp/funeral_final/qa.py
+      - name: Commit verified FUNERAL pages only
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add -- systems/funeral.html systems/funeral.html.txt lp-funeral.html
+          git diff --cached --check
+          test "$(git diff --cached --name-only | sort)" = "$(printf '%s\n' systems/funeral.html systems/funeral.html.txt lp-funeral.html | sort)"
+          git fetch origin main
+          for f in systems/funeral.html systems/funeral.html.txt lp-funeral.html; do
+            test "$(git rev-parse HEAD:"$f")" = "$(git rev-parse origin/main:"$f")" || { echo "Concurrent target edit: $f"; exit 1; }
+          done
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'FUNERAL R1: final safe role entrances and detailed product links'
+          git rebase origin/main
+          git push origin HEAD:main
+      - name: Request Pages publication (verify separately)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/pages/builds || echo 'Pages publication must be verified separately'
