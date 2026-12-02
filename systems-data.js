@@ -686,7 +686,7 @@
     "lpUrl": "lp-funeral.html",
     "flyerHtml": "flyer-funeral.html",
     "flyerPdf": "flyer-funeral.pdf",
-    "demoUrl": "https://dpromstk2000-lab.github.io/dpro-funeral-line/demo-guide.html",
+    "demoUrl": "https://dpromstk2000-lab.github.io/dpro-funeral-line/owner-demo.html",
     "status": "AVAILABLE",
     "verificationStatus": "VERIFIED",
     "tagline": "事前相談・会館見学からPC・スタッフ・受付iPadまでを、一つの流れにつなぐ。",
