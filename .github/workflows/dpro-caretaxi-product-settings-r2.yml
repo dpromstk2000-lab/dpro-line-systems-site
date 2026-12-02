@@ -1,0 +1,76 @@
+name: DPRO CARETAXI product settings R2
+'on':
+  push:
+    branches:
+    - main
+    paths:
+    - .github/workflows/dpro-caretaxi-product-settings-r2.yml
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: dpro-caretaxi-product-settings-r2
+  cancel-in-progress: false
+jobs:
+  patch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: main
+        fetch-depth: 0
+    - name: Verify isolated R2 demo and add settings entry
+      shell: bash
+      run: |
+        set -euo pipefail
+        # Only the current CARETAXI product page and its text mirror are eligible.
+        python3 - <<'PYCODE'
+        from pathlib import Path
+        from urllib.request import urlopen, Request
+        from html.parser import HTMLParser
+        import time
+        base='https://dpromstk2000-lab.github.io/dpro-caretaxi-line/owner-demo.html'
+        for attempt in range(5):
+            with urlopen(Request(base+'?screen=settings&v=R2',headers={'Cache-Control':'no-cache'}),timeout=25) as response:
+                demo=response.read().decode('utf-8')
+            if 'settings:settingView' in demo and "connect-src 'none'" in demo:
+                break
+            if attempt==4:
+                raise RuntimeError('R2 isolated public demo has not been deployed')
+            time.sleep(5)
+        paths=[Path('systems/caretaxi.html'),Path('systems/caretaxi.html.txt')]
+        old=paths[0].read_bytes().decode('utf-8')
+        assert old==paths[1].read_bytes().decode('utf-8'), 'CARE TAXI page and mirror differ'
+        anchor=f'<a href="{base}?screen=system" target="_blank" rel="noopener">'
+        insert=f'<a href="{base}?screen=settings" target="_blank" rel="noopener"><strong>事業所設定</strong><small>営業時間・休業日・車両・スタッフ（模擬設定）</small></a>'
+        assert old.count(anchor)==1
+        assert 'data-system-code="CARETAXI"' in old
+        if insert in old:
+            assert old.count(insert)==1
+            updated=old
+        else:
+            assert f'{base}?screen=settings' not in old, 'Conflicting settings entry'
+            updated=old.replace(anchor,insert+anchor,1)
+            assert updated.replace(insert,'',1)==old
+        class Links(HTMLParser):
+            def __init__(self):
+                super().__init__(); self.links=[]
+            def handle_starttag(self,tag,attrs):
+                if tag=='a': self.links.append(dict(attrs).get('href'))
+        p=Links(); p.feed(updated)
+        assert p.links.count(base+'?screen=settings')==1
+        for path in paths: path.write_bytes(updated.encode('utf-8'))
+        print('PASS: R2 public isolated demo, direct settings link, page/mirror equality, all other content preserved')
+        PYCODE
+        if git diff --quiet; then echo 'Already applied'; exit 0; fi
+        python3 - <<'PYCODE'
+        import subprocess
+        assert set(subprocess.check_output(['git','diff','--name-only'],text=True).splitlines())=={'systems/caretaxi.html','systems/caretaxi.html.txt'}
+        PYCODE
+        git config user.name 'github-actions[bot]'
+        git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+        git add -- systems/caretaxi.html systems/caretaxi.html.txt
+        git commit -m 'CARETAXI R2: add isolated organization settings demo entry'
+        # Fast-forward only. If another chat committed meanwhile, fail rather than overwrite.
+        git push origin HEAD:main
