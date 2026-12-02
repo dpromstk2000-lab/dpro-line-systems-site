@@ -1,0 +1,82 @@
+name: HOUSEKEEP R1 product page isolated demo
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dpro-housekeep-product-r1.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: dpro-housekeep-product-r1
+  cancel-in-progress: false
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Verify published owner demo and patch only HOUSEKEEP
+        run: |
+          set -euo pipefail
+          cat > /tmp/housekeep-site.py <<'PYTHON'
+          from pathlib import Path
+          import hashlib, re, urllib.request
+          from html.parser import HTMLParser
+          p=Path('systems/housekeep.html')
+          raw=p.read_bytes()
+          sha=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
+          assert sha=='8471cb095cc03e7dea1f640aeb5f76bd41ce8786', 'Source changed; stop without overwriting concurrent edits'
+          s=raw.decode('utf-8')
+          old='https://dpromstk2000-lab.github.io/dpro-housekeep-line-liff/?demo=1'
+          new='https://dpromstk2000-lab.github.io/dpro-housekeep-line-liff/owner-demo.html'
+          assert s.count(old)==5
+          # Confirm published target before editing the product page.
+          with urllib.request.urlopen(urllib.request.Request(new,headers={'User-Agent':'DPRO-HOUSEKEEP-R1-QA'}),timeout=30) as r:
+              assert r.status==200 and r.geturl()==new
+              demo=r.read().decode('utf-8')
+          assert 'HOUSEKEEP_ISOLATED_R1_20261202' in demo and "connect-src 'none'" in demo and '架空データ専用' in demo
+          pairs=[
+          ('<h2>家事代行 LIVE DEMO</h2>','<h2>家事代行 オーナー管理DEMO</h2>'),
+          ('初期表示では実画面を読み込みません。操作を試す時だけ確認済みDEMOを起動します。','管理コード：1234。架空データ・模擬API専用の管理画面です。'),
+          ('<span class="ps-live-role">01 / LIVE DEMO</span><h3>家事代行 LIVE DEMO</h3>','<span class="ps-live-role">01 / OWNER PC・iPad</span><h3>家事代行 オーナー管理DEMO</h3>'),
+          ('現行の公開デモをそのまま使用し、初期表示では実画面は必要な時に開けます。','管理コード：1234。架空データ・模擬APIで操作できます。実予約・LINE送信・本番データ更新は行いません。保存内容は同じタブ内で保持します。'),
+          ('<ul><li>予約受付</li><li>訪問情報管理</li><li>担当・進捗管理</li></ul>','<ul><li>日・週・月の訪問カレンダー</li><li>予約・顧客・スタッフ・定期契約管理</li><li>店舗・サービス設定・操作ガイド</li></ul>'),
+          ('>別タブで開く</a>','>オーナー管理DEMOを開く</a>'),
+          ('<h4>HOUSEKEEP LIVE</h4><p>必要時だけ実画面を読み込みます。</p>','<h4>HOUSEKEEP OWNER DEMO</h4><p>管理コード：1234（架空データ専用）</p>')]
+          t=s.replace(old,new)
+          for a,b in pairs:
+              assert t.count(a)==1, f'Anchor mismatch: {a}'
+              t=t.replace(a,b)
+          assert old not in t and t.count(new)==5
+          class Check(HTMLParser):
+              def __init__(self): super().__init__(); self.links=[]; self.ids=[]; self.loads=[]
+              def handle_starttag(self,tag,attrs):
+                  d=dict(attrs)
+                  if 'id' in d:self.ids.append(d['id'])
+                  if 'href' in d:self.links.append(d['href'])
+                  if 'data-dpro-live-load' in d:self.loads.append((d['data-dpro-live-load'],d.get('data-src')))
+          a=Check();a.feed(s);b=Check();b.feed(t)
+          assert a.ids==b.ids
+          assert [x.replace(old,new) for x in a.links]==b.links
+          assert b.loads==[(x,y.replace(old,new) if y else y) for x,y in a.loads]
+          assert ('#hero-live-preview',new) in b.loads and ('#live-primary',new) in b.loads
+          assert new in b.links
+          for x in ['5,500円','3,300円','1,100円','../flyer-housekeep.pdf','../flyer-housekeep.html','https://dpro-shop.com/']:
+              assert s.count(x)==t.count(x) and x in t
+          p.write_bytes(t.encode('utf-8'))
+          print('PASS live isolated owner demo, five URL changes, two lazy-load targets, direct link, existing sections and price/material links preserved')
+          PYTHON
+          python /tmp/housekeep-site.py
+          git diff --check
+          test "$(git diff --name-only)" = systems/housekeep.html
+          git add -- systems/housekeep.html
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'HOUSEKEEP: link isolated owner demo R1'
+          git push origin HEAD:main
+      - name: Request Pages build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/${{ github.repository }}/pages/builds"
