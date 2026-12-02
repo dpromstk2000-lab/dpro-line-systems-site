@@ -630,7 +630,7 @@
     "lpUrl": "lp-tax.html",
     "flyerHtml": "flyer-tax.html",
     "flyerPdf": "flyer-tax.pdf",
-    "demoUrl": "https://dpromstk2000-lab.github.io/dpro-tax-accounting-line-liff/demo-guide.html",
+    "demoUrl": "https://dpro-shop.com/systems/tax-demo/v371-public.html",
     "status": "AVAILABLE",
     "verificationStatus": "VERIFIED",
     "tagline": "顧問先マイページからタスク・期限と電話検索までを、一つの流れにつなぐ。",
