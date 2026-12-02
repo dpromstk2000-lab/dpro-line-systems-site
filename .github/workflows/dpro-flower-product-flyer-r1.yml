@@ -123,6 +123,53 @@ jobs:
               page=b.new_page(viewport={'width':1440,'height':1800},device_scale_factor=3)
               page.route('http**/*',lambda r:r.abort())
               page.goto(Path('flyer-flower.html').resolve().as_uri());page.evaluate('document.fonts.ready')
+              # Layout fitting is build-time only: choose a fixed CSS variant and save it to HTML.
+              # Do not scale the QR images or change the price, text, photo asset or print-page dimensions.
+              flyer=Path('flyer-flower.html')
+              original=flyer.read_text()
+              assert original.count('</head>')==1 and 'flower-r1-layout' not in original
+              common="""
+              .sheet{font-family:"Yu Gothic","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP",Meiryo,sans-serif}
+              .hero{grid-template-rows:minmax(0,1fr)}.hero-photo,.hero-copy{min-height:0}
+              .hero-copy{padding:5.5mm 7mm 4mm 12mm}.eyebrow{margin-top:3.2mm}.pillrow{margin-top:2mm}.pill{padding:1mm 1.8mm}
+              .lead-line{white-space:normal}.main{padding-top:3mm}.section-title{margin-bottom:2mm}
+              .feature-grid{gap:1.7mm}.feature{min-height:22mm;padding:2mm 2.6mm}.icon{width:6mm;height:6mm;margin-bottom:.8mm}
+              .ecosystem{margin-top:2mm;padding:2.4mm 3mm 2.3mm}.eco-diagram{margin-top:1.6mm}.strength-grid{margin-top:1.5mm;padding-top:1.3mm}
+              .cost-check{margin-top:2mm;padding:2mm 2.8mm}.cost-item{min-height:14mm;padding:1.5mm 1.6mm}.cost-item strong{white-space:normal;overflow-wrap:anywhere;font-size:2.35mm}
+              .price{margin-top:2mm;padding:2mm 3mm}.contact{margin-top:1.7mm;padding-top:1.5mm}.contact-head{margin-bottom:1.3mm}
+              .action-card{min-height:35.5mm}.action-card.site{padding-bottom:7.5mm}.action-card.site .site-url{white-space:nowrap}
+              .action-qr img{width:24mm;height:24mm;max-width:none;max-height:none}
+              """
+              variants=[common+".hero{height:70mm}",common+".hero{height:66mm}.hero-copy{padding-top:4mm;padding-bottom:3mm}h1{margin-top:1.8mm;margin-bottom:1.6mm}.feature{min-height:21mm}.ecosystem{padding-top:2mm;padding-bottom:2mm}.cost-check,.price{padding-top:1.7mm;padding-bottom:1.7mm}",common+".hero{height:64mm}.hero-copy{padding-top:3.8mm;padding-bottom:2.5mm}.eyebrow{margin-top:2.3mm}h1{font-size:7.6mm;margin-top:1.5mm;margin-bottom:1.4mm}.pillrow{margin-top:1.4mm}.feature{min-height:20mm;padding-top:1.5mm;padding-bottom:1.5mm}.ecosystem{padding-top:1.8mm;padding-bottom:1.8mm}.cost-check,.price{padding-top:1.4mm;padding-bottom:1.4mm}"]
+              def measure():
+                  return page.evaluate("""() => {
+                    const r=s=>document.querySelector(s).getBoundingClientRect();
+                    const site=document.querySelector('.action-card.site');
+                    const url=site.querySelector('.site-url');
+                    const parts=[...site.querySelectorAll('.action-copy > *, .action-qr')].filter(e=>e!==url&&getComputedStyle(e).display!=='none');
+                    const scale=r('.sheet').width/(210*96/25.4);
+                    return {footerGap:(r('.footer').top-r('.contact').bottom)/scale,
+                      heroGap:(r('.hero').bottom-r('.pillrow').bottom)/scale,
+                      siteGap:(url.getBoundingClientRect().top-Math.max(...parts.map(e=>e.getBoundingClientRect().bottom)))/scale,
+                      urlFits:url.scrollWidth<=url.clientWidth+1,
+                      qrWidths:[...document.querySelectorAll('.action-qr img')].map(e=>e.getBoundingClientRect().width/scale),
+                      cardsFit:[...document.querySelectorAll('.action-card')].every(e=>e.scrollHeight<=e.clientHeight+2&&e.scrollWidth<=e.clientWidth+2)};
+                  }""")
+              def acceptable(m):
+                  return m['footerGap']>=8 and m['heroGap']>=2 and m['siteGap']>=-1 and m['urlFits'] and m['cardsFit'] and all(abs(w-24*96/25.4)<1 for w in m['qrWidths'])
+              chosen=None
+              for n,css in enumerate(variants,1):
+                  candidate=original.replace('</head>','<style id="flower-r1-layout">'+css+'</style></head>')
+                  flyer.write_text(candidate)
+                  page.emulate_media(media='screen');page.goto(flyer.resolve().as_uri());page.evaluate('document.fonts.ready');screen=measure()
+                  page.emulate_media(media='print');page.evaluate('window.scrollTo(0,0)');page.evaluate('document.fonts.ready');printed=measure()
+                  print('FLOWER layout candidate',n,'screen',screen,'print',printed,flush=True)
+                  if acceptable(screen) and acceptable(printed):
+                      chosen=n;break
+              assert chosen is not None, 'No safe FLOWER layout: footer, hero, QR and official URL spacing must all pass'
+              print('PASS FLOWER fixed layout variant',chosen,'screen and print geometry',flush=True)
+              page.emulate_media(media='screen');page.goto(flyer.resolve().as_uri());page.evaluate('document.fonts.ready')
+              assert acceptable(measure()), 'saved screen geometry'
               imgs=page.locator('.action-qr img');assert imgs.count()==3
               for i,url in enumerate(urls):
                   img=imgs.nth(i);assert img.evaluate('(e)=>e.complete&&e.naturalWidth>0')
@@ -132,6 +179,7 @@ jobs:
               assert page.locator('.site-url').evaluate('(e)=>e.scrollWidth<=e.clientWidth+1'), 'official URL overflow'
               page.locator('.sheet').screenshot(path=str(qa/'screen-flyer.png'))
               page.emulate_media(media='print');page.evaluate('window.scrollTo(0,0)');page.evaluate('document.fonts.ready')
+              assert acceptable(measure()), 'saved print geometry'
               # Coordinates of the QR elements after applying existing print transform.
               rects=[imgs.nth(i).bounding_box() for i in range(3)]
               assert all(r and r['width']>80 for r in rects)
@@ -161,3 +209,11 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -m "FLOWER R1: product flyer isolated DEMO links"
           git push origin HEAD:main
+      - name: Upload FLOWER flyer QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flower-r1-flyer-qa
+          path: /tmp/flower-flyer-qa/
+          if-no-files-found: ignore
+          retention-days: 7
