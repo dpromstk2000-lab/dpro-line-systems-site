@@ -1,0 +1,172 @@
+name: DPRO CAR product and flyer R1
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dpro-car-product-flyer-r1.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: car-product-flyer-r1
+  cancel-in-progress: false
+jobs:
+  patch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install print and QR QA
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-noto-cjk
+          python -m pip install playwright==1.51.0 qrcode pillow pymupdf zxing-cpp
+          python -m playwright install --with-deps chromium
+      - name: Patch CAR only and run mandatory QA
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PATCH_PY'
+          from pathlib import Path
+          import re,io,base64,subprocess,qrcode
+          ROOT='https://dpromstk2000-lab.github.io/dpro-used-car-line-liff/'
+          DEMO=ROOT+'owner-demo.html'
+          views=[('dashboard','オーナー管理','全体状況・確認カード'),('calendar','予約・納車カレンダー','月間・週間・日別'),('today','本日の予定','予約一覧・模擬受付'),('appraisals','査定・買取','査定額・進捗の模擬保存'),('search','顧客・車両','架空顧客・車両検索'),('inventory','販売在庫','掲載状態・模擬写真'),('sales','商談・試乗','進捗の模擬変更'),('contracts','契約・必要書類','必要書類・入金確認'),('delivery','納車・フォロー','納車準備の模擬確認'),('aftercare','点検・車検','納車後管理'),('work','タスク・期限','未完了・期限確認'),('management','経営分析','架空データの簡易集計'),('communications','LINE連絡管理','文面作成・実送信なし'),('payments','入出金','模擬確認'),('financials','帳票・CSV','閲覧専用'),('migration','データ移行・本番準備','閲覧専用'),('team','店舗・担当者設定','模擬設定'),('staff','スタッフ現場画面','共通DEMO内の模擬画面'),('customer','お客様画面','架空在庫・査定相談'),('member','お客様マイページ','架空のお客様情報'),('system','SYSTEM CHECK','模擬環境の確認'),('guide','操作ガイド','初回操作の案内')]
+          files={'systems/used-car.html':'0f8d90f04bb937f5d46f123e22539152ef088677','systems/used-car.html.txt':'0f8d90f04bb937f5d46f123e22539152ef088677','lp-car.html':'a3f76d753d407a6d1a6b32d61caeabb5dc855f71','flyer-car.html':'dd80712d8d24e03aa1dd7662b5168c82bbfd699e'}
+          def once(s,a,b):
+           assert s.count(a)==1,(a[:100],s.count(a))
+           return s.replace(a,b,1)
+          def qr(url):
+           b=io.BytesIO();q=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,box_size=12,border=4);q.add_data(url);q.make(fit=True);q.make_image(fill_color='black',back_color='white').convert('RGB').save(b,format='PNG');return 'data:image/png;base64,'+base64.b64encode(b.getvalue()).decode()
+          notice='管理DEMOコード：1234。架空データ専用。実査定・予約・LINE送信・決済・本番API・DB保存なし。再読み込みで初期化します。スタッフ・お客様は共通DEMO内の模擬画面です。帳票・移行・本番切替は閲覧専用です。'
+          def patch_product(s):
+           for a,b in [(ROOT+'?demo=1&tutorial=1',DEMO+'?view=guide'),(ROOT+'demo-guide.html?demo=1',DEMO+'?view=guide'),(ROOT+'?demo=1',DEMO)]:
+            assert a in s,a
+            s=s.replace(a,b)
+           s=once(s,'現行の公開デモをそのまま使用し、初期表示では実画面は必要な時に開けます。','査定から在庫・商談・納車まで、架空データで業務の流れを体験できます。管理コードは1234です。')
+           s=once(s,'>別タブで開く</a>','>管理DEMOを開く（1234）</a>')
+           cards=''.join(f'<a class="car-entry-card" href="{DEMO}?view={v}" target="_blank" rel="noopener"><strong>{t}</strong><small>{d}</small></a>' for v,t,d in views)
+           panel='<div id="car-entry-r1" class="car-entry-r1"><h3>体験したい業務を選ぶ</h3><p>'+notice+'</p><div class="car-entry-grid">'+cards+'</div></div>'
+           anchor='</article></div></div></section><section class="dpro-section master-section" data-master-section="8" id="connected"'
+           s=once(s,anchor,'</article></div>'+panel+'</div></section><section class="dpro-section master-section" data-master-section="8" id="connected"')
+           css='<style id="car-entry-style-r1">.car-entry-r1{margin-top:1.25rem;padding:1rem;border:1px solid #ffffff35;border-radius:1rem;background:#ffffff0d}.car-entry-r1 h3{color:#fff;margin:0 0 .5rem}.car-entry-r1 p{color:#d6e9df;line-height:1.7}.car-entry-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:.7rem}.car-entry-card{display:flex;flex-direction:column;gap:.3rem;min-width:0;padding:.85rem;background:white;color:#123b2f;text-decoration:none;border-radius:.7rem;border:1px solid #d3e9df;overflow-wrap:anywhere}.car-entry-card small{color:#49685a}.car-entry-card:focus-visible,.car-entry-card:hover{outline:3px solid #80e9b7;outline-offset:2px}</style>'
+           return once(s,'</head>',css+'</head>')
+          def patch_lp(s):
+           for path,v in [('owner.html?demo=1&v=CAR-24-R1','dashboard'),('inventory.html?demo=1&v=CAR-24-R1','customer'),('sell.html?demo=1&v=CAR-24-R1','customer'),('owner-ipad.html?demo=1&v=CAR-24-R1','staff'),('member.html?demo=1&line_user_id=demo_car_line_001&v=CAR-24-R1','member')]:
+            assert ROOT+path in s,path
+            s=s.replace(ROOT+path,DEMO+'?view='+v)
+           # Put the explanatory notice adjacent to the primary demo link, not in the shared styles.
+           m=re.search(r'<a\b[^>]*href="'+re.escape(DEMO+'?view=dashboard')+r'"[^>]*>オーナーPCを別画面で開く</a>',s);assert m
+           s=s[:m.end()]+'<p class="small" style="margin-top:12px">'+notice+'</p>'+s[m.end():]
+           return s
+          def patch_flyer(s):
+           targets={'line':'https://lin.ee/YxJGXV6D','site':'https://dpro-shop.com/','demo':DEMO}
+           for key,url in targets.items():
+            pat=r'<article class="action-card '+key+r'">([\s\S]*?)</article>'
+            m=re.search(pat,s);assert m and len(re.findall(pat,s))==1,key
+            body=m[1];body,n=re.subn(r'<a\b[^>]*>(<img\s+src="data:image/[^" ]+"[^>]*>)</a>',r'\1',body);assert n==1,key
+            body,n=re.subn(r'(<img\s+src=")data:image/[^" ]+("[^>]*>)',lambda m:m[1]+qr(url)+m[2],body);assert n==1,key
+            body,n=re.subn(r'data-target="[^"]+"','data-target="'+url+'"',body);assert n==1,key
+            if key=='site':
+             a='<div class="site-url-label">OFFICIAL WEB ADDRESS / PCから直接アクセス</div><div class="site-url">https://dpro-shop.com/</div>'
+             assert body.count(a)==1
+             body=body.replace(a,'')+'<div class="car-site-full">'+a+'</div>'
+            if key=='demo':body=body.replace('DPRO CAR</div>','公開DEMO 1234</div>').replace('買取・下取り、在庫・試乗相談の入口をDEMOで確認。','架空データで査定・在庫・予約を体験。')
+            s=s[:m.start()]+f'<a class="action-card {key}" href="{url}" target="_blank" rel="noopener">'+body+'</a>'+s[m.end():]
+           css='''
+          .action-grid{grid-template-columns:.94fr 1.12fr .94fr}
+          .action-card,.action-card.demo{grid-template-columns:minmax(0,1fr) 24mm;gap:1.1mm;padding:1.45mm 1.5mm;min-height:35.5mm;color:inherit;text-decoration:none;align-items:start}
+          .action-card h4{font-size:2.85mm;white-space:normal}.action-card p{font-size:1.62mm;overflow-wrap:anywhere}.action-card .action-qr img,.action-card.demo .action-qr img{width:24mm;height:24mm;max-width:none;max-height:none;background:white;margin-bottom:.4mm}.action-card .action-qr .qlabel{font-size:2mm}.action-card .action-qr .qmini{font-size:1.35mm}.action-card.site{grid-template-rows:auto auto;gap:.55mm 1mm;border-color:#64bc99;background:linear-gradient(135deg,#f1fcf7 0%,#fff 72%)}.car-site-full{grid-column:1/-1;min-width:0}.car-site-full .site-url-label{font-size:1.3mm;padding-top:.4mm}.action-card .car-site-full .site-url{font-size:3.5mm;letter-spacing:-.035em;line-height:1.08;padding:.7mm .8mm;text-align:center;white-space:nowrap;overflow-wrap:normal}.action-copy{align-self:center}.action-card.site .action-copy{align-self:start}
+          .hero{height:72mm}.contact-head{margin-bottom:1.2mm}.contact{margin-top:1.2mm;padding-top:1.2mm}.feature{min-height:22.5mm}.ecosystem,.cost-check,.price{margin-top:2mm}
+          @media print{.sheet{width:210mm;height:297mm}}
+          '''
+           return once(s,'</head>','<style id="car-print-r1">'+css+'</style></head>')
+          def run():
+           for path,sha in files.items():
+            assert subprocess.check_output(['git','hash-object',path],text=True).strip()==sha,'STOP: CAR baseline changed '+path
+           for path,fn in [('systems/used-car.html',patch_product),('lp-car.html',patch_lp),('flyer-car.html',patch_flyer)]:
+            p=Path(path);old=p.read_text();new=fn(old);assert new!=old and new.count('5,500')==old.count('5,500'),path
+            p.write_text(new,encoding='utf-8',newline='\n')
+           Path('systems/used-car.html.txt').write_bytes(Path('systems/used-car.html').read_bytes())
+           p=Path('systems-data.js');s=p.read_text();m=re.search(r'("code"\s*:\s*"CAR"[\s\S]*?"demoUrl"\s*:\s*")([^"\n]+)(")',s);assert m and m[2]==ROOT+'demo-guide.html','STOP: CAR record changed'
+           assert len(re.findall(r'"code"\s*:\s*"CAR"',s))==1
+           p.write_text(s[:m.start(2)]+DEMO+s[m.end(2):],encoding='utf-8',newline='\n')
+           print('PASS: CAR-only patch, 22 demo entry links, prices retained, 3 regenerated QR')
+          if __name__=='__main__':run()
+          PATCH_PY
+          node --check systems-data.js
+          python3 - <<'QA_PY'
+          from pathlib import Path
+          from html.parser import HTMLParser
+          from playwright.sync_api import sync_playwright
+          from PIL import Image
+          import io, fitz, zxingcpp, re
+          ROOT='https://dpromstk2000-lab.github.io/dpro-used-car-line-liff/'
+          DEMO=ROOT+'owner-demo.html'
+          expected=['https://lin.ee/YxJGXV6D','https://dpro-shop.com/',DEMO]
+          class Parser(HTMLParser):
+           def __init__(self):super().__init__();self.ids=[];self.routes=[]
+           def handle_starttag(self,t,a):
+            a=dict(a)
+            if 'id' in a:self.ids.append(a['id'])
+            for k in ('href','src','data-src','data-url'):
+             if a.get(k,'').startswith(ROOT):self.routes.append(a[k])
+          for f in ['systems/used-car.html','lp-car.html','flyer-car.html']:
+           p=Parser();p.feed(Path(f).read_text());assert len(p.ids)==len(set(p.ids)),f+' duplicate ids'
+           assert all(u.startswith(DEMO) or u.endswith('.pdf') for u in p.routes),(f,p.routes)
+          assert Path('systems/used-car.html').read_bytes()==Path('systems/used-car.html.txt').read_bytes()
+          with sync_playwright() as w:
+           browser=w.chromium.launch(headless=True,args=['--no-sandbox'])
+           page=browser.new_page(viewport={'width':1280,'height':1200},device_scale_factor=2)
+           page.route('http://**/*',lambda r:r.abort());page.route('https://**/*',lambda r:r.abort())
+           for width,height in [(1440,900),(390,844)]:
+            page.set_viewport_size({'width':width,'height':height});page.goto(Path('systems/used-car.html').resolve().as_uri());assert page.locator('.car-entry-card').count()==22
+            assert page.locator('#car-entry-r1').evaluate('(e)=>e.scrollWidth<=e.clientWidth+2'),f'entry overflow {width}'
+           page.set_viewport_size({'width':1280,'height':1400});page.goto(Path('flyer-car.html').resolve().as_uri());page.evaluate('document.fonts.ready')
+           assert page.locator('.action-card').count()==3
+           assert page.locator('.hero-photo img').evaluate('(e)=>e.complete&&e.naturalWidth>0')
+           for i,url in enumerate(expected):
+            card=page.locator('.action-card').nth(i);assert card.get_attribute('href')==url
+            data=card.locator('img').screenshot();res=zxingcpp.read_barcodes(Image.open(io.BytesIO(data)));assert [r.text for r in res]==[url],('screen QR',i,[r.text for r in res])
+           # Check complete card/URL fit and footer gap with print transform applied.
+           page.emulate_media(media='print')
+           def check():return page.evaluate("""()=>{const rect=e=>e.getBoundingClientRect(),s=rect(document.querySelector('.sheet')),f=rect(document.querySelector('.footer')),cards=[...document.querySelectorAll('.action-card')],url=document.querySelector('.site-url');return {gap:f.top-Math.max(...cards.map(e=>rect(e).bottom)),within:cards.every(e=>{const r=rect(e);return r.left>=s.left-1&&r.right<=s.right+1&&e.scrollWidth<=e.clientWidth+2&&e.scrollHeight<=e.clientHeight+2}),urlFit:url.scrollWidth<=url.clientWidth+1,heroFit:document.querySelector('.hero-copy').scrollHeight<=document.querySelector('.hero-copy').clientHeight+2}}""")
+           m=check();assert m['gap']>=0 and m['within'] and m['urlFit'] and m['heroFit'],m
+           page.pdf(path='flyer-car.pdf',format='A4',print_background=True,prefer_css_page_size=True,margin={'top':'0','right':'0','bottom':'0','left':'0'})
+           browser.close()
+          doc=fitz.open('flyer-car.pdf');assert len(doc)==1,len(doc)
+          p=doc[0];assert abs(p.rect.width-595.28)<2 and abs(p.rect.height-841.89)<2,p.rect
+          pix=p.get_pixmap(matrix=fitz.Matrix(4,4),alpha=False);img=Image.frombytes('RGB',[pix.width,pix.height],pix.samples);img.save('/tmp/car-flyer-print.png')
+          actual={r.text for r in zxingcpp.read_barcodes(img)};assert actual==set(expected),('PDF QR',actual)
+          assert 'dpro-shop.com/' in p.get_text(), 'official URL missing in PDF'
+          print('PASS: 22 entry links, 2 viewport checks, 3 screen QR + 3 printed QR, 1 A4 PDF, footer and official URL layout')
+          QA_PY
+          git diff --check
+          git add -- systems/used-car.html systems/used-car.html.txt lp-car.html flyer-car.html flyer-car.pdf systems-data.js
+          python3 - <<'SCOPE_PY'
+          import subprocess
+          actual=set(subprocess.check_output(['git','diff','--cached','--name-only'],text=True).splitlines())
+          expected={'systems/used-car.html','systems/used-car.html.txt','lp-car.html','flyer-car.html','flyer-car.pdf','systems-data.js'}
+          assert actual==expected,actual
+          SCOPE_PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'CAR: isolated role demo entries, A4 flyer and QR R1'
+          git push origin HEAD:main
+      - name: Save print proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: car-flyer-print-proof
+          path: /tmp/car-flyer-print.png
+          if-no-files-found: ignore
+      - name: Request Pages publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/pages/builds || echo 'Check Pages publication separately'
