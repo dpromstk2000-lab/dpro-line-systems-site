@@ -100,7 +100,13 @@ jobs:
               pat=r'<img src="[^"]+" alt="'+re.escape(alt)+r'">';s,n=re.subn(pat,lambda m:f'<img src="{uri}" alt="{alt}">',s);assert n==1,alt
               pat=r'<article class="action-card '+cls+r'" data-link="'+re.escape(url)+r'">(.*?)</article>'
               s,n=re.subn(pat,lambda m:f'<a class="action-card {cls}" href="{url}" target="_blank" rel="noopener noreferrer">{m[1]}</a>',s,flags=re.S);assert n==1,cls
-          s=one(s,'</head>','<style id="flower-r1-qr">.action-card{grid-template-columns:minmax(0,1fr) 24mm;gap:1mm;padding:1.5mm 1.6mm;color:inherit;text-decoration:none}.action-qr img{width:24mm;height:24mm;max-width:none;max-height:none;image-rendering:pixelated}.action-card.site{position:relative;padding-bottom:7mm}.action-card.site .site-url-label{display:none}.action-card.site .site-url{position:absolute;left:1.6mm;right:1.6mm;bottom:1mm;margin:0;padding:.55mm 1mm;font-size:3.6mm;color:#063f30;background:#e9f8f2;border:1px solid #b9e4d2;text-align:center}.action-card .action-kicker{font-size:1.5mm;gap:.7mm}.action-card .action-num{width:4.5mm;height:4.5mm}.action-card .qmini{font-size:1.1mm}.action-card.site .qmini{display:none}.action-card:focus-visible{outline:2px solid #0b8c64}</style></head>')
+          # Put the official URL in its own grid row, outside the copy column.
+          site_url='<div class="site-url">https://dpro-shop.com/</div>'
+          site_label='<div class="site-url-label">OFFICIAL WEB ADDRESS / PCから直接アクセス</div>'
+          s=one(s,site_label+site_url,'')
+          site_end='<div class="qmini">DPRO SHOP OFFICIAL</div></div></a>'
+          s=one(s,site_end,'<div class="qmini">DPRO SHOP OFFICIAL</div></div>'+site_url+'</a>')
+          s=one(s,'</head>','<style id="flower-r1-qr">.action-card{grid-template-columns:minmax(0,1fr) 24mm;gap:1mm;padding:1.5mm 1.6mm;color:inherit;text-decoration:none}.action-qr img{width:24mm;height:24mm;max-width:none;max-height:none;image-rendering:pixelated}.action-card.site{grid-template-rows:minmax(min-content,1fr) auto;row-gap:2mm;padding:1.5mm 1.6mm}.action-card.site .action-copy{grid-column:1;grid-row:1;align-self:center}.action-card.site .action-qr{grid-column:2;grid-row:1}.action-card.site .site-url{grid-column:1/-1;grid-row:2;position:static;min-width:0;margin:0;padding:.55mm 1mm;font-size:3.6mm;color:#063f30;background:#e9f8f2;border:1px solid #b9e4d2;text-align:center;white-space:nowrap}.action-card .action-kicker{font-size:1.5mm;gap:.7mm}.action-card .action-num{width:4.5mm;height:4.5mm}.action-card .qmini{font-size:1.1mm}.action-card.site .qmini{display:none}.action-card:focus-visible{outline:2px solid #0b8c64}</style></head>')
           assert [x for x in parse(s).images if x[0] not in alts]==[x for x in parse(o).images if x[0] not in alts];assert set(urls)<=set(parse(s).links) and 'window.print()' in s and s.count('5,500円')==o.count('5,500円');p.write_text(s)
           print('PASS target guards, isolated links, existing photos and prices, 3 QR generated')
 
@@ -137,7 +143,7 @@ jobs:
               .ecosystem{margin-top:2mm;padding:2.4mm 3mm 2.3mm}.eco-diagram{margin-top:1.6mm}.strength-grid{margin-top:1.5mm;padding-top:1.3mm}
               .cost-check{margin-top:2mm;padding:2mm 2.8mm}.cost-item{min-height:14mm;padding:1.5mm 1.6mm}.cost-item strong{white-space:normal;overflow-wrap:anywhere;font-size:2.35mm}
               .price{margin-top:2mm;padding:2mm 3mm}.contact{margin-top:1.7mm;padding-top:1.5mm}.contact-head{margin-bottom:1.3mm}
-              .action-card{min-height:35.5mm}.action-card.site{padding-bottom:7.5mm}.action-card.site .site-url{white-space:nowrap}
+              .action-card{min-height:35.5mm}.action-card.site{padding:1.5mm 1.6mm;row-gap:2mm}.action-card.site .site-url{white-space:nowrap}
               .action-qr img{width:24mm;height:24mm;max-width:none;max-height:none}
               """
               variants=[common+".hero{height:70mm}",common+".hero{height:66mm}.hero-copy{padding-top:4mm;padding-bottom:3mm}h1{margin-top:1.8mm;margin-bottom:1.6mm}.feature{min-height:21mm}.ecosystem{padding-top:2mm;padding-bottom:2mm}.cost-check,.price{padding-top:1.7mm;padding-bottom:1.7mm}",common+".hero{height:64mm}.hero-copy{padding-top:3.8mm;padding-bottom:2.5mm}.eyebrow{margin-top:2.3mm}h1{font-size:7.6mm;margin-top:1.5mm;margin-bottom:1.4mm}.pillrow{margin-top:1.4mm}.feature{min-height:20mm;padding-top:1.5mm;padding-bottom:1.5mm}.ecosystem{padding-top:1.8mm;padding-bottom:1.8mm}.cost-check,.price{padding-top:1.4mm;padding-bottom:1.4mm}"]
@@ -156,7 +162,7 @@ jobs:
                       cardsFit:[...document.querySelectorAll('.action-card')].every(e=>e.scrollHeight<=e.clientHeight+2&&e.scrollWidth<=e.clientWidth+2)};
                   }""")
               def acceptable(m):
-                  return m['footerGap']>=8 and m['heroGap']>=2 and m['siteGap']>=-1 and m['urlFits'] and m['cardsFit'] and all(abs(w-24*96/25.4)<1 for w in m['qrWidths'])
+                  return m['footerGap']>=8 and m['heroGap']>=2 and m['siteGap']>=4 and m['urlFits'] and m['cardsFit'] and all(abs(w-24*96/25.4)<1 for w in m['qrWidths'])
               chosen=None
               for n,css in enumerate(variants,1):
                   candidate=original.replace('</head>','<style id="flower-r1-layout">'+css+'</style></head>')
@@ -170,6 +176,8 @@ jobs:
               print('PASS FLOWER fixed layout variant',chosen,'screen and print geometry',flush=True)
               page.emulate_media(media='screen');page.goto(flyer.resolve().as_uri());page.evaluate('document.fonts.ready')
               assert acceptable(measure()), 'saved screen geometry'
+              assert page.locator('.action-card.site > .site-url').count()==1
+              assert page.locator('.action-card.site .site-url').evaluate('(e)=>getComputedStyle(e).position==="static"')
               imgs=page.locator('.action-qr img');assert imgs.count()==3
               for i,url in enumerate(urls):
                   img=imgs.nth(i);assert img.evaluate('(e)=>e.complete&&e.naturalWidth>0')
