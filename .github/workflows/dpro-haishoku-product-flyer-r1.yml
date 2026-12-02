@@ -1,0 +1,199 @@
+name: DPRO HAISHOKU product and A4 flyer R1
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dpro-haishoku-product-flyer-r1.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: dpro-haishoku-product-flyer-r1
+  cancel-in-progress: false
+jobs:
+  verify-and-commit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Prepare and run targeted patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/haishoku-r1
+          cat > /tmp/haishoku-r1/patch.py <<'PATCH_PY'
+          from pathlib import Path
+          import re,json,base64,io,subprocess
+          from collections import Counter
+          from html.parser import HTMLParser
+          import qrcode
+          BASE='https://dpromstk2000-lab.github.io/dpro-senior-meal-delivery-line/'
+          OWNER=BASE+'owner-demo.html'
+          OLD=BASE+'owner.html?demo=1'
+          TARGETS=['https://lin.ee/YxJGXV6D','https://dpro-shop.com/',OWNER]
+          FILES={'systems/senior-meal-delivery.html':'5cb0b91f59f405c30270ba1f2986e540d3b5381b','systems/senior-meal-delivery.html.txt':'5cb0b91f59f405c30270ba1f2986e540d3b5381b','lp-haishoku.html':'6a238564500dea5b2273bbb2caa60a799571e763','flyer-haishoku.html':'7d5e638cba52438ad33e642be5cdb625695ed53c'}
+          ROLES=[('owner','事業所管理','注文・食数・変更依頼'),('owner&view=calendar','配食カレンダー','日・週・月'),('reception','電話・店頭受付','架空利用者の注文'),('kitchen','厨房・配達準備','食数・調理・出発'),('delivery','配達スタッフ','配達結果・不在'),('member','利用者・ご家族','予定・変更依頼・履歴'),('check','SYSTEM CHECK','模擬安全確認')]
+          URLS=[OWNER+'?role='+x[0] for x in ROLES]
+          def sub(s,a,b,n=1):
+           assert s.count(a)==n,(a[:100],s.count(a),n)
+           return s.replace(a,b)
+          class Parse(HTMLParser):
+           def __init__(self,s):super().__init__();self.links=[];self.ids=[];self.feed(s)
+           def handle_starttag(self,t,a):
+            d=dict(a)
+            if 'id' in d:self.ids.append(d['id'])
+            if t=='a' and 'href' in d:self.links.append(d['href'])
+          def product(s):
+           old=s;s=sub(s,OLD,OWNER,5)
+           s=sub(s,'>別タブで開く</a>','>管理DEMOを開く（1234）</a>')
+           s=sub(s,'現行の公開デモをそのまま使用し、初期表示では実画面は必要な時に開けます。','架空データ専用の独立公開DEMOです。実際の注文登録・LINE送信は行いません。')
+           s=sub(s,'初期表示では実画面を読み込みません。操作を試す時だけ確認済みDEMOを起動します。','管理DEMOコードは1234。操作を試す時だけ架空データ専用DEMOを起動します。')
+           s=sub(s,'href="'+BASE+'tutorial.html">操作ガイド（First10）','href="'+OWNER+'">操作ガイド（DEMO内の左メニュー）')
+           s=sub(s,'href="'+BASE+'guide-center.html">Guide Center','href="'+OWNER+'">DEMO・操作ガイド')
+           css='<style id="haishoku-r1-entry-style">.haishoku-r1-entry{padding:1rem;margin:1rem 0;border:1px solid #bfd9cc;border-radius:16px;background:#edf7f2;color:#163e30}.haishoku-r1-entry h3,.haishoku-r1-entry p{color:#163e30}.haishoku-r1-entry-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:.65rem}.haishoku-r1-entry-grid a{display:flex;flex-direction:column;gap:.4rem;padding:.8rem;background:white;color:#163e30;border:1px solid #c3dcd0;border-radius:10px;text-decoration:none;overflow-wrap:anywhere}.haishoku-r1-entry-grid small{font-size:.85rem}.haishoku-r1-entry-grid a:focus-visible{outline:3px solid #16875a}</style>'
+           s=sub(s,'</head>',css+'</head>')
+           panel='<div id="haishoku-r1-entry" class="haishoku-r1-entry"><h3>体験したい業務を選ぶ</h3><p>共通DEMOコード：<strong>1234</strong>。架空データ専用。同じタブ内で役割を切り替えて業務の流れを体験できます。実API・LINE通知はありません。</p><div class="haishoku-r1-entry-grid">'+''.join(f'<a href="{u.replace("&","&amp;")}" target="_blank" rel="noopener"><strong>{t}</strong><small>{d}</small></a>' for u,(_,t,d) in zip(URLS,ROLES))+'</div></div>'
+           anchor='</article></div></div></section><section class="dpro-section master-section" data-master-section="8" id="connected"'
+           s=sub(s,anchor,'</article></div>'+panel+'</div></section><section class="dpro-section master-section" data-master-section="8" id="connected"')
+           expected=Counter(Parse(old).links)
+           for a,b in [(OLD,OWNER),(BASE+'tutorial.html',OWNER),(BASE+'guide-center.html',OWNER)]:expected[b]+=expected.pop(a,0)
+           expected.update(URLS)
+           assert Counter(Parse(s).links)==expected
+           assert Counter(Parse(s).ids)==Counter(Parse(old).ids)+Counter(['haishoku-r1-entry','haishoku-r1-entry-style'])
+           return s
+          def lp(s):
+           for path,role in [('owner.html','owner'),('member.html','member'),('owner-ipad.html','kitchen'),('staff.html','delivery')]:
+            old=BASE+path+'?demo=1';new=OWNER+'?role='+role
+            s=sub(s,old,new,2)
+           s=sub(s,'※DEMOは高齢者向け配食サービス専用の実装画面です。表示内容はデモ用データです。','※独立公開DEMO（コード1234）は架空データ専用です。実API・LINE送信はありません。実運用画面と一部機能が異なります。')
+           s=sub(s,'食数・調理・温度・積込を確認。','DEMOでは食数・調理・準備・出発を体験。')
+           s=sub(s,'訪問順・住所・受け渡し・結果を確認。','DEMOでは配達状況・不在等の結果を体験。')
+           s=sub(s,'今後の配達・定期利用・変更依頼。','DEMOでは配達予定・変更依頼・履歴を体験。')
+           return s
+          def catalog(s):
+           m=list(re.finditer(r'(?m)^  \{\s*\n\s*"code": "HAISHOKU",[\s\S]*?^  \}',s));assert len(m)==1
+           m=m[0];old=m.group();obj=json.loads(old);assert obj['systemPage']=='systems/senior-meal-delivery.html' and obj['demoUrl']==BASE+'demo-guide.html'
+           new=sub(old,'"demoUrl": "'+BASE+'demo-guide.html"','"demoUrl": "'+OWNER+'"');assert json.loads(new)=={**obj,'demoUrl':OWNER}
+           return s[:m.start()]+new+s[m.end():]
+          def qr(url):
+           q=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,box_size=12,border=4);q.add_data(url);q.make(fit=True);f=io.BytesIO();q.make_image(fill_color='black',back_color='white').save(f,format='PNG');return 'data:image/png;base64,'+base64.b64encode(f.getvalue()).decode()
+          def flyer(s):
+           old=s;s=sub(s,OLD,OWNER,2)
+           for url in TARGETS:
+            pattern=r'(<a\b[^>]*data-qr-target="'+re.escape(url)+r'"[^>]*>)([\s\S]*?)(</a>)'
+            def convert(m):
+             body,n=re.subn(r'(<img\b[^>]*\bsrc=")[^"]+("[^>]*>)',lambda t:t[1]+qr(url)+t[2],m[2]);assert n==1
+             return m[1]+body+m[3]
+            s,n=re.subn(pattern,convert,s);assert n==1,url
+           s=sub(s,'事業所管理の操作を、<br>架空データで体験。','架空データ専用。<br>DEMOコード：1234')
+           s=sub(s,'</head>','<style id="haishoku-r1-qr-size">.qr-card.official-card{grid-template-columns:minmax(0,1fr) 24mm;grid-template-rows:24mm 4.4mm;row-gap:.2mm;padding:.5mm 1.3mm}.qr-card.official-card img{width:24mm;height:24mm}.official-url{height:4.4mm}</style></head>')
+           assert s.count('class="feature"')==old.count('class="feature"')==6 and 'window.print()' in s
+           assert [x for x in Parse(s).links if x in TARGETS]==TARGETS
+           return s
+          for f,h in FILES.items():assert subprocess.check_output(['git','hash-object',f],text=True).strip()==h,'Concurrent or changed target: '+f
+          p,m,l,f=map(Path,FILES);assert p.read_bytes()==m.read_bytes()
+          outputs={p:product(p.read_text()),m:product(m.read_text()),l:lp(l.read_text()),f:flyer(f.read_text()),Path('systems-data.js'):catalog(Path('systems-data.js').read_text())}
+          for path,new in outputs.items():
+           old=path.read_text()
+           for price in ['5,500円','3,300円','1,100円']:assert old.count(price)==new.count(price),(path,price)
+           path.write_text(new,encoding='utf-8')
+          assert p.read_bytes()==m.read_bytes()
+          print('PASS scoped product/LP/catalog/flyer patch; pricing unchanged')
+          PATCH_PY
+          cat > /tmp/haishoku-r1/qa.py <<'QA_PY'
+          from pathlib import Path
+          from urllib.request import urlopen,Request
+          from collections import Counter
+          from playwright.sync_api import sync_playwright
+          from PIL import Image
+          import fitz,zxingcpp,io,time,hashlib
+          BASE='https://dpromstk2000-lab.github.io/dpro-senior-meal-delivery-line/'
+          OWNER=BASE+'owner-demo.html'
+          TARGETS=['https://lin.ee/YxJGXV6D','https://dpro-shop.com/',OWNER]
+          SHA='6d2ced99e368634d9afa541920f5eaf29aa14a82'
+          def check_url(url):
+           for i in range(4):
+            try:
+             with urlopen(Request(url,headers={'User-Agent':'Mozilla/5.0'}),timeout=25) as r:
+              assert 200<=r.status<300
+              b=r.read(2_000_000)
+             if url==OWNER:assert hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()==SHA,'Public DEMO not yet matching R1'
+             print('PASS URL',url);return
+            except Exception as e:
+             print(e,flush=True)
+             if i==3:raise
+             time.sleep(15)
+          for u in TARGETS:check_url(u)
+          def codes(im):return Counter(x.text for x in zxingcpp.read_barcodes(im))
+          with sync_playwright() as p:
+           browser=p.chromium.launch(args=['--no-sandbox'])
+           page=browser.new_page(viewport={'width':1200,'height':1600},device_scale_factor=3)
+           page.route('**/*',lambda r:r.continue_() if r.request.url.startswith('file:') else r.abort())
+           page.goto(Path('flyer-haishoku.html').resolve().as_uri());page.evaluate('document.fonts.ready')
+           assert page.locator('.qr-card').count()==3
+           assert page.locator('.official-url').inner_text()=='https://dpro-shop.com/'
+           assert page.locator('.official-url').evaluate('(e)=>e.scrollWidth<=e.clientWidth+1')
+           assert page.locator('.qr-section').bounding_box()['y']+page.locator('.qr-section').bounding_box()['height']<=page.locator('.footer').bounding_box()['y']+1
+           for i,u in enumerate(TARGETS):
+            card=page.locator('.qr-card').nth(i);assert card.get_attribute('href')==u
+            img=card.locator('img');assert img.bounding_box()['width']>=90
+            assert codes(Image.open(io.BytesIO(img.screenshot())))==Counter([u]),('screen QR',u)
+            assert card.evaluate('(e)=>e.scrollWidth<=e.clientWidth+2'),('card overflow',u)
+           page.locator('.paper').screenshot(path='/tmp/haishoku-flyer-screen.png')
+           page.emulate_media(media='print');page.pdf(path='flyer-haishoku.pdf',format='A4',prefer_css_page_size=True,print_background=True,display_header_footer=False)
+           with fitz.open('flyer-haishoku.pdf') as doc:
+            assert len(doc)==1,len(doc);pdf=doc[0];assert abs(pdf.rect.width-595.28)<2 and abs(pdf.rect.height-841.89)<2
+            pix=pdf.get_pixmap(matrix=fitz.Matrix(4,4),alpha=False);im=Image.frombytes('RGB',(pix.width,pix.height),pix.samples);im.save('/tmp/haishoku-flyer-print.png')
+            decoded=codes(im);assert all(decoded[u]>=1 for u in TARGETS),decoded
+            assert all(u in [x.get('uri') for x in pdf.get_links()] for u in TARGETS)
+           print('PASS screen and printed A4 QR 3/3, clickable cards, layout')
+           page.close()
+           for w,h in [(1440,900),(768,1024),(390,844)]:
+            page=browser.new_page(viewport={'width':w,'height':h});page.route('**/*',lambda r:r.continue_() if r.request.url.startswith('file:') else r.abort())
+            page.goto(Path('systems/senior-meal-delivery.html').resolve().as_uri())
+            panel=page.locator('#haishoku-r1-entry');assert panel.count()==1 and panel.locator('a').count()==7
+            for a in panel.locator('a').all():assert a.is_visible() and a.get_attribute('href').startswith(OWNER) and a.evaluate('(e)=>e.scrollWidth<=e.clientWidth+2')
+            assert panel.bounding_box()['width']<=w+2
+            print('PASS 7 demo entry cards',w);page.close()
+           browser.close()
+          QA_PY
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-noto-cjk
+          python3 -m pip install qrcode pillow playwright pymupdf zxing-cpp
+          python3 -m playwright install --with-deps chromium
+          python3 /tmp/haishoku-r1/patch.py
+          node --check systems-data.js
+          python3 /tmp/haishoku-r1/qa.py
+      - name: Commit verified HAISHOKU files only
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          targets=(systems/senior-meal-delivery.html systems/senior-meal-delivery.html.txt lp-haishoku.html flyer-haishoku.html flyer-haishoku.pdf systems-data.js)
+          for f in "${targets[@]}"; do
+            test "$(git rev-parse HEAD:"$f" 2>/dev/null || true)" = "$(git rev-parse origin/main:"$f" 2>/dev/null || true)" || { echo "Concurrent edit: $f; rerun after reviewing latest main"; exit 1; }
+          done
+          git add -- "${targets[@]}"
+          git diff --cached --check
+          test "$(git diff --cached --name-only | sort)" = "$(printf '%s\n' "${targets[@]}" | sort)"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'HAISHOKU R1: isolated public demo entrances and verified A4 QR'
+          git rebase origin/main
+          git push origin HEAD:main
+      - name: Request Pages build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/pages/builds || echo 'Pages publication requires separate confirmation'
+      - name: Save QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: haishoku-product-flyer-r1-qa
+          path: |
+            /tmp/haishoku-flyer-screen.png
+            /tmp/haishoku-flyer-print.png
+          if-no-files-found: ignore
