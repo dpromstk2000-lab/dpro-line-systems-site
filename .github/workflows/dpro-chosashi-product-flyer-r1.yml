@@ -1,0 +1,146 @@
+name: DPRO CHOSASHI R1 product flyer
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dpro-chosashi-product-flyer-r1.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: dpro-chosashi-product-flyer-r1.yml
+  cancel-in-progress: false
+jobs:
+  patch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Patch CHOSASHI only and verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check qrcode pillow playwright opencv-python-headless pymupdf
+          if ! fc-list :lang=ja | grep -q .; then sudo apt-get update -qq && sudo apt-get install -y fonts-noto-cjk; fi
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          import subprocess,re,json
+          from urllib.request import urlopen,Request
+          ROOT='https://dpromstk2000-lab.github.io/dpro-chosashi-line-liff/'
+          DEMO=ROOT+'owner-demo.html'
+          VIEWS=[('dashboard','事務所PC管理'),('calendar','業務カレンダー'),('reception','電話・来所受付'),('cases','案件一覧・進捗'),('boundary','境界立会い・署名'),('documents','必要書類・提出資料'),('tasks','タスク・期限管理'),('search','依頼者・物件検索'),('field','現場スタッフ・iPad'),('member','お客様マイページ'),('communications','連絡記録'),('settings','事務所設定'),('system','SYSTEM CHECK'),('guide','操作ガイド')]
+          def guard(path,sha):
+              assert subprocess.check_output(['git','hash-object',path],text=True).strip()==sha, 'Target source changed; stop: '+path
+          def one(s,a,b):
+              assert s.count(a)==1,(a[:80],s.count(a))
+              return s.replace(a,b)
+          def verify_demo():
+              with urlopen(Request(DEMO+'?v=chosashi-r1',headers={'Cache-Control':'no-cache'}),timeout=30) as r:
+                  assert r.status==200
+                  s=r.read().decode()
+              assert 'DPRO CHOSASHI' in s and "connect-src 'none'" in s and '1234' in s
+              for k,_ in VIEWS: assert re.search(r'\b'+k+r':',s),k
+              print('PASS public isolated DEMO HTML and 14 route keys')
+          import io,base64,qrcode
+          from html.parser import HTMLParser
+          from collections import Counter
+          paths={'systems/chosashi.html':'e9d860914f169e12e06f6aa5cddd883b20aed338','systems/chosashi.html.txt':'dd4df469b91ad1f41785dcca2daf00f9e48e8cf9','lp-chosashi.html':'fb9916f95fb400618237440ecd795209a5803f67','flyer-chosashi.html':'69e02adcc10518ef6cae64148ca7f19cdaf447e5','flyer-chosashi.pdf':'38abd46f8273f1b8319e4c86b59c1b670fa96a0e'}
+          for p,sha in paths.items():guard(p,sha)
+          verify_demo()
+          notice='管理コード1234。架空データ専用の模擬操作です。本番API・LINE送信には接続せず、再読み込み・ログアウトで初期化されます。商用利用には契約時の接続設定が必要です。'
+          class P(HTMLParser):
+              def __init__(self):super().__init__();self.ids=[];self.images=[];self.sections=[];self.links=[]
+              def handle_starttag(self,t,a):
+                  d=dict(a)
+                  if 'id' in d:self.ids.append(d['id'])
+                  if t=='img':self.images.append((d.get('alt'),d.get('src')))
+                  if t=='section':self.sections.append(d.get('id'))
+                  self.links.extend(d[k] for k in ['href','src','data-src'] if k in d)
+          def parse(s):p=P();p.feed(s);return p
+          p=Path('systems/chosashi.html');o=p.read_text();s=o
+          old=ROOT+'index.html?demo=1&amp;v=chosashi-8-r3-final';assert s.count(old)>=3;s=s.replace(old,DEMO+'?screen=reception')
+          s=one(s,'実際のデモ画面で、操作の流れをご確認いただけます。',notice)
+          s=one(s,'>別タブで開く</a>','>相談受付DEMO（1234）</a>')
+          css='<style id="chosashi-r1-entry-css">.chosashi-entry{margin-top:1.2rem;padding:1rem;border:1px solid #719788;border-radius:1rem}.chosashi-entry-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:.7rem}.chosashi-entry-grid a{display:block;padding:1rem;background:#fff;color:#16392b;border:1px solid #bdd9ce;border-radius:.75rem;text-decoration:none;font-weight:800}.chosashi-entry-grid a:focus-visible,.chosashi-entry-grid a:hover{outline:3px solid #1a9d74}</style>'
+          s=one(s,'</head>',css+'</head>')
+          cards=''.join(f'<a href="{DEMO}?screen={k}" target="_blank" rel="noopener">{t}</a>' for k,t in VIEWS)
+          panel=f'<div class="chosashi-entry" id="chosashi-r1-entry"><h3>体験したい業務を選ぶ</h3><p>{notice}</p><div class="chosashi-entry-grid">{cards}</div></div>'
+          s=one(s,'</article></div></div></section><section class="dpro-section master-section" data-master-section="8"','</article></div>'+panel+'</div></section><section class="dpro-section master-section" data-master-section="8"')
+          # Keep printed manuals, but send interactive old tutorials to isolated guide.
+          for k,label in [('start','First10を開始'),('resume','First10をResume'),('replay','First10をReplay')]:
+              s=one(s,ROOT+'index.html?demo=1&amp;tutorial='+k,DEMO+'?screen=guide');s=s.replace(label,{'start':'操作ガイドを開く','resume':'操作ガイドを確認','replay':'操作ガイドを再確認'}[k])
+          s=s.replace('Tutorialは相談送信や案件更新、資料提出、現場報告を自動実行しません。','既存のFirst10・印刷資料は参考用です。公開操作は独立DEMOのガイドから確認できます。')
+          a,b=parse(o),parse(s);assert a.images==b.images and Counter(a.sections)==Counter(b.sections);assert Counter(b.ids)==Counter(a.ids)+Counter(['chosashi-r1-entry-css','chosashi-r1-entry']);assert all(DEMO+'?screen='+k in b.links for k,_ in VIEWS);assert ROOT+'index.html?demo=1' not in s;assert o.count('5,500円')==s.count('5,500円');p.write_text(s)
+          # .txt is an existing mirror/reference; sync to verified product page rather than changing shared index.
+          Path('systems/chosashi.html.txt').write_text(s)
+          p=Path('lp-chosashi.html');o=p.read_text();s=o
+          for oldpage,k in [('index.html','reception'),('member.html','member'),('owner.html','dashboard'),('owner-ipad.html','field')]:
+              old=ROOT+oldpage+'?demo=1&amp;v=chosashi-8-r3-final';assert s.count(old)==2,(old,s.count(old));s=s.replace(old,DEMO+'?screen='+k)
+          s=one(s,'「できる予定」ではなく、実際に存在するCHOSASHIシステムを見て判断できる。',notice)
+          assert parse(s).images==parse(o).images and Counter(parse(s).ids)==Counter(parse(o).ids) and s.count('5,500円')==o.count('5,500円');p.write_text(s)
+          p=Path('flyer-chosashi.html');o=p.read_text();s=o
+          urls=['https://lin.ee/YxJGXV6D','https://dpro-shop.com/',DEMO];alts=['LINE相談 QRコード','DPRO SHOP QRコード','土地家屋調査士デモ QRコード']
+          s=one(s,ROOT+'index.html?demo=1',DEMO)
+          s=one(s,'相談受付から案件管理まで、公開DEMOで確認。','架空データで操作体験。管理コード1234。')
+          for alt,url in zip(alts,urls):
+              q=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,box_size=16,border=4);q.add_data(url);q.make(fit=True);buf=io.BytesIO();q.make_image(fill_color='black',back_color='white').save(buf,format='PNG');uri='data:image/png;base64,'+base64.b64encode(buf.getvalue()).decode()
+              pat=r'<img src="[^"]+" alt="'+re.escape(alt)+r'">';s,n=re.subn(pat,lambda m:f'<img src="{uri}" alt="{alt}">',s);assert n==1,alt
+          s=one(s,'</head>','<style id="chosashi-r1-qr">.card.line,.card.site,.card.demo{grid-template-columns:minmax(0,1fr) 24mm}.card .qr-wrap img,.card.site .qr-wrap img,.card.demo .qr-wrap img{width:24mm;height:24mm;max-width:none;max-height:none}.card.site .qr-wrap small{display:none}.card.site .official-address strong{font-size:3.6mm}</style></head>')
+          assert [x for x in parse(s).images if x[0] not in alts]==[x for x in parse(o).images if x[0] not in alts];assert set(urls)<=set(parse(s).links) and 'window.print()' in s and s.count('5,500円')==o.count('5,500円');p.write_text(s)
+          print('PASS target guards, isolated links, existing photos and prices, 3 QR generated')
+          PYCODE
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          import cv2,numpy as np,fitz,shutil
+          urls=['https://lin.ee/YxJGXV6D','https://dpro-shop.com/','https://dpromstk2000-lab.github.io/dpro-chosashi-line-liff/owner-demo.html']
+          qa=Path('/tmp/chosashi-flyer-qa');qa.mkdir(exist_ok=True)
+          def decode(im):
+              detector=cv2.QRCodeDetector()
+              for scale in (1,2,.75):
+                  a=cv2.resize(im,None,fx=scale,fy=scale,interpolation=cv2.INTER_NEAREST if scale>1 else cv2.INTER_AREA)
+                  value,_,_=detector.detectAndDecode(a)
+                  if value:return value
+              return ''
+          with sync_playwright() as p:
+              b=p.chromium.launch(executable_path=shutil.which('google-chrome'),args=['--no-sandbox'])
+              page=b.new_page(viewport={'width':1440,'height':1800},device_scale_factor=3)
+              page.route('http**/*',lambda r:r.abort())
+              page.goto(Path('flyer-chosashi.html').resolve().as_uri());page.evaluate('document.fonts.ready')
+              imgs=page.locator('.qr-wrap img');assert imgs.count()==3
+              for i,url in enumerate(urls):
+                  img=imgs.nth(i);assert img.evaluate('(e)=>e.complete&&e.naturalWidth>0')
+                  data=img.screenshot(path=str(qa/f'screen-qr-{i+1}.png'));assert decode(cv2.imdecode(np.frombuffer(data,np.uint8),cv2.IMREAD_COLOR))==url, 'screen QR '+str(i+1)
+              page.locator('.sheet').screenshot(path=str(qa/'screen-flyer.png'))
+              page.emulate_media(media='print');page.evaluate('window.scrollTo(0,0)');page.evaluate('document.fonts.ready')
+              # Coordinates of the QR elements after applying existing print transform.
+              rects=[imgs.nth(i).bounding_box() for i in range(3)]
+              assert all(r and r['width']>80 for r in rects)
+              # Make PDF with original print CSS and verify 1 A4 page.
+              page.pdf(path='flyer-chosashi.pdf',prefer_css_page_size=True,print_background=True,margin={'top':'0','bottom':'0','left':'0','right':'0'})
+              b.close()
+          with fitz.open('flyer-chosashi.pdf') as doc:
+              assert len(doc)==1, 'PDF page count'
+              pg=doc[0];assert abs(pg.rect.width-595.28)<3 and abs(pg.rect.height-841.89)<3,pg.rect
+              pix=pg.get_pixmap(matrix=fitz.Matrix(3,3),alpha=False);pix.save(str(qa/'print-flyer.png'))
+              im=cv2.imread(str(qa/'print-flyer.png'));h,w=im.shape[:2]
+              # QR centers are in the 3 footer cards; scan generous crops to accommodate PDF rounding.
+              for i,url in enumerate(urls):
+                  r=rects[i];x=(r['x']+r['width']/2)*.75*3;y=(r['y']+r['height']/2)*.75*3;radius=r['width']*.75*3*.8
+                  crop=im[max(0,int(y-radius)):min(h,int(y+radius)),max(0,int(x-radius)):min(w,int(x+radius))]
+                  value=decode(crop) if crop.size else ''
+                  if value!=url:
+                      # fallback: detect all QR symbols in the lower portion of the actual PDF raster
+                      ok,vals,_,_=cv2.QRCodeDetector().detectAndDecodeMulti(im[int(h*.62):,:]);assert ok and url in vals, 'PDF QR '+str(i+1)
+              print('PASS 3/3 screen QR, 3/3 PDF QR, 1 A4 page')
+          PYCODE
+          git diff --check
+          git status --short
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- systems/chosashi.html systems/chosashi.html.txt lp-chosashi.html flyer-chosashi.html flyer-chosashi.pdf
+          git diff --cached --quiet && exit 0
+          git commit -m "CHOSASHI R1: isolated public demo links"
+          git push origin HEAD:main
