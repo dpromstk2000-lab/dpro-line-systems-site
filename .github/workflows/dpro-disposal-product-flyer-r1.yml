@@ -1,4 +1,4 @@
-name: DPRO DISPOSAL product and flyer R1
+name: DPRO DISPOSAL product and flyer R2
 on:
   push:
     branches: [main]
@@ -26,7 +26,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y fonts-noto-cjk
-          python -m pip install playwright==1.56.1 qrcode==8.2 pillow==11.3.0 pymupdf==1.26.5 zxing-cpp==2.3.0
+          python -m pip install playwright==1.51.0 qrcode pillow pymupdf zxing-cpp
           python -m playwright install --with-deps chromium
       - name: Patch DISPOSAL only and run mandatory QA
         run: |
