@@ -742,7 +742,7 @@
     "lpUrl": "lp-car.html",
     "flyerHtml": "flyer-car.html",
     "flyerPdf": "flyer-car.pdf",
-    "demoUrl": "https://dpromstk2000-lab.github.io/dpro-used-car-line-liff/demo-guide.html",
+    "demoUrl": "https://dpromstk2000-lab.github.io/dpro-used-car-line-liff/owner-demo.html",
     "status": "AVAILABLE",
     "verificationStatus": "VERIFIED",
     "tagline": "査定・買取・在庫管理から商談・販売・納車後フォローまでを、一つの流れにつなぐ。",
