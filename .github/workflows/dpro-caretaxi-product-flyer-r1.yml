@@ -1,0 +1,184 @@
+name: DPRO CARETAXI product and flyer R1
+'on':
+  push:
+    branches:
+    - main
+    paths:
+    - .github/workflows/dpro-caretaxi-product-flyer-r1.yml
+  workflow_dispatch: {}
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: dpro-caretaxi-product-flyer-r1
+  cancel-in-progress: false
+jobs:
+  patch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: main
+        fetch-depth: 0
+    - name: Prepare rendering tools
+      shell: bash
+      run: |
+        set -euo pipefail
+        python3 -m pip install --disable-pip-version-check qrcode pillow playwright opencv-python-headless pymupdf
+        if ! fc-list :lang=ja | grep -q .; then sudo apt-get update -qq && sudo apt-get install -y fonts-noto-cjk; fi
+        mkdir -p /tmp/caretaxi-flyer-qa
+    - name: Verify public demo, patch product and validate QR/PDF
+      shell: bash
+      run: |
+        set -euo pipefail
+        python3 - <<'PYCODE'
+        from pathlib import Path
+        from urllib.request import Request,urlopen
+        from html.parser import HTMLParser
+        from collections import Counter
+        import subprocess,time,re,io,base64,qrcode
+        root='https://dpromstk2000-lab.github.io/dpro-caretaxi-line/'
+        demo=root+'owner-demo.html'; old=root+'owner-ipad.html?demo=1'
+        paths=['systems/caretaxi.html','systems/caretaxi.html.txt','lp-caretaxi.html','flyer-caretaxi.html','flyer-caretaxi.pdf']
+        shas=['bb439999a05c773076d708562964ed22a76f6013','bb439999a05c773076d708562964ed22a76f6013','c93ee2188379dd44ad874b9cf7904f5fca8d190d','531fb766faa159b17e090c14f8b6eebe720a1706','c5eb4afb59fbf8a70427527806968042693ce2bc']
+        for f,sha in zip(paths,shas):assert subprocess.check_output(['git','hash-object',f],text=True).strip()==sha, 'Target changed; stop: '+f
+        views=[('dashboard','管理者PC','当日の状況・カード遷移'),('calendar','送迎カレンダー','日・週・月'),('trips','送迎予約','受付・予約確定'),('dispatch','iPad配車','車両・担当者'),('staff','スタッフ当日運行','運行・報告'),('member','会員・家族ポータル','送迎依頼・履歴'),('phone','電話受付','送迎依頼登録'),('billing','料金・入金管理','見積・確定・入金'),('ledger','顧客・乗車者台帳','利用履歴'),('system','SYSTEM CHECK','模擬環境確認'),('guide','操作ガイド','業務の流れ')]
+        for i in range(6):
+         try:
+          with urlopen(Request(demo+'?v=caretaxi-r1',headers={'Cache-Control':'no-cache'}),timeout=20) as r: public=r.read(1000000).decode();assert r.status==200
+          assert 'DPRO CARETAXI 公開操作DEMO' in public or ('DPRO CARETAXI' in public and '公開操作DEMO' in public)
+          assert "connect-src 'none'" in public and "get('screen')" in public and '1234' in public
+          for k,_,_ in views:assert re.search(r'\b'+k+r':',public),k
+          break
+         except Exception as e:
+          print('Pages verification',i+1,str(e));
+          if i==5:raise
+          time.sleep(20)
+        def replace(s,a,b,n=1):
+         assert s.count(a)==n,(a[:120],s.count(a),n)
+         return s.replace(a,b)
+        class Parser(HTMLParser):
+         def __init__(self):super().__init__();self.ids=[];self.images=[];self.links=[];self.sections=[]
+         def handle_starttag(self,t,a):
+          d=dict(a)
+          if 'id' in d:self.ids.append(d['id'])
+          if t=='section':self.sections.append(d.get('id',''))
+          if t=='img':self.images.append((d.get('alt',''),d.get('src','')))
+          for k in ['href','src','data-src','data-url']:
+           if k in d and not d[k].startswith('data:'):self.links.append(d[k])
+        def parse(s):p=Parser();p.feed(s);return p
+        p=Path(paths[0]);o=p.read_text();s=replace(o,old,demo,5)
+        s=replace(s,'現行の公開デモをそのまま使用し、初期表示では実画面は必要な時に開けます。','架空データ専用の独立操作DEMOです。管理コード1234、メール登録不要。')
+        s=replace(s,'>別タブで開く</a>','>管理DEMOを開く（1234）</a>')
+        s=replace(s,'「実画面を開く」を押した時だけ、実際のデモ画面を表示します。','「実画面を開く」を押した時だけ、独立した模擬操作画面を表示します。')
+        s=replace(s,'操作を試す時だけ確認済みDEMOを起動します。','管理コード1234で架空データの操作DEMOを起動します。')
+        css='<style id="caretaxi-r1-entry-css">.caretaxi-entry{margin-top:1.2rem;padding:1rem;border:1px solid #6d9587;border-radius:1rem}.caretaxi-entry h3{color:#fff}.caretaxi-entry p{color:#e4eee7;line-height:1.75}.caretaxi-entry-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:.7rem}.caretaxi-entry-grid a{display:flex;flex-direction:column;gap:.35rem;padding:.85rem;border:1px solid #d5e8db;border-radius:.8rem;min-height:76px;background:#fff;color:#16392b;text-decoration:none;overflow-wrap:anywhere}.caretaxi-entry-grid small{color:#395a4d}.caretaxi-entry-grid a:focus-visible,.caretaxi-entry-grid a:hover{outline:3px solid #75e8b4;outline-offset:2px}</style>'
+        s=replace(s,'</style></head>','</style>'+css+'</head>')
+        cards=''.join(f'<a href="{demo}?screen={k}" target="_blank" rel="noopener"><strong>{t}</strong><small>{d}</small></a>' for k,t,d in views)
+        panel=f'<div class="caretaxi-entry" id="caretaxi-r1-entry"><h3>体験したい業務を選ぶ</h3><p>管理コード1234。架空データ専用・本番APIやLINEへの通信なし。同一タブ内で業務画面を切り替えると模擬登録が連動し、再読み込み・ログアウトで初期化されます。役割別の実認証や実際の決済は行いません。本体の全入力項目・権限を再現するものではありません。</p><div class="caretaxi-entry-grid">{cards}</div></div>'
+        s=replace(s,'</article></div></div></section><section class="dpro-section ps-tutorial-r6"','</article></div>'+panel+'</div></section><section class="dpro-section ps-tutorial-r6"')
+        # Keep existing manual documents explicitly labelled as existing system reference; public guide is isolated.
+        s=replace(s,root+'guide-center.html#start',demo+'?screen=guide',4)
+        for a,b in [('Guide Centerを開く','公開DEMO操作ガイド'),('First10 開始','模擬操作の流れ'),('First10 再開','模擬操作の確認'),('First10 最初から','模擬操作ガイドを開く')]:s=replace(s,a,b)
+        s=replace(s,'Guide CenterとFirst10で操作の流れを確認し、印刷用のQuick Start・詳細マニュアルもそのまま利用できます。','公開DEMOの操作ガイドと、既存システム向けQuick Start・詳細マニュアル（参考）を確認できます。')
+        b,a=parse(o),parse(s);assert Counter(a.sections)==Counter(b.sections) and a.images==b.images;assert Counter(a.ids)==Counter(b.ids)+Counter(['caretaxi-r1-entry-css','caretaxi-r1-entry']);assert s.count('5,500円')==o.count('5,500円');assert old not in s;assert all(demo+'?screen='+k in a.links for k,_,_ in views)
+        for f in paths[:2]:Path(f).write_text(s)
+        p=Path(paths[2]);o=p.read_text();s=o
+        for a,b,n in [(old,demo+'?screen=dispatch',3),(root+'staff.html?demo=1',demo+'?screen=staff',1),(root+'owner.html?demo=1',demo+'?screen=dashboard',1),(root+'member.html?demo=1',demo+'?screen=member',1),('data-url="'+root+'"','data-url="'+demo+'?screen=member"',1)]:s=replace(s,a,b,n)
+        s=replace(s,'公開DEMOでは、架空データを使用した実際の操作画面をご覧いただけます。主役は、介護タクシーらしさが最も伝わる「iPad配車ボード」です。','管理コード1234で、架空データの模擬操作を体験できます。本番API・LINE送信・実決済には接続しません。')
+        s=replace(s,'車いす・介助・日時・経路まで順番に入力。','架空の利用者・送迎日時・経路を模擬登録。')
+        s=replace(s,'担当便・利用者・介助内容・地図・運行状態を確認。','担当便・運行状態・報告を模擬操作。')
+        s=replace(s,'履歴・再依頼・変更依頼・帰りのお迎え連絡を確認。','架空の送迎依頼・利用履歴を確認。')
+        assert parse(s).images==parse(o).images and Counter(parse(s).ids)==Counter(parse(o).ids);assert old not in s and s.count('5,500円')==o.count('5,500円');p.write_text(s)
+        p=Path(paths[3]);o=p.read_text();s=o
+        urls=['https://lin.ee/YxJGXV6D','https://dpro-shop.com/',demo]
+        alts=['LINE公式QR','DPRO SHOP公式サイトQR','介護タクシーDEMO QR']
+        for cls,alt,url in zip(['line','site','demo'],alts,urls):
+         pat=r'<article class="action-card '+cls+r'">(.*?)</article>'
+         def card(m):
+          content=m[1];q=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,box_size=16,border=4);q.add_data(url);q.make(fit=True);buf=io.BytesIO();q.make_image(fill_color='black',back_color='white').save(buf,format='PNG');uri='data:image/png;base64,'+base64.b64encode(buf.getvalue()).decode()
+          pat2=r'<a\b[^>]*>\s*<img\b[^>]*\balt="'+re.escape(alt)+r'"[^>]*>\s*</a>'
+          content,n=re.subn(pat2,lambda m:f'<img src="{uri}" alt="{alt}" data-target="{url}">',content);assert n==1,alt
+          return f'<a class="action-card {cls}" href="{url}" target="_blank" rel="noopener">{content}</a>'
+         s,n=re.subn(pat,card,s,flags=re.S);assert n==1,cls
+        s=replace(s,'公開DEMOでは架空データのiPad配車ボードを確認できます。','公開DEMOは架空データ専用。管理コード1234。')
+        s=replace(s,'要確認・未配車・運行中・帰り待ちまで、iPad配車画面で確認。','送迎カレンダー・配車・料金を模擬操作。コード1234。')
+        css='''<style id="caretaxi-r1-qr">.action-card{grid-template-columns:minmax(0,1fr) 24mm;gap:1mm;padding:1.5mm 1.6mm;color:inherit;text-decoration:none}.action-card.demo{grid-template-columns:minmax(0,1fr) 24mm}.action-qr img,.action-card.demo .action-qr img{width:24mm;height:24mm;max-width:none;max-height:none;padding:0;border:0;border-radius:0;image-rendering:pixelated}.action-card.site{position:relative;padding-bottom:7.4mm}.action-card.site .site-url-label{display:none}.action-card.site .site-url{position:absolute;left:1.6mm;right:1.6mm;bottom:1mm;margin:0!important;padding:.7mm 1mm!important;font-size:3.5mm!important;text-align:center}.action-card.site .action-copy{justify-content:flex-start}.action-card .action-kicker{font-size:1.52mm}.action-card .qmini{font-size:1.35mm!important}.action-card .action-note{font-size:1.35mm}</style>'''
+        s=replace(s,'</head>',css+'</head>');b,a=parse(o),parse(s);assert set(urls)<=set(a.links);assert [x for x in a.images if x[0] not in alts]==[x for x in b.images if x[0] not in alts];assert old not in s and s.count('5,500円')==o.count('5,500円') and 'window.print()' in s;p.write_text(s)
+        print('PASS: current blob guards, public isolated demo, product/LP route isolation, pricing/photo preserved, 3 card QR destinations')
+        PYCODE
+        python3 - <<'PYCODE'
+        from pathlib import Path
+        from playwright.sync_api import sync_playwright
+        import cv2,numpy as np,fitz,shutil
+        urls=['https://lin.ee/YxJGXV6D','https://dpro-shop.com/','https://dpromstk2000-lab.github.io/dpro-caretaxi-line/owner-demo.html']
+        assert shutil.which('google-chrome')
+        qa=Path('/tmp/caretaxi-flyer-qa');qa.mkdir(exist_ok=True)
+        def decode(image):
+            detector=cv2.QRCodeDetector()
+            for scale in (1,2,.75):
+                a=cv2.resize(image,None,fx=scale,fy=scale,interpolation=cv2.INTER_NEAREST if scale>1 else cv2.INTER_AREA)
+                value,_,_=detector.detectAndDecode(a)
+                if value:return value
+            return ''
+        with sync_playwright() as p:
+            browser=p.chromium.launch(executable_path=shutil.which('google-chrome'),args=['--no-sandbox'])
+            page=browser.new_page(viewport={'width':1440,'height':1800},device_scale_factor=3)
+            page.route('http**/*',lambda r:r.abort())
+            page.goto(Path('flyer-caretaxi.html').resolve().as_uri());page.evaluate('document.fonts.ready')
+            assert page.locator('.action-qr img').count()==3
+            for i,url in enumerate(urls):
+                img=page.locator('.action-qr img').nth(i);assert img.evaluate('(e)=>e.complete&&e.naturalWidth>0')
+                b=img.screenshot(path=str(qa/f'screen-qr-{i+1}.png'))
+                assert decode(cv2.imdecode(np.frombuffer(b,np.uint8),cv2.IMREAD_COLOR))==url, f'screen QR {i+1}'
+            page.locator('.sheet').screenshot(path=str(qa/'screen-flyer.png'))
+            page.emulate_media(media='print');page.evaluate('window.scrollTo(0,0)');page.evaluate('document.fonts.ready')
+            # The A4 footer and all three cards must remain disjoint; the central URL must remain inside its card.
+            layout=page.evaluate('''()=>{const R=e=>{let r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom}};let cards=[...document.querySelectorAll('.action-card')];return {sheet:R(document.querySelector('.sheet')),footer:R(document.querySelector('.footer')),cards:cards.map(R),url:R(document.querySelector('.site-url')),urlFits:(()=>{let e=document.querySelector('.site-url');return e.scrollWidth<=e.clientWidth+1})(),qrs:[...document.querySelectorAll('.action-qr img')].map(R),hero:document.querySelector('.hero-photo img').complete&&document.querySelector('.hero-photo img').naturalWidth>0}}''')
+            assert layout['hero'] and layout['urlFits'],layout
+            assert all(c['bottom']<=layout['footer']['y']+1 for c in layout['cards']),layout
+            c=layout['cards'][1];u=layout['url'];assert u['x']>=c['x'] and u['right']<=c['right']+1 and u['bottom']<=c['bottom']+1,layout
+            for q,c in zip(layout['qrs'],layout['cards']):
+                assert q['x']>=c['x']-1 and q['right']<=c['right']+1 and q['bottom']<=c['bottom']+1,layout
+            assert layout['qrs'][1]['bottom']<=u['y']+1,layout
+            pdf=qa/'flyer-caretaxi.pdf';page.pdf(path=str(pdf),format='A4',prefer_css_page_size=True,print_background=True)
+            browser.close()
+        with fitz.open(pdf) as d:
+            assert len(d)==1,'A4 PDF must be one page'
+            page=d[0];assert abs(page.rect.width-595.28)<2 and abs(page.rect.height-841.89)<2,page.rect
+            pix=page.get_pixmap(matrix=fitz.Matrix(4,4),alpha=False);pix.save(str(qa/'print-flyer.png'));image=cv2.imread(str(qa/'print-flyer.png'))
+            # CSS px to PDF pt to 4x raster. The existing print transform is included in getBoundingClientRect().
+            for i,(q,url) in enumerate(zip(layout['qrs'],urls)):
+                x,y,w,h=[round(q[k]*.75*4) for k in ('x','y','w','h')]
+                margin=10;crop=image[max(0,y-margin):min(image.shape[0],y+h+margin),max(0,x-margin):min(image.shape[1],x+w+margin)]
+                cv2.imwrite(str(qa/f'print-qr-{i+1}.png'),crop)
+                assert decode(crop)==url,f'PDF QR {i+1}'
+            uris={l.get('uri') for l in page.get_links()};assert set(urls)<=uris,uris
+        Path('flyer-caretaxi.pdf').write_bytes(pdf.read_bytes())
+        print('PASS: A4 1 page, 3/3 screen QR and 3/3 PDF QR, card/footer/URL geometry, PDF link targets')
+        PYCODE
+        git diff --check
+        git add -- systems/caretaxi.html systems/caretaxi.html.txt lp-caretaxi.html flyer-caretaxi.html flyer-caretaxi.pdf
+        git diff --cached --check
+        test "$(git diff --cached --name-only | sort | paste -sd ' ' -)" = 'flyer-caretaxi.html flyer-caretaxi.pdf lp-caretaxi.html systems/caretaxi.html systems/caretaxi.html.txt'
+        git config user.name 'github-actions[bot]'
+        git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+        git commit -m 'CARETAXI R1: isolated role entries and verified A4 flyer'
+        git fetch origin main
+        # Fail closed if another chat changed one of our five target files, but preserve unrelated work.
+        git diff --quiet HEAD^ origin/main -- systems/caretaxi.html systems/caretaxi.html.txt lp-caretaxi.html flyer-caretaxi.html flyer-caretaxi.pdf
+        git rebase origin/main
+        git push origin HEAD:main
+    - name: Upload A4 verification evidence
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: CARETAXI-R1-flyer-QA
+        path: /tmp/caretaxi-flyer-qa/
+        if-no-files-found: ignore
+    - name: Request Pages build (publication checked separately)
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        gh api -X POST repos/${{ github.repository }}/pages/builds || echo "Pages build request not confirmed; check Pages separately"
