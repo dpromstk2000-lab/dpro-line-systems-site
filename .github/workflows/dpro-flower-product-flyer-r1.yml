@@ -1,0 +1,163 @@
+name: DPRO FLOWER R1 product flyer
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dpro-flower-product-flyer-r1.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: dpro-flower-product-flyer-r1.yml
+  cancel-in-progress: false
+jobs:
+  patch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Patch FLOWER only and verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check qrcode pillow playwright==1.51.0 opencv-python-headless pymupdf
+          if ! fc-list :lang=ja | grep -q .; then sudo apt-get update -qq && sudo apt-get install -y fonts-noto-cjk; fi
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          import subprocess,re,json
+          from urllib.request import urlopen,Request
+          ROOT='https://dpromstk2000-lab.github.io/dpro-flower-line-liff/'
+          DEMO=ROOT+'owner-demo.html'
+          VIEWS=[('dashboard','オーナーPC管理'),('calendar','業務カレンダー'),('catalog','写真付き商品カタログ（見本）'),('reception','電話・店頭・相談受付'),('orders','注文管理'),('production','制作管理'),('pickup','店頭受取'),('delivery','配達管理'),('products','商品・写真管理'),('customers','顧客・記念日'),('capacity','制作受付上限'),('settings','店舗設定'),('staff','スタッフ作業・iPad'),('member','お客様マイページ'),('system','SYSTEM CHECK'),('guide','操作ガイド')]
+          NOTICE='管理コード1234。架空データ専用の模擬操作です。商品画像は見本・端末内プレビュー。本番API・LINE送信には接続せず、再読み込み・ログアウトで初期化されます。役割別の実認証や本番全機能を再現するものではありません。'
+          def guard(path,sha):
+              assert subprocess.check_output(['git','hash-object',path],text=True).strip()==sha, 'Target source changed; stop: '+path
+          def one(s,a,b):
+              assert s.count(a)==1,(a[:100],s.count(a))
+              return s.replace(a,b)
+          def verify_demo():
+              with urlopen(Request(DEMO+'?v=flower-r1',headers={'Cache-Control':'no-cache'}),timeout=30) as r:
+                  assert r.status==200
+                  s=r.read().decode()
+              assert 'DPRO FLOWER' in s and "connect-src 'none'" in s and '1234' in s
+              for k,_ in VIEWS: assert re.search(r'\b'+k+r':',s),k
+              print('PASS public isolated DEMO HTML and 16 route keys')
+          import io,base64,qrcode
+          from html.parser import HTMLParser
+          from collections import Counter
+          paths={'systems/flower-shop.html':'3c72a715f205aa7f6e79220515466be75ec22b93','systems/flower-shop.html.txt':'536260d66a552fbe45da3f5b2fb245002f78cc82','lp-flower.html':'6fb20209ce2e3e2c7cff9a7af8ad503f780eb794','flyer-flower.html':'69c4190016291a6bc79b05a931494da5d2036104','flyer-flower.pdf':'aa5b7e25b65f3595c141d50ec899e65a194d56fd'}
+          for p,sha in paths.items():guard(p,sha)
+          verify_demo()
+          class P(HTMLParser):
+              def __init__(self):super().__init__();self.ids=[];self.images=[];self.sections=[];self.links=[]
+              def handle_starttag(self,t,a):
+                  d=dict(a)
+                  if 'id' in d:self.ids.append(d['id'])
+                  if t=='img':self.images.append((d.get('alt'),d.get('src')))
+                  if t=='section':self.sections.append(d.get('id'))
+                  self.links.extend(d[k] for k in ['href','src','data-src','data-demo-url'] if k in d)
+          def parse(s):p=P();p.feed(s);return p
+          old=ROOT+'catalog.html?v=FLOWER-NEXT-11-R1'
+          css='<style id="flower-r1-entry-css">.flower-entry{margin-top:1.2rem;padding:1rem;border:1px solid #719788;border-radius:1rem}.flower-entry-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:.7rem}.flower-entry-grid a{display:block;padding:1rem;background:#fff;color:#16392b;border:1px solid #bdd9ce;border-radius:.75rem;text-decoration:none;font-weight:800}.flower-entry-grid a:focus-visible,.flower-entry-grid a:hover{outline:3px solid #1a9d74}</style>'
+          cards=''.join(f'<a href="{DEMO}?screen={k}" target="_blank" rel="noopener">{t}</a>' for k,t in VIEWS)
+          panel=f'<div class="flower-entry" id="flower-r1-entry"><h3>体験したい業務を選ぶ</h3><p>{NOTICE}</p><div class="flower-entry-grid">{cards}</div></div>'
+          # Preserve different existing versions of .html and .txt, patch each separately.
+          for filename in ['systems/flower-shop.html','systems/flower-shop.html.txt']:
+              p=Path(filename);o=p.read_text();s=o
+              assert s.count(old)>=3;s=s.replace(old,DEMO+'?screen=catalog')
+              s=one(s,'実際のデモ画面で、操作の流れをご確認いただけます。',NOTICE)
+              s=one(s,'>別タブで開く</a>','>カタログDEMO（1234）</a>')
+              s=one(s,'</head>',css+'</head>')
+              s=one(s,'</article></div></div></section><section class="dpro-section master-section" data-master-section="8"','</article></div>'+panel+'</div></section><section class="dpro-section master-section" data-master-section="8"')
+              s=s.replace(ROOT+'guide-center.html#first10',DEMO+'?screen=guide').replace(ROOT+'guide-center.html',DEMO+'?screen=guide')
+              s=s.replace('First10 を始める','公開操作ガイドを開く').replace('Guide Center を開く','操作ガイドを確認')
+              s=s.replace('初めての方はFirst10で主要10ステップを確認できます。お客様・店舗iPad・スタッフ・オーナーの役割別ガイド、印刷用PDFもここから開けます。公開デモでは実在の個人情報を入力せず、Tutorialは業務登録を自動実行しません。','公開操作DEMOの操作ガイドと、既存システム向けの参考印刷資料を確認できます。')
+              a,b=parse(o),parse(s);assert a.images==b.images and Counter(a.sections)==Counter(b.sections);assert Counter(b.ids)==Counter(a.ids)+Counter(['flower-r1-entry-css','flower-r1-entry']);assert all(DEMO+'?screen='+k in b.links for k,_ in VIEWS);assert old not in s and o.count('5,500円')==s.count('5,500円');p.write_text(s)
+          p=Path('lp-flower.html');o=p.read_text();s=o
+          mapping={
+          'catalog.html?v=FLOWER-NEXT-11-R1':'catalog',
+          'index.html?demo=1&v=FLOWER-NEXT-11-R1':'reception',
+          'member.html?demo=1&line_user_id=U_DEMO_FLOWER_001&v=FLOWER-NEXT-11-R1':'member',
+          'owner.html?demo=1&v=FLOWER-NEXT-11-R1':'dashboard',
+          'counter.html?demo=1&source=counter&v=FLOWER-NEXT-11-R1':'reception',
+          'owner-ipad.html?demo=1&v=FLOWER-NEXT-11-R1':'reception',
+          'staff.html?demo=1&v=FLOWER-NEXT-11-R1':'staff'}
+          for x,k in mapping.items():
+              assert ROOT+x in s,x;s=s.replace(ROOT+x,DEMO+'?screen='+k).replace(ROOT+x.replace('&','&amp;'),DEMO+'?screen='+k)
+          # Add explicit scope near the existing demo tabs, preserving all photo assets and price text.
+          s=one(s,'<button class="demo-tab" type="button" role="tab" aria-selected="true"','<button class="demo-tab" type="button" role="tab" aria-selected="true"')
+          # Notice above the tab group without altering its child structure.
+          s=one(s,'</head>','</head>')
+          s=one(s,'<div class="demo-frame-head">','<p style="font-size:14px;padding:10px;line-height:1.6">'+NOTICE+'</p><div class="demo-frame-head">')
+          assert parse(s).images==parse(o).images and Counter(parse(s).ids)==Counter(parse(o).ids) and s.count('5,500円')==o.count('5,500円');assert not any(ROOT+x in s for x in mapping);p.write_text(s)
+          p=Path('flyer-flower.html');o=p.read_text();s=o
+          urls=['https://lin.ee/YxJGXV6D','https://dpro-shop.com/',DEMO+'?screen=catalog'];alts=['LINE相談QR','DPRO SHOP公式サイトQR','FLOWER LIVE DEMO QR']
+          s=one(s,old,urls[2]);s=one(s,'FLOWERの商品カタログを開き、実際の操作感をその場で確認。','架空データで操作体験。管理コード1234。')
+          for cls,alt,url in zip(['line','site','demo'],alts,urls):
+              q=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,box_size=16,border=4);q.add_data(url);q.make(fit=True);buf=io.BytesIO();q.make_image(fill_color='black',back_color='white').save(buf,format='PNG');uri='data:image/png;base64,'+base64.b64encode(buf.getvalue()).decode()
+              pat=r'<img src="[^"]+" alt="'+re.escape(alt)+r'">';s,n=re.subn(pat,lambda m:f'<img src="{uri}" alt="{alt}">',s);assert n==1,alt
+              pat=r'<article class="action-card '+cls+r'" data-link="'+re.escape(url)+r'">(.*?)</article>'
+              s,n=re.subn(pat,lambda m:f'<a class="action-card {cls}" href="{url}" target="_blank" rel="noopener noreferrer">{m[1]}</a>',s,flags=re.S);assert n==1,cls
+          s=one(s,'</head>','<style id="flower-r1-qr">.action-card{grid-template-columns:minmax(0,1fr) 24mm;gap:1mm;padding:1.5mm 1.6mm;color:inherit;text-decoration:none}.action-qr img{width:24mm;height:24mm;max-width:none;max-height:none;image-rendering:pixelated}.action-card.site{position:relative;padding-bottom:7mm}.action-card.site .site-url-label{display:none}.action-card.site .site-url{position:absolute;left:1.6mm;right:1.6mm;bottom:1mm;margin:0;padding:.55mm 1mm;font-size:3.6mm;color:#063f30;background:#e9f8f2;border:1px solid #b9e4d2;text-align:center}.action-card .action-kicker{font-size:1.5mm;gap:.7mm}.action-card .action-num{width:4.5mm;height:4.5mm}.action-card .qmini{font-size:1.1mm}.action-card.site .qmini{display:none}.action-card:focus-visible{outline:2px solid #0b8c64}</style></head>')
+          assert [x for x in parse(s).images if x[0] not in alts]==[x for x in parse(o).images if x[0] not in alts];assert set(urls)<=set(parse(s).links) and 'window.print()' in s and s.count('5,500円')==o.count('5,500円');p.write_text(s)
+          print('PASS target guards, isolated links, existing photos and prices, 3 QR generated')
+
+          PYCODE
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          import cv2,numpy as np,fitz,shutil
+          urls=['https://lin.ee/YxJGXV6D','https://dpro-shop.com/','https://dpromstk2000-lab.github.io/dpro-flower-line-liff/owner-demo.html?screen=catalog']
+          qa=Path('/tmp/flower-flyer-qa');qa.mkdir(exist_ok=True)
+          def decode(im):
+              detector=cv2.QRCodeDetector()
+              for scale in (1,2,.75):
+                  a=cv2.resize(im,None,fx=scale,fy=scale,interpolation=cv2.INTER_NEAREST if scale>1 else cv2.INTER_AREA)
+                  value,_,_=detector.detectAndDecode(a)
+                  if value:return value
+              return ''
+          with sync_playwright() as p:
+              b=p.chromium.launch(executable_path=shutil.which('google-chrome'),args=['--no-sandbox'])
+              page=b.new_page(viewport={'width':1440,'height':1800},device_scale_factor=3)
+              page.route('http**/*',lambda r:r.abort())
+              page.goto(Path('flyer-flower.html').resolve().as_uri());page.evaluate('document.fonts.ready')
+              imgs=page.locator('.action-qr img');assert imgs.count()==3
+              for i,url in enumerate(urls):
+                  img=imgs.nth(i);assert img.evaluate('(e)=>e.complete&&e.naturalWidth>0')
+                  data=img.screenshot(path=str(qa/f'screen-qr-{i+1}.png'));assert decode(cv2.imdecode(np.frombuffer(data,np.uint8),cv2.IMREAD_COLOR))==url, 'screen QR '+str(i+1)
+              assert page.locator('#heroPhoto').evaluate('(e)=>e.complete&&e.naturalWidth>0')
+              assert page.locator('.contact').evaluate('(e)=>e.getBoundingClientRect().bottom <= document.querySelector(".footer").getBoundingClientRect().top+1'), 'contact/footer overlap'
+              assert page.locator('.site-url').evaluate('(e)=>e.scrollWidth<=e.clientWidth+1'), 'official URL overflow'
+              page.locator('.sheet').screenshot(path=str(qa/'screen-flyer.png'))
+              page.emulate_media(media='print');page.evaluate('window.scrollTo(0,0)');page.evaluate('document.fonts.ready')
+              # Coordinates of the QR elements after applying existing print transform.
+              rects=[imgs.nth(i).bounding_box() for i in range(3)]
+              assert all(r and r['width']>80 for r in rects)
+              # Make PDF with original print CSS and verify 1 A4 page.
+              page.pdf(path='flyer-flower.pdf',prefer_css_page_size=True,print_background=True,margin={'top':'0','bottom':'0','left':'0','right':'0'})
+              b.close()
+          with fitz.open('flyer-flower.pdf') as doc:
+              assert len(doc)==1, 'PDF page count'
+              pg=doc[0];assert abs(pg.rect.width-595.28)<3 and abs(pg.rect.height-841.89)<3,pg.rect
+              pix=pg.get_pixmap(matrix=fitz.Matrix(3,3),alpha=False);pix.save(str(qa/'print-flyer.png'))
+              im=cv2.imread(str(qa/'print-flyer.png'));h,w=im.shape[:2]
+              # QR centers are in the 3 footer cards; scan generous crops to accommodate PDF rounding.
+              for i,url in enumerate(urls):
+                  r=rects[i];x=(r['x']+r['width']/2)*.75*3;y=(r['y']+r['height']/2)*.75*3;radius=r['width']*.75*3*.8
+                  crop=im[max(0,int(y-radius)):min(h,int(y+radius)),max(0,int(x-radius)):min(w,int(x+radius))]
+                  value=decode(crop) if crop.size else ''
+                  if value!=url:
+                      # fallback: detect all QR symbols in the lower portion of the actual PDF raster
+                      ok,vals,_,_=cv2.QRCodeDetector().detectAndDecodeMulti(im[int(h*.62):,:]);assert ok and url in vals, 'PDF QR '+str(i+1)
+              print('PASS 3/3 screen QR, 3/3 PDF QR, 1 A4 page')
+          PYCODE
+          git diff --check
+          git status --short
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- systems/flower-shop.html systems/flower-shop.html.txt lp-flower.html flyer-flower.html flyer-flower.pdf
+          git diff --cached --quiet && exit 0
+          git commit -m "FLOWER R1: product flyer isolated DEMO links"
+          git push origin HEAD:main
