@@ -882,7 +882,7 @@
     "lpUrl": "lp-disposal.html",
     "flyerHtml": "flyer-disposal.html",
     "flyerPdf": "flyer-disposal.pdf",
-    "demoUrl": "https://dpromstk2000-lab.github.io/dpro-disposal-line-liff/demo-guide.html",
+    "demoUrl": "https://dpromstk2000-lab.github.io/dpro-disposal-line-liff/owner-demo.html",
     "status": "AVAILABLE",
     "verificationStatus": "VERIFIED",
     "tagline": "7段階の相談受付から現場スタッフ画面までを、一つの流れにつなぐ。",
