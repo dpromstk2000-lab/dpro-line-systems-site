@@ -1,0 +1,184 @@
+name: DPRO TAX product and flyer R1
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dpro-tax-product-flyer-r1.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: tax-product-flyer-r1
+  cancel-in-progress: false
+jobs:
+  patch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install print and QR QA
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-noto-cjk
+          python -m pip install playwright==1.51.0 qrcode pillow pymupdf zxing-cpp
+          python -m playwright install --with-deps chromium
+      - name: Patch TAX only and run mandatory QA
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PATCH_PY'
+          from pathlib import Path
+          from html.parser import HTMLParser
+          import re, io, base64, subprocess, qrcode
+          ROOT='https://dpromstk2000-lab.github.io/dpro-tax-accounting-line-liff/'
+          DEMO='https://dpro-shop.com/systems/tax-demo/v371-public.html'
+          views=[('dashboard','事務所管理','全体の進捗・確認カード'),('calendar','訪問・期限カレンダー','月間・週間・日別'),('clients','顧問先・電話検索','顧問先一覧（閲覧）'),('cases','案件・申告進捗','案件の確認'),('documents','資料提出確認','資料管理画面（閲覧）'),('appointments','面談予約・電話受付','受付画面（閲覧）'),('inquiries','相談・問い合わせ','相談管理画面（閲覧）'),('tasks','タスク・期限','対応期限の確認'),('visits','訪問予定・前日通知','日時変更・通知停止・取消の模擬操作'),('notes','共有ノート・アルバム','所内専用・共有範囲の模擬操作'),('reminders','資料依頼・定期通知','未提出・受領・通知文面の模擬操作'),('liff','顧問先LIFFプレビュー','顧問先から見える内容'),('staff','職員','職員画面（閲覧）'),('settings','事務所設定','設定画面（閲覧）'),('system','SYSTEM CHECK','架空環境・安全性の確認'),('guide','操作ガイド','初回操作の案内')]
+          files={'systems/tax-accounting.html':'72be9a0f06ee8c7cce9a6281dcfa826d5e638b96','systems/tax-accounting.html.txt':'572f05dc33239916a462bef453d2e7b2fe206ed5','lp-tax.html':'ccb6febdd975d1055a0dba36ab9cbfd8843ede52','flyer-tax.html':'4c20245e3be2beb2f1eddcb4fd15adecf5d17837'}
+          def once(s,a,b):
+           assert s.count(a)==1,(a[:100],s.count(a))
+           return s.replace(a,b,1)
+          def qr(url):
+           b=io.BytesIO();q=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,box_size=12,border=4);q.add_data(url);q.make(fit=True);q.make_image(fill_color='black',back_color='white').convert('RGB').save(b,format='PNG');return 'data:image/png;base64,'+base64.b64encode(b.getvalue()).decode()
+          old_note='新しいR370操作体験版では、ダッシュボードの確認カードから詳細画面へ進み、ワンタップで戻れます。下の一般公開デモはV3.7.1版で、画面構成が一部異なります。'
+          new_note='公開DEMO V3.7.1 R1では、ダッシュボードのカードから詳細へ移動し、戻るボタンで一覧へ戻れます。訪問・期限カレンダーを月間・週間・日別に切り替えられます。'
+          def common(s):
+           s=once(s,old_note,new_note)
+           s=once(s,'公開中のV3.7.1デモを開く →','公開DEMO V3.7.1 R1を開く（1234） →')
+           return s
+
+          def patch_product(s):
+           s=common(s)
+           s=once(s,'>別タブで開く</a>','>管理DEMOを開く（1234）</a>')
+           s=once(s,'data-tutorial-resource="guide-center" href="'+DEMO+'"','data-tutorial-resource="guide-center" href="'+DEMO+'?view=guide"')
+           cards=''.join(f'<a class="tax-entry-card" href="{DEMO}?view={v}" target="_blank" rel="noopener"><strong>{t}</strong><small>{d}</small></a>' for v,t,d in views)
+           panel='<div id="tax-entry-r1" class="tax-entry-r1"><h3>体験したい業務を選ぶ</h3><p>管理DEMOコード：<strong>1234</strong>。完全架空データ専用。実LINE送信・資料アップロード・DB保存なし。再読み込みで初期化します。一部の既存業務画面は閲覧のみです。</p><div class="tax-entry-grid">'+cards+'</div></div>'
+           anchor='</article></div></div></section><section class="dpro-section master-section" data-master-section="8" id="connected"'
+           s=once(s,anchor,'</article></div>'+panel+'</div></section><section class="dpro-section master-section" data-master-section="8" id="connected"')
+           css='<style id="tax-entry-style-r1">.tax-entry-r1{margin-top:1.25rem;padding:1rem;border:1px solid #ffffff35;border-radius:1rem;background:#ffffff0d}.tax-entry-r1 h3{color:#fff;margin:0 0 .5rem}.tax-entry-r1 p{color:#d6e9df;line-height:1.7}.tax-entry-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:.7rem}.tax-entry-card{display:flex;flex-direction:column;gap:.3rem;min-width:0;padding:.85rem;background:white;color:#123b2f;text-decoration:none;border-radius:.7rem;border:1px solid #d3e9df;overflow-wrap:anywhere}.tax-entry-card small{color:#49685a}.tax-entry-card:focus-visible,.tax-entry-card:hover{outline:3px solid #80e9b7;outline-offset:2px}</style>'
+           return once(s,'</head>',css+'</head>')
+
+          def patch_lp(s):
+           s=common(s)
+           # Map preview cards to existing demo panels, rather than suggesting separate live staff/customer accounts.
+           start=s.index('id="p9"');end=s.index('</section>',start);part=s[start:end]
+           for label,view in [('顧問先マイページ','liff'),('事務所PC管理','dashboard'),('スタッフiPad','calendar')]:
+            pat=r'<article class="demo-card" data-preview="'+re.escape(DEMO)+r'">(?:(?!</article>)[\s\S])*?<b class="screen-label">'+re.escape(label)+r'</b>[\s\S]*?</article>'
+            m=re.search(pat,part);assert m,label
+            body=m[0].replace(DEMO,DEMO+'?view='+view)
+            if view=='liff':body=body.replace('顧問先マイページ','顧問先LIFFプレビュー').replace('顧問先側の確認・提出体験を見られます。','架空データで顧問先に見える訪問・資料・共有内容を確認します。')
+            if view=='calendar':body=body.replace('スタッフiPad','予定・期限（iPad対応）').replace('面談・提出書類・相談・期限タスクを確認。','管理DEMOをiPad相当の画面で確認。独立したスタッフ認証はありません。')
+            part=part[:m.start()]+body+part[m.end():]
+           s=s[:start]+part+s[end:]
+           return s
+
+          def patch_flyer(s):
+           targets={'line':'https://lin.ee/YxJGXV6D','site':'https://dpro-shop.com/','demo':DEMO}
+           for key,url in targets.items():
+            pat=r'<article class="action-card '+key+r'">([\s\S]*?)</article>'
+            m=re.search(pat,s);assert m and len(re.findall(pat,s))==1,key
+            body=m[1];body,n=re.subn(r'(<img\s+src=")data:image/[^" ]+("[^>]*>)',lambda m:m[1]+qr(url)+m[2],body);assert n==1,key
+            if key=='site':
+             a='<div class="site-url-label">OFFICIAL WEB ADDRESS / PCから直接アクセス</div><div class="site-url">https://dpro-shop.com/</div>'
+             assert body.count(a)==1
+             body=body.replace(a,'')+'<div class="tax-site-full">'+a+'</div>'
+            if key=='demo':body=body.replace('TAX SYSTEM','公開DEMO 1234').replace('資料提出・面談予約・相談など、税理士・会計向けDPROの操作感をその場で確認。','架空データで訪問・資料期限・通知文面を体験。')
+            s=s[:m.start()]+f'<a class="action-card {key}" href="{url}" target="_blank" rel="noopener">'+body+'</a>'+s[m.end():]
+           css='''
+          .action-card{grid-template-columns:minmax(0,1fr) 24mm;gap:1.1mm;padding:1.45mm 1.5mm;min-height:35.5mm;color:inherit;text-decoration:none;align-items:start}
+          .action-card h4{font-size:2.85mm;white-space:normal}.action-card p{font-size:1.62mm;overflow-wrap:anywhere}.action-qr img{width:24mm;height:24mm;background:white;margin-bottom:.4mm}.action-qr .qlabel{font-size:2mm}.action-qr .qmini{font-size:1.35mm}.action-card.site{grid-template-rows:auto auto;gap:.55mm 1mm}.tax-site-full{grid-column:1/-1;min-width:0}.tax-site-full .site-url-label{font-size:1.3mm;padding-top:.4mm}.tax-site-full .site-url{font-size:3.5mm;letter-spacing:-.035em;line-height:1.08;padding:.7mm .8mm;text-align:center;white-space:nowrap}.action-note{padding-top:.7mm}.action-copy{align-self:center}.action-card.site .action-copy{align-self:start}
+          .hero{height:72mm}.contact-head{margin-bottom:1.2mm}.contact{margin-top:1.2mm;padding-top:1.2mm}.feature{min-height:22.5mm}.ecosystem,.cost-check,.price{margin-top:2mm}
+          @media print{.sheet{width:210mm;height:297mm}}
+          '''
+           return once(s,'</style>',css+'</style>')
+
+          def run():
+           for path,sha in files.items():
+            assert subprocess.check_output(['git','hash-object',path],text=True).strip()==sha,'STOP: TAX baseline changed '+path
+           p=Path('systems/tax-accounting.html');old=p.read_text();new=patch_product(old)
+           assert new.count('5,500円')==old.count('5,500円') and 'dpro-tax-commercial-gate' in new
+           assert all(DEMO+'?view='+v in new for v,_,_ in views)
+           for path in (p,Path('systems/tax-accounting.html.txt')):path.write_text(new,encoding='utf-8',newline='\n')
+           p=Path('lp-tax.html');old=p.read_text();new=patch_lp(old);assert new!=old and 'dpro-tax-commercial-gate' in new;p.write_text(new,encoding='utf-8',newline='\n')
+           p=Path('flyer-tax.html');old=p.read_text();new=patch_flyer(old);assert '5,500' in new and 'A4で印刷 / PDF保存' in new;p.write_text(new,encoding='utf-8',newline='\n')
+           p=Path('systems-data.js');s=p.read_text();m=re.search(r'("code"\s*:\s*"TAX"[\s\S]*?"demoUrl"\s*:\s*")([^"\n]+)(")',s);assert m and m[2]==ROOT+'demo-guide.html','STOP: TAX record changed'
+           assert len(re.findall(r'"code"\s*:\s*"TAX"',s))==1
+           p.write_text(s[:m.start(2)]+DEMO+s[m.end(2):],encoding='utf-8',newline='\n')
+           print('PASS: TAX-only patch, 16 entry links, existing prices and commercial warning retained, 3 regenerated QR')
+          if __name__=='__main__':run()
+          PATCH_PY
+          node --check systems-data.js
+          python3 - <<'QA_PY'
+          from pathlib import Path
+          from html.parser import HTMLParser
+          from playwright.sync_api import sync_playwright
+          from PIL import Image
+          import io, fitz, zxingcpp, re
+          ROOT='https://dpromstk2000-lab.github.io/dpro-tax-accounting-line-liff/'
+          DEMO='https://dpro-shop.com/systems/tax-demo/v371-public.html'
+          expected=['https://lin.ee/YxJGXV6D','https://dpro-shop.com/',DEMO]
+          class Parser(HTMLParser):
+           def __init__(self):super().__init__();self.ids=[];self.routes=[]
+           def handle_starttag(self,t,a):
+            a=dict(a)
+            if 'id' in a:self.ids.append(a['id'])
+            for k in ('href','data-src','data-url'):
+             if a.get(k,'').startswith(ROOT):self.routes.append(a[k])
+          for f in ['systems/tax-accounting.html','lp-tax.html','flyer-tax.html']:
+           p=Parser();p.feed(Path(f).read_text());assert len(p.ids)==len(set(p.ids)),f+' duplicate ids'
+           assert all(u.endswith('.pdf') for u in p.routes),(f,p.routes)
+          assert Path('systems/tax-accounting.html').read_bytes()==Path('systems/tax-accounting.html.txt').read_bytes()
+          with sync_playwright() as w:
+           browser=w.chromium.launch(headless=True,args=['--no-sandbox'])
+           page=browser.new_page(viewport={'width':1280,'height':1200},device_scale_factor=2)
+           page.route('http://**/*',lambda r:r.abort());page.route('https://**/*',lambda r:r.abort())
+           for width,height in [(1440,900),(390,844)]:
+            page.set_viewport_size({'width':width,'height':height});page.goto(Path('systems/tax-accounting.html').resolve().as_uri());assert page.locator('.tax-entry-card').count()==16
+            assert page.locator('#tax-entry-r1').evaluate('(e)=>e.scrollWidth<=e.clientWidth+2'),f'entry overflow {width}'
+           page.set_viewport_size({'width':1280,'height':1400});page.goto(Path('flyer-tax.html').resolve().as_uri());page.evaluate('document.fonts.ready')
+           assert page.locator('.action-card').count()==3
+           assert page.locator('.hero-photo img').evaluate('(e)=>e.complete&&e.naturalWidth>0')
+           for i,url in enumerate(expected):
+            card=page.locator('.action-card').nth(i);assert card.get_attribute('href')==url
+            data=card.locator('img').screenshot();res=zxingcpp.read_barcodes(Image.open(io.BytesIO(data)));assert [r.text for r in res]==[url],('screen QR',i,[r.text for r in res])
+           # Check complete card/URL fit and footer gap with print transform applied.
+           page.emulate_media(media='print')
+           def check():return page.evaluate("""()=>{const rect=e=>e.getBoundingClientRect(),s=rect(document.querySelector('.sheet')),f=rect(document.querySelector('.footer')),cards=[...document.querySelectorAll('.action-card')],url=document.querySelector('.site-url');return {gap:f.top-Math.max(...cards.map(e=>rect(e).bottom)),within:cards.every(e=>{const r=rect(e);return r.left>=s.left-1&&r.right<=s.right+1&&e.scrollWidth<=e.clientWidth+2&&e.scrollHeight<=e.clientHeight+2}),urlFit:url.scrollWidth<=url.clientWidth+1,heroFit:document.querySelector('.hero-copy').scrollHeight<=document.querySelector('.hero-copy').clientHeight+2}}""")
+           m=check();assert m['gap']>=0 and m['within'] and m['urlFit'] and m['heroFit'],m
+           page.pdf(path='flyer-tax.pdf',format='A4',print_background=True,prefer_css_page_size=True,margin={'top':'0','right':'0','bottom':'0','left':'0'})
+           browser.close()
+          doc=fitz.open('flyer-tax.pdf');assert len(doc)==1,len(doc)
+          p=doc[0];assert abs(p.rect.width-595.28)<2 and abs(p.rect.height-841.89)<2,p.rect
+          pix=p.get_pixmap(matrix=fitz.Matrix(4,4),alpha=False);img=Image.frombytes('RGB',[pix.width,pix.height],pix.samples);img.save('/tmp/tax-flyer-print.png')
+          actual={r.text for r in zxingcpp.read_barcodes(img)};assert actual==set(expected),('PDF QR',actual)
+          assert 'dpro-shop.com/' in p.get_text(), 'official URL missing in PDF'
+          print('PASS: 16 entry links, 2 viewport checks, 3 screen QR + 3 printed QR, 1 A4 PDF, footer and official URL layout')
+          QA_PY
+          git diff --check
+          git add -- systems/tax-accounting.html systems/tax-accounting.html.txt lp-tax.html flyer-tax.html flyer-tax.pdf systems-data.js
+          python3 - <<'SCOPE_PY'
+          import subprocess
+          actual=set(subprocess.check_output(['git','diff','--cached','--name-only'],text=True).splitlines())
+          expected={'systems/tax-accounting.html','systems/tax-accounting.html.txt','lp-tax.html','flyer-tax.html','flyer-tax.pdf','systems-data.js'}
+          assert actual==expected,actual
+          SCOPE_PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'TAX: V3.7.1 demo entries, A4 flyer and QR R1'
+          git push origin HEAD:main
+      - name: Save print proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tax-flyer-print-proof
+          path: /tmp/tax-flyer-print.png
+          if-no-files-found: ignore
+      - name: Request Pages publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/pages/builds || echo 'Check Pages publication separately'
