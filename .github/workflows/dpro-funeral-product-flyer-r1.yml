@@ -1,0 +1,226 @@
+name: DPRO FUNERAL product and A4 flyer R1
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dpro-funeral-product-flyer-r1.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: dpro-funeral-product-flyer-r1
+  cancel-in-progress: false
+jobs:
+  verify-and-commit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Prepare targeted patch and QA
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/funeral_product
+          cat > /tmp/funeral_product/patch.py <<'FUNERAL_PATCH'
+          from pathlib import Path
+          from html.parser import HTMLParser
+          from collections import Counter
+          import base64,io,re,subprocess,json
+          import qrcode
+          from qrcode.constants import ERROR_CORRECT_M
+          BASE='https://dpromstk2000-lab.github.io/dpro-funeral-line/'
+          OWNER=BASE+'owner-demo.html'
+          TARGETS=['https://lin.ee/YxJGXV6D','https://dpro-shop.com/',OWNER]
+          VIEWS=[('dashboard', '今日の仕事', '相談・期限・法要確認'), ('calendar', '日程カレンダー', '日・週・月／相談・法要・期限'), ('reception', '電話・来館受付', '既存ご家族・新規相談'), ('consultations', '相談・予約', '会館見学・相談状況'), ('tasks', '未完了タスク', '期限超過・担当・完了'), ('families', 'ご家族検索', '顧客番号・電話・相談履歴'), ('aftercare', '葬儀後フォロー', '連絡・手続き・次回対応'), ('memorial', '法要予定・確認', '候補日・確定日・公開条件'), ('products', '返礼品等の相談', '供花・供物・進捗'), ('messages', 'LINE文面', 'コピー履歴・送信なし'), ('settings', '簡単設定', '予約・会館・安全条件'), ('system', 'SYSTEM CHECK', '模擬API・本番分離'), ('guide', '操作ガイド', '独立DEMOの操作手順')]
+          FILES={'systems/funeral.html': '18760569c51e3f14703eb6152dca57e58d94bc53', 'systems/funeral.html.txt': '18760569c51e3f14703eb6152dca57e58d94bc53', 'lp-funeral.html': 'd702762ad6898f5a86c3639b918b371b913bf703', 'flyer-funeral.html': '6d86beeb2a3aac216bf9970c1bec6556627c2c22', 'flyer-funeral.pdf': '36fe89f6839a6cca8f9617d2e34b9b2ca5ce0e0c'}
+          def sub(s,a,b,n=1):
+           assert s.count(a)==n,(a[:150],s.count(a),n)
+           return s.replace(a,b)
+          class Parse(HTMLParser):
+           def __init__(self,s):super().__init__();self.ids=[];self.links=[];self.feed(s)
+           def handle_starttag(self,t,a):
+            d=dict(a)
+            if 'id' in d:self.ids.append(d['id'])
+            if t=='a' and 'href' in d:self.links.append(d['href'])
+          STYLE='<style id="funeral-owner-entry-r1-style">.funeral-entry-r1{margin-top:1.2rem;padding:1rem;border:1px solid #c7ded3;border-radius:1rem;background:#edf7f2;color:#183c31}.funeral-entry-r1 h3,.funeral-entry-r1 p{color:#183c31}.funeral-entry-r1 h3{margin:0 0 .5rem}.funeral-entry-r1 p{line-height:1.6;margin:.5rem 0 1rem}.funeral-entry-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:.7rem}.funeral-entry-card{display:flex;flex-direction:column;gap:.35rem;min-width:0;min-height:80px;padding:.85rem;border-radius:.8rem;background:#fff;color:#16392b;text-decoration:none;border:1px solid #c6ded3;overflow-wrap:anywhere}.funeral-entry-card strong{font-size:1rem}.funeral-entry-card small{font-size:.82rem;color:#395a4d;line-height:1.5}.funeral-entry-card:hover,.funeral-entry-card:focus-visible{outline:3px solid #19865b;outline-offset:2px}</style>'
+          def product(s):
+           old=s;s=sub(s,BASE+'owner.html?demo=1&amp;v=funeral-10-r1-check',OWNER,5)
+           s=sub(s,'>別タブで開く</a>','>管理DEMOを開く（1234）</a>')
+           s=sub(s,'現行の公開デモをそのまま使用し、初期表示では実画面は必要な時に開けます。','架空データで安全に操作できる独立管理DEMOです。必要な時だけ画面を読み込みます。')
+           s=sub(s,'href="'+BASE+'demo-guide.html"','href="'+OWNER+'?view=guide"')
+           s=sub(s,'href="'+BASE+'demo-guide.html#guideCenter"','href="'+OWNER+'?view=guide"')
+           s=sub(s,'First10の順番で実画面を確認し、必要に応じてGuide CenterとA4マニュアルを開けます。','独立管理DEMOの操作ガイドと既存のA4マニュアルを確認できます。既存マニュアルと新DEMOの画面は一部異なります。')
+           s=sub(s,'Tutorialは対象箇所を案内するガイドです。相談送信、資料請求送信、家族登録、状態変更、公開、メッセージ・通知送信などの業務更新を自動実行しません。','独立DEMOは架空データ専用です。実際の相談・資料請求・LINE通知・ご家族への法要公開は行いません。')
+           s=sub(s,'>Tutorial Start</a>','>操作ガイドを開く</a>')
+           s=sub(s,'>Guide Center</a>','>ガイドを確認</a>')
+           s=sub(s,'</style></head>','</style>'+STYLE+'</head>')
+           anchor='</article></div></div></section><section class="dpro-section master-section" data-master-section="8" id="connected"'
+           cards=''.join(f'<a class="funeral-entry-card" href="{OWNER}?view={v}" target="_blank" rel="noopener"><strong>{t}</strong><small>{d}</small></a>' for v,t,d in VIEWS)
+           panel='<div class="funeral-entry-r1" id="funeral-owner-entry-r1"><h3>体験したい業務を選ぶ</h3><p>管理DEMOコード：<strong>1234</strong>。架空データ専用・再読み込みで初期化します。実際の相談送信・LINE通知はありません。役割別の独立体験は整備中です。</p><div class="funeral-entry-grid">'+cards+'</div></div>'
+           s=sub(s,anchor,'</article></div>'+panel+'</div></section><section class="dpro-section master-section" data-master-section="8" id="connected"')
+           a,b=Parse(old),Parse(s);expected=Counter(a.links)
+           for x,y in [(BASE+'owner.html?demo=1&v=funeral-10-r1-check',OWNER),(BASE+'demo-guide.html',OWNER+'?view=guide'),(BASE+'demo-guide.html#guideCenter',OWNER+'?view=guide')]:expected[y]+=expected.pop(x,0)
+           for v,_,_ in VIEWS:expected[OWNER+'?view='+v]+=1
+           assert Counter(b.links)==expected
+           assert Counter(b.ids)==Counter(a.ids)+Counter(['funeral-owner-entry-r1','funeral-owner-entry-r1-style'])
+           return s
+          def lp(s):
+           s=sub(s,BASE+'owner.html?demo=1&v=funeral-10-r1-check',OWNER,1)
+           roles=['?v=funeral-10-r1-check','member.html?line_user_id=999&v=funeral-10-r1-check','staff.html?demo=1&staff=tanaka&v=funeral-10-r1-check','owner-ipad.html?demo=1&v=funeral-10-r1-check']
+           for path in roles:
+            url=re.escape(BASE+path)
+            s,n=re.subn(r'<iframe\b[^>]*src="'+url+r'"[^>]*></iframe>','<div class="funeral-role-pending" style="min-height:140px;display:grid;place-items:center;padding:16px;background:#f2f6f4;color:#304b41">独立DEMO整備中</div>',s);assert n==1,(path,n)
+            s,n=re.subn(r'<a\b[^>]*href="'+url+r'"[^>]*>([\s\S]*?)</a>',lambda m:'<span class="funeral-role-pending-link" style="display:block;padding:10px;color:#465b51">'+m[1].replace('<b>↗</b>','')+'（独立DEMO整備中）</span>',s);assert n==2,(path,n)
+            assert not re.search(url,s)
+           return s
+          def catalog(s):
+           matches=list(re.finditer(r'(?m)^  \{\s*\n\s*"code": "FUNERAL",[\s\S]*?^  \}',s));assert len(matches)==1
+           m=matches[0];block=m.group();obj=json.loads(block)
+           assert obj['assetSlug']=='funeral' and obj['systemPage']=='systems/funeral.html' and obj['demoUrl']==BASE+'demo-guide.html'
+           new=sub(block,'"demoUrl": "'+BASE+'demo-guide.html"','"demoUrl": "'+OWNER+'"')
+           assert json.loads(new)=={**obj,'demoUrl':OWNER}
+           return s[:m.start()]+new+s[m.end():]
+          def qr(url):
+           q=qrcode.QRCode(error_correction=ERROR_CORRECT_M,box_size=12,border=4);q.add_data(url);q.make(fit=True);f=io.BytesIO();q.make_image(fill_color='black',back_color='white').save(f,format='PNG');return 'data:image/png;base64,'+base64.b64encode(f.getvalue()).decode()
+          CSS='/* FUNERAL public demo / A4 footer R1 */\n.main{padding-top:3.6mm}.feature-grid{gap:1.9mm}.feature{min-height:23.4mm;padding-top:2.1mm;padding-bottom:2mm}.ecosystem{margin-top:2.3mm;padding-top:2.7mm;padding-bottom:2.4mm}.cost-check{margin-top:2.3mm;padding-top:2.4mm;padding-bottom:2.4mm}.price{margin-top:2.3mm;padding-top:2.6mm;padding-bottom:2.6mm}.contact{margin-top:1.7mm;padding-top:1.7mm}.action-card.site{border-color:#64bc99;background:linear-gradient(135deg,#f1fcf7,#fff 72%)}\n.hero{height:70mm}.hero-copy{padding-top:6.5mm;padding-bottom:4mm}.hero h1{font-size:7.3mm}.lead .lead-line{white-space:normal}.pillrow{margin-top:2mm}\n.action-grid{grid-template-columns:1fr 1.14fr 1fr;gap:1.7mm}.action-card{grid-template-columns:minmax(0,1fr) 25.2mm;gap:1mm;padding:1.7mm 1.5mm;min-height:39mm;color:inherit;text-decoration:none}.action-card h4{white-space:normal;font-size:2.85mm}.action-card p,.action-kicker,.action-note{overflow-wrap:anywhere}.action-card.site{grid-template-rows:1fr auto;align-items:center}.action-card.site .site-address{grid-column:1/-1;min-width:0}.site-url-label{font-size:1.45mm;padding-top:.7mm;margin-top:0}.site-url{font-size:3.75mm;text-align:center;white-space:nowrap;padding:.8mm .6mm;margin-top:.4mm;letter-spacing:-.025em}.action-qr img{width:25.2mm;height:25.2mm;padding:0;border:0;background:white;margin:0 auto .5mm}.action-card.demo{grid-template-columns:minmax(0,1fr) 25.2mm;gap:1mm}.action-card.demo .action-qr img{width:25.2mm;height:25.2mm}.qlabel{font-size:1.9mm}.qmini{font-size:1.3mm}.action-card:focus-visible{outline:2px solid #0c8c64}.cost-item strong,.price-message strong,.price-message .message-line{white-space:normal}.contact-head p{font-size:1.85mm}.action-card .action-note{font-size:1.3mm;letter-spacing:.02em}\n'
+          def flyer(s):
+           old=s
+           assert s.count('class="feature"')==6
+           s=sub(s,'</style>\n</head>\n<body>','</style><style>'+CSS+'</style>\n</head>\n<body>')
+           s=sub(s,'葬儀社PC総合管理の実画面から、相談後まで続く管理を確認。','架空データで相談・葬儀後フォロー・法要確認を体験。')
+           s=sub(s,'SCAN TO TRY FUNERAL DEMO','管理DEMOコード 1234')
+           for cls,url,label in zip(['line','site','demo'],TARGETS,['LINE公式QR','DPRO SHOP公式サイトQR','FUNERAL DEMO QR']):
+            pattern=r'<article class="action-card '+cls+r'">([\s\S]*?)</article>'
+            def convert(m):
+             body=m[1];body,n=re.subn(r'<a\b[^>]*>\s*(<img[^>]+>)\s*</a>',lambda q:q[1],body);assert n==1
+             body,n=re.subn(r'<img[^>]*alt="'+re.escape(label)+r'"[^>]*>',lambda q:f'<img src="{qr(url)}" alt="{label}" data-target="{url}">',body);assert n==1
+             if cls=='site':
+              address='<div class="site-url-label">OFFICIAL WEB ADDRESS / PCから直接アクセス</div><div class="site-url">https://dpro-shop.com/</div>'
+              body=sub(body,address,'')+'<div class="site-address">'+address+'</div>'
+             return f'<a class="action-card {cls}" href="{url}" target="_blank" rel="noopener">'+body+'</a>'
+            s,n=re.subn(pattern,convert,s);assert n==1,cls
+           assert Parse(s).links==TARGETS or all(u in Parse(s).links for u in TARGETS)
+           assert re.findall(r'<div class="hero-photo">[\s\S]*?</div>',old)==re.findall(r'<div class="hero-photo">[\s\S]*?</div>',s)
+           assert s.count('class="feature"')==6 and 'window.print()' in s
+           return s
+          def main():
+           for f,h in FILES.items():assert subprocess.check_output(['git','hash-object',f],text=True).strip()==h,'Baseline changed: '+f
+           p,m,l,f=map(Path,list(FILES)[:4]);assert p.read_bytes()==m.read_bytes()
+           outputs={p:product(p.read_text()),m:product(m.read_text()),l:lp(l.read_text()),f:flyer(f.read_text()),Path('systems-data.js'):catalog(Path('systems-data.js').read_text())}
+           for path,new in outputs.items():
+            old=path.read_text()
+            for x in ['5,500円','3,300円','1,100円']:assert old.count(x)==new.count(x),(path,x)
+            path.write_text(new,encoding='utf-8')
+           assert p.read_bytes()==m.read_bytes()
+           print('PASS: 13 management entrances, safe LP, six functions, photo, price, QR links, FUNERAL catalog only')
+          if __name__=='__main__':main()
+          FUNERAL_PATCH
+          cat > /tmp/funeral_product/qa.py <<'FUNERAL_QA'
+          from pathlib import Path
+          from urllib.request import urlopen,Request
+          from collections import Counter
+          from playwright.sync_api import sync_playwright
+          from PIL import Image
+          import fitz,zxingcpp,io,time,base64
+          from patch import TARGETS,OWNER,VIEWS
+
+          def check_url(url,marker=None):
+           for attempt in range(3):
+            try:
+             with urlopen(Request(url,headers={'User-Agent':'Mozilla/5.0 DPRO QA'}),timeout=20) as r:
+              assert 200<=r.status<300,(url,r.status)
+              data=r.read(2_000_000)
+             if marker:assert marker.encode() in data and b"connect-src 'none'" in data,url
+             print('PASS URL',url);return
+            except Exception as e:
+             print(url,e,flush=True)
+             if attempt==2:raise
+             time.sleep(5)
+          def codes(im):return Counter(b.text for b in zxingcpp.read_barcodes(im))
+          check_url(OWNER,'DPRO FUNERAL｜独立管理DEMO R1')
+          for u in TARGETS[:2]:check_url(u)
+          with sync_playwright() as p:
+           browser=p.chromium.launch(args=['--no-sandbox'])
+           page=browser.new_page(viewport={'width':1200,'height':1600},device_scale_factor=2)
+           page.route('**/*',lambda r:r.continue_() if r.request.url.startswith('file:') else r.abort())
+           page.goto(Path('flyer-funeral.html').resolve().as_uri());page.evaluate('document.fonts.ready')
+           assert page.locator('.hero-photo img').evaluate('(e)=>e.complete&&e.naturalWidth>0')
+           assert page.locator('.action-card').count()==3
+           assert page.locator('.site-url').inner_text()=='https://dpro-shop.com/'
+           assert page.locator('.site-url').evaluate('(e)=>e.scrollWidth<=e.clientWidth+1')
+           assert page.locator('.contact').bounding_box()['y']+page.locator('.contact').bounding_box()['height']<=page.locator('.footer').bounding_box()['y']+1,'footer overlaps'
+           for i,url in enumerate(TARGETS):
+            card=page.locator('.action-card').nth(i);assert card.get_attribute('href')==url
+            img=card.locator('img');assert img.bounding_box()['width']>=94
+            assert codes(Image.open(io.BytesIO(img.screenshot())))==Counter([url]),('screen QR',url)
+            assert card.evaluate('(e)=>e.scrollWidth<=e.clientWidth+2'),('card overflow',url)
+           print('PASS all three screen QR codes and URL/card/footer layout')
+           page.locator('.sheet').screenshot(path='/tmp/funeral-flyer-screen.png')
+           page.emulate_media(media='print');page.pdf(path='flyer-funeral.pdf',format='A4',prefer_css_page_size=True,print_background=True,display_header_footer=False)
+           doc=fitz.open('flyer-funeral.pdf');assert len(doc)==1,len(doc);pdf=doc[0];assert abs(pdf.rect.width-595.28)<2 and abs(pdf.rect.height-841.89)<2
+           pix=pdf.get_pixmap(matrix=fitz.Matrix(4,4),alpha=False);im=Image.frombytes('RGB',(pix.width,pix.height),pix.samples);im.save('/tmp/funeral-flyer-print.png')
+           # Read each code from the rendered PDF, not the embedded source image.
+           decoded=codes(im);assert all(decoded[u]>=1 for u in TARGETS),(decoded,TARGETS)
+           assert all(u in [x.get('uri') for x in pdf.get_links()] for u in TARGETS)
+           print('PASS one-page A4 PDF, three rendered QR decodes, three clickable URLs')
+           doc.close();page.close()
+           for w,h in [(1440,900),(768,1024),(390,844)]:
+            page=browser.new_page(viewport={'width':w,'height':h});page.route('**/*',lambda r:r.continue_() if r.request.url.startswith('file:') else r.abort())
+            page.goto(Path('systems/funeral.html').resolve().as_uri());panel=page.locator('#funeral-owner-entry-r1');assert panel.count()==1
+            for i,(r,_,_) in enumerate(VIEWS):
+             a=panel.locator('a').nth(i);assert a.is_visible() and a.get_attribute('href')==OWNER+'?view='+r
+             assert a.evaluate('(e)=>e.scrollWidth<=e.clientWidth+2')
+            assert panel.bounding_box()['width']<=w+2
+            assert panel.locator('a').count()==13
+            print('PASS 13 owner entries',w);page.close()
+           browser.close()
+
+          FUNERAL_QA
+      - name: Generate and verify A4 PDF and product
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-noto-cjk
+          python3 -m pip install qrcode pillow playwright pymupdf zxing-cpp
+          python3 -m playwright install --with-deps chromium
+          python3 /tmp/funeral_product/patch.py
+          python3 /tmp/funeral_product/qa.py
+      - name: Commit verified FUNERAL files only
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          for f in systems/funeral.html systems/funeral.html.txt lp-funeral.html flyer-funeral.html flyer-funeral.pdf; do
+            test "$(git rev-parse HEAD:"$f")" = "$(git rev-parse origin/main:"$f")" || { echo "Concurrent target edit: $f"; exit 1; }
+          done
+          # If catalog changed concurrently, reapply the one-record patch to the latest catalog, without overwriting other records.
+          if [ "$(git rev-parse HEAD:systems-data.js)" != "$(git rev-parse origin/main:systems-data.js)" ]; then
+            echo 'Concurrent catalog edit detected. Rerun workflow on latest main to preserve changes.'; exit 1
+          fi
+          node --check systems-data.js
+          git add -- systems/funeral.html systems/funeral.html.txt lp-funeral.html flyer-funeral.html flyer-funeral.pdf systems-data.js
+          git diff --cached --check
+          test "$(git diff --cached --name-only | sort)" = "$(printf '%s\n' systems/funeral.html systems/funeral.html.txt lp-funeral.html flyer-funeral.html flyer-funeral.pdf systems-data.js | sort)"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'FUNERAL R1: safe management entrances and verified A4 flyer'
+          git rebase origin/main
+          git push origin HEAD:main
+      - name: Request Pages publication (verify separately)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/pages/builds || echo 'Pages publication must be verified separately'
+      - name: Save QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: funeral-product-flyer-r1-qa
+          path: |
+            /tmp/funeral-flyer-screen.png
+            /tmp/funeral-flyer-print.png
+          if-no-files-found: ignore
