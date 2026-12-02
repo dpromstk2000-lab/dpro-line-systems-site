@@ -1,0 +1,185 @@
+name: DPRO DAYCARE product and flyer R1
+'on':
+  push:
+    branches:
+    - main
+    paths:
+    - .github/workflows/dpro-daycare-product-flyer-r1.yml
+  workflow_dispatch: {}
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: dpro-daycare-product-flyer-r1
+  cancel-in-progress: false
+jobs:
+  patch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: main
+        fetch-depth: 0
+    - name: Prepare rendering tools
+      shell: bash
+      run: |
+        set -euo pipefail
+        python3 -m pip install --disable-pip-version-check qrcode pillow playwright opencv-python-headless pymupdf
+        if ! fc-list :lang=ja | grep -q .; then sudo apt-get update -qq && sudo apt-get install -y fonts-noto-cjk; fi
+        mkdir -p /tmp/daycare-flyer-qa
+    - name: Verify public demo, patch product and validate QR/PDF
+      shell: bash
+      run: |
+        set -euo pipefail
+        python3 - <<'PYCODE'
+        from pathlib import Path
+        from collections import Counter
+        from html.parser import HTMLParser
+        from urllib.request import urlopen,Request
+        import subprocess,re,io,base64,qrcode,time
+        root='https://dpromstk2000-lab.github.io/dpro-dayservice-line/'
+        demo=root+'owner-demo.html';guide=root+'demo-guide.html';old=root+'owner.html?demo=1&amp;v=daycare-11-r3'
+        paths=['systems/dayservice.html','systems/dayservice.html.txt','lp-daycare.html','flyer-daycare.html','flyer-daycare.pdf']
+        shas=['ae6b42ba0657b5f3150143d346da894528e70934','ae6b42ba0657b5f3150143d346da894528e70934','3aab6714d7edc35ca572770847bc45ea936dc158','2411910b33314820344e7aefc7f1a9ecfbec546c','e1ec9e3d169fe176a9d1a1ee3f739d835c416627']
+        for p,sha in zip(paths,shas):assert subprocess.check_output(['git','hash-object',p],text=True).strip()==sha,'target changed: '+p
+        # No publication until the new safe demo is available. Retry Pages propagation, fail closed.
+        for attempt in range(6):
+         try:
+          with urlopen(Request(demo+'?v=daycare-r1',headers={'Cache-Control':'no-cache'}),timeout=15) as r: published=r.read(2_000_000).decode();assert r.status==200
+          with urlopen(Request(guide+'?v=daycare-r1',headers={'Cache-Control':'no-cache'}),timeout=15) as r: g=r.read(1_000_000).decode();assert r.status==200
+          assert 'DPRO DAYCARE｜公開管理DEMO R1' in published and "connect-src 'none'" in published and 'owner-demo.html?view=dashboard' in g
+          break
+         except Exception as e:
+          print('Pages verification attempt',attempt+1,type(e).__name__,str(e))
+          if attempt==5:raise
+          time.sleep(20)
+        views=[('dashboard','施設管理','今日の状況'),('calendar','利用予定カレンダー','月・週・日切替'),('today','利用状況・送迎','来所から帰宅完了'),('requests','家族からの連絡','欠席・変更・相談'),('tasks','今日やること','未対応・期限超過'),('users','利用者・家族台帳','複数家族・優先順位'),('schedule','利用予定登録','電話・窓口受付（模擬）'),('checks','日常確認・申し送り','架空確認記録'),('broadcasts','緊急・一斉連絡','未確認・再送・次順位（模擬）'),('staff','スタッフ現場','当日利用・送迎（模擬）'),('family','家族LINE連絡','お休み・変更・相談（模擬）'),('member','利用者カード','予定・履歴・確認（模擬）'),('settings','施設設定','施設名・休業日（模擬）'),('system','SYSTEM CHECK','安全条件'),('guide','操作ガイド','使い方')]
+        for k,t,d in views:assert re.search(r'\b'+k+r':',published),k
+        class P(HTMLParser):
+         def __init__(self):super().__init__();self.ids=[];self.links=[];self.sources=[];self.images={};self.sections=[]
+         def handle_starttag(self,t,a):
+          d=dict(a)
+          if 'id' in d:self.ids.append(d['id'])
+          if t=='a':self.links.append(d.get('href',''))
+          if t=='img':self.images[d.get('alt','')]=d.get('src','')
+          if t=='section':self.sections.append(d.get('id',''))
+          for k in ['data-src','data-url','data-demo']:
+           if k in d:self.sources.append(d[k])
+          if t=='iframe':self.sources.append(d.get('src',''))
+        def parse(s):p=P();p.feed(s);return p
+        def replace(s,a,b,n=1):assert s.count(a)==n,(a[:100],s.count(a),n);return s.replace(a,b)
+        p=Path(paths[0]);o=p.read_text();s=o
+        s=replace(s,old,demo,5)
+        s=replace(s,root+'owner.html?demo=1',demo+'?view=broadcasts')
+        s=replace(s,'<a class="dpro-button dpro-button--primary" href="#live">LIVE DEMO</a>',f'<a class="dpro-button dpro-button--primary" href="{demo}" target="_blank" rel="noopener">管理DEMO（1234）</a>')
+        s=replace(s,'<h2>デイサービス LIVE DEMO</h2>','<h2>デイサービス 管理DEMO（1234）</h2>')
+        s=replace(s,'<h3>デイサービス LIVE DEMO</h3>','<h3>施設管理DEMO</h3>')
+        s=replace(s,'>別タブで開く</a>','>管理DEMOを体験（1234）</a>')
+        s=replace(s,'<li>自動段階配信／送信履歴／PC・iPad運用</li>','<li>段階配信の手動模擬／履歴／PC・iPad相当</li>')
+        s=replace(s,'FINAL LOCK済みの公開デモを使用し、初期表示では実画面は必要な時に開けます。','架空データの操作DEMO。管理コード1234、メール登録不要。')
+        s=replace(s,'「実画面を開く」を押した時だけ、実際のデモ画面を表示します。','ボタンを押した時だけ、本番と分離した操作DEMOを表示します。')
+        css='<style id="daycare-entry-r1-css">.daycare-entry{margin-top:1.2rem;padding:1rem;border:1px solid rgba(255,255,255,.25);border-radius:1rem;background:rgba(255,255,255,.06)}.daycare-entry h3{color:white}.daycare-entry p{color:#e4eee7;line-height:1.75}.daycare-entry-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:.7rem}.daycare-entry-card{display:flex;flex-direction:column;gap:.4rem;padding:.85rem;border:1px solid #d5e8db;border-radius:.8rem;min-height:76px;background:#fff;color:#16392b;text-decoration:none;overflow-wrap:anywhere}.daycare-entry-card small{color:#395a4d;font-size:.82rem;line-height:1.5}.daycare-entry-card:focus-visible,.daycare-entry-card:hover{outline:3px solid #75e8b4;outline-offset:2px}</style>'
+        s=replace(s,'</style></head>','</style>'+css+'</head>')
+        cards=''.join(f'<a class="daycare-entry-card" href="{demo}?view={k}" target="_blank" rel="noopener"><strong>{t}</strong><small>{d}</small></a>' for k,t,d in views)
+        panel=f'<div class="daycare-entry" id="daycare-entry-r1"><h3>体験したい業務を選ぶ</h3><p>管理コード1234。架空データ専用・本番通信やLINE送信なし。同一タブ内の画面切替で登録内容が連動し、再読み込みで初期化します。実際の役割認証ではありません。施設設定と緊急・段階配信は模擬機能です。自動配信・実際の通知は行いません。</p><div class="daycare-entry-grid">{cards}</div></div>'
+        a='</article></div></div></section><section class="dpro-section master-section" data-master-section="8" id="connected"'
+        s=replace(s,a,'</article></div>'+panel+'</div></section><section class="dpro-section master-section" data-master-section="8" id="connected"')
+        s=replace(s,root+'index.html',demo+'?view=family');s=replace(s,root+'guide-center.html',demo+'?view=guide');s=replace(s,'>Tutorial Start</a>','>家族連絡DEMOを開始</a>');s=replace(s,'>Guide Center</a>','>公開DEMO操作ガイド</a>');s=replace(s,'>Quick Start PDF</a>','>既存本体 Quick Start PDF（参考）</a>');s=replace(s,'>Detailed Manual PDF</a>','>既存本体 詳細マニュアル PDF（参考）</a>')
+        b,a=parse(o),parse(s);assert Counter(a.sections)==Counter(b.sections);assert a.images==b.images;assert Counter(a.ids)==Counter(b.ids)+Counter(['daycare-entry-r1-css','daycare-entry-r1']);assert s.count('5,500円')==o.count('5,500円');assert all(demo+'?view='+k in a.links for k,_,_ in views);assert not any(root+'owner.html' in x or root+'index.html' in x for x in a.links+a.sources)
+        for f in paths[:2]:Path(f).write_text(s,encoding='utf-8')
+        p=Path(paths[2]);o=p.read_text();s=o
+        mapping={old:demo+'?view=dashboard',root+'index.html?phone=090-9999-1111&amp;user_number=DAY-DEMO-001&amp;v=daycare-6':demo+'?view=family',root+'owner-ipad.html?demo=1&amp;v=daycare-11-r3':demo+'?view=staff',root+'member.html?phone=090-9999-1111&amp;user_number=DAY-DEMO-001&amp;v=daycare-7':demo+'?view=member'}
+        for u,v in mapping.items():assert u in s;s=s.replace(u,v)
+        # Replace eager embedded iframes with explicit links to the isolated demo, avoiding simultaneous loading.
+        def frame(m):
+         src=re.search(r'\bsrc="([^"]+)"',m[0]);assert src and src[1].startswith(demo);return f'<div style="padding:24px;text-align:center"><p>架空データ操作DEMO／1234</p><a class="btn secondary" href="{src[1]}" target="_blank" rel="noopener">DEMOを開く</a></div>'
+        s,n=re.subn(r'<iframe\b[^>]*src="'+re.escape(demo)+r'[^>]*>\s*</iframe>',frame,s);assert n==5,n
+        s=replace(s,'<h2>説明だけではなく、','<p>公開DEMOは本番と分離した模擬画面です。管理コード1234。実在する利用者・家族の情報は入力しないでください。</p><h2>説明だけではなく、')
+        b,a=parse(o),parse(s);assert Counter(a.ids)==Counter(b.ids);assert a.images==b.images;assert s.count('5,500円')==o.count('5,500円');assert not any(root+x in t for t in a.links+a.sources for x in ['owner.html','index.html','member.html','owner-ipad.html']);p.write_text(s,encoding='utf-8')
+        # Flyer: regenerate all three QR codes, correct cross-industry alt, make whole cards links.
+        p=Path(paths[3]);o=p.read_text();s=o
+        urls=['https://lin.ee/YxJGXV6D','https://dpro-shop.com/',guide]
+        for cls,url in zip(['line','site','demo'],urls):
+         pat=r'<article class="action-card '+cls+r'">(.*?)</article>'
+         s,n=re.subn(pat,lambda m:f'<a class="action-card {cls}" href="{url}">{m[1]}</a>',s,flags=re.S);assert n==1,cls
+        for alt,newalt,url in zip(['LINE相談QR','DPRO SHOP公式サイトQR','デイサービスDEMO QR'],['LINE相談QR','DPRO SHOP公式サイトQR','DAYCARE LIVE DEMO QR'],urls):
+         qr=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,box_size=12,border=4);qr.add_data(url);qr.make(fit=True);buf=io.BytesIO();qr.make_image(fill_color='black',back_color='white').save(buf,format='PNG')
+         pat=r'<img alt="'+re.escape(alt)+r'" src="[^"]+"\s*/?>';s,n=re.subn(pat,lambda m:f'<img alt="{newalt}" src="data:image/png;base64,{base64.b64encode(buf.getvalue()).decode()}"/>',s);assert n==1,alt
+        s=replace(s,'施設管理PCの公開操作デモで、今日の利用者・家族連絡・送迎を確認。','家族連絡・送迎・緊急連絡を架空データで体験。管理コード1234。')
+        css='''<style id="daycare-qr-r1">.action-card{grid-template-columns:minmax(0,1fr) 24mm;gap:1mm;padding:1.5mm 1.6mm;color:inherit;text-decoration:none}.action-qr img{width:24mm;height:24mm;max-width:none;max-height:none;padding:0;border:0;border-radius:0;image-rendering:pixelated}.action-card.site{position:relative;padding-bottom:7.4mm}.action-card.site .site-url-label{display:none}.action-card.site .site-url{position:absolute;left:1.6mm;right:1.6mm;bottom:1mm;margin:0!important;padding:.7mm 1mm!important;font-size:3.5mm!important;text-align:center}.action-card.site .action-copy{justify-content:flex-start}.action-card .action-kicker{font-size:1.52mm}.action-card .qmini{font-size:1.35mm!important}.action-card .action-note{font-size:1.35mm}</style>'''
+        s=replace(s,'</head>',css+'</head>');b,a=parse(o),parse(s);assert set(urls)<=set(a.links);assert len(a.images)==len(b.images);assert all(a.images[k]==v for k,v in b.images.items() if k not in ['LINE相談QR','DPRO SHOP公式サイトQR','デイサービスDEMO QR']);assert 'デイサービスDEMO QR' not in s;assert s.count('5,500円')==o.count('5,500円');p.write_text(s,encoding='utf-8')
+        print('PASS: scoped source hashes, public demo, product/LP links, old manual labels, flyer QR destinations')
+        PYCODE
+        python3 - <<'PYCODE'
+        from pathlib import Path
+        from playwright.sync_api import sync_playwright
+        import cv2,numpy as np,fitz,shutil
+        urls=['https://lin.ee/YxJGXV6D','https://dpro-shop.com/','https://dpromstk2000-lab.github.io/dpro-dayservice-line/demo-guide.html']
+        assert shutil.which('google-chrome')
+        qa=Path('/tmp/daycare-flyer-qa');qa.mkdir(exist_ok=True)
+        def decode(image):
+            detector=cv2.QRCodeDetector()
+            for scale in (1,2,.75):
+                a=cv2.resize(image,None,fx=scale,fy=scale,interpolation=cv2.INTER_NEAREST if scale>1 else cv2.INTER_AREA)
+                value,_,_=detector.detectAndDecode(a)
+                if value:return value
+            return ''
+        with sync_playwright() as p:
+            browser=p.chromium.launch(executable_path=shutil.which('google-chrome'),args=['--no-sandbox'])
+            page=browser.new_page(viewport={'width':1440,'height':1800},device_scale_factor=3)
+            page.route('http**/*',lambda r:r.abort())
+            page.goto(Path('flyer-daycare.html').resolve().as_uri());page.evaluate('document.fonts.ready')
+            assert page.locator('.action-qr img').count()==3
+            for i,url in enumerate(urls):
+                img=page.locator('.action-qr img').nth(i);assert img.evaluate('(e)=>e.complete&&e.naturalWidth>0')
+                b=img.screenshot(path=str(qa/f'screen-qr-{i+1}.png'))
+                assert decode(cv2.imdecode(np.frombuffer(b,np.uint8),cv2.IMREAD_COLOR))==url, f'screen QR {i+1}'
+            page.locator('.sheet').screenshot(path=str(qa/'screen-flyer.png'))
+            page.emulate_media(media='print');page.evaluate('window.scrollTo(0,0)');page.evaluate('document.fonts.ready')
+            # The A4 footer and all three cards must remain disjoint; the central URL must remain inside its card.
+            layout=page.evaluate('''()=>{const R=e=>{let r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom}};let cards=[...document.querySelectorAll('.action-card')];return {sheet:R(document.querySelector('.sheet')),footer:R(document.querySelector('.footer')),cards:cards.map(R),url:R(document.querySelector('.site-url')),urlFits:(()=>{let e=document.querySelector('.site-url');return e.scrollWidth<=e.clientWidth+1})(),qrs:[...document.querySelectorAll('.action-qr img')].map(R),hero:document.querySelector('.hero-photo img').complete&&document.querySelector('.hero-photo img').naturalWidth>0}}''')
+            assert layout['hero'] and layout['urlFits'],layout
+            assert all(c['bottom']<=layout['footer']['y']+1 for c in layout['cards']),layout
+            c=layout['cards'][1];u=layout['url'];assert u['x']>=c['x'] and u['right']<=c['right']+1 and u['bottom']<=c['bottom']+1,layout
+            for q,c in zip(layout['qrs'],layout['cards']):
+                assert q['x']>=c['x']-1 and q['right']<=c['right']+1 and q['bottom']<=c['bottom']+1,layout
+            assert layout['qrs'][1]['bottom']<=u['y']+1,layout
+            pdf=qa/'flyer-daycare.pdf';page.pdf(path=str(pdf),format='A4',prefer_css_page_size=True,print_background=True)
+            browser.close()
+        with fitz.open(pdf) as d:
+            assert len(d)==1,'A4 PDF must be one page'
+            page=d[0];assert abs(page.rect.width-595.28)<2 and abs(page.rect.height-841.89)<2,page.rect
+            pix=page.get_pixmap(matrix=fitz.Matrix(4,4),alpha=False);pix.save(str(qa/'print-flyer.png'));image=cv2.imread(str(qa/'print-flyer.png'))
+            # CSS px to PDF pt to 4x raster. The existing print transform is included in getBoundingClientRect().
+            for i,(q,url) in enumerate(zip(layout['qrs'],urls)):
+                x,y,w,h=[round(q[k]*.75*4) for k in ('x','y','w','h')]
+                margin=10;crop=image[max(0,y-margin):min(image.shape[0],y+h+margin),max(0,x-margin):min(image.shape[1],x+w+margin)]
+                cv2.imwrite(str(qa/f'print-qr-{i+1}.png'),crop)
+                assert decode(crop)==url,f'PDF QR {i+1}'
+            uris={l.get('uri') for l in page.get_links()};assert set(urls)<=uris,uris
+        Path('flyer-daycare.pdf').write_bytes(pdf.read_bytes())
+        print('PASS: A4 1 page, 3/3 screen QR and 3/3 PDF QR, card/footer/URL geometry, PDF link targets')
+        PYCODE
+        git diff --check
+        git add -- systems/dayservice.html systems/dayservice.html.txt lp-daycare.html flyer-daycare.html flyer-daycare.pdf
+        git diff --cached --check
+        test "$(git diff --cached --name-only | sort | paste -sd ' ' -)" = 'flyer-daycare.html flyer-daycare.pdf lp-daycare.html systems/dayservice.html systems/dayservice.html.txt'
+        git config user.name 'github-actions[bot]'
+        git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+        git commit -m 'DAYCARE R1: role entries and verified A4 flyer'
+        git fetch origin main
+        test "$(git rev-parse HEAD^)" = "$(git rev-parse origin/main)"
+        git push origin HEAD:main
+    - name: Upload A4 verification evidence
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: DAYCARE-R1-flyer-QA
+        path: /tmp/daycare-flyer-qa/
+        if-no-files-found: ignore
+    - name: Request Pages build (publication checked separately)
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        gh api -X POST repos/${{ github.repository }}/pages/builds || echo 'Pages build request not confirmed; check Pages separately'
