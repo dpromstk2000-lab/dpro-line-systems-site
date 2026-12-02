@@ -826,7 +826,7 @@
     "lpUrl": "lp-haishoku.html",
     "flyerHtml": "flyer-haishoku.html",
     "flyerPdf": "flyer-haishoku.pdf",
-    "demoUrl": "https://dpromstk2000-lab.github.io/dpro-senior-meal-delivery-line/demo-guide.html",
+    "demoUrl": "https://dpromstk2000-lab.github.io/dpro-senior-meal-delivery-line/owner-demo.html",
     "status": "AVAILABLE",
     "verificationStatus": "VERIFIED",
     "tagline": "家族からのLINE申込から厨房・配達スタッフの管理までを、一つの流れにつなぐ。",
