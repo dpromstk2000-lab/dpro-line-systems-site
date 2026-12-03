@@ -1,0 +1,155 @@
+name: DPRO HOUKAGO R1C product presentation
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dpro-houkago-r1c-product.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: dpro-houkago-r1c-product
+  cancel-in-progress: false
+jobs:
+  patch-and-qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Patch only HOUKAGO product and detailed LP
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > /tmp/houkago-product.py <<'PYTHON'
+          from pathlib import Path
+          import re, subprocess
+          BASE='https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/'
+          DEMO=BASE+'owner-demo.html'
+          GUIDE=BASE+'demo-guide.html'
+          P=Path('systems/houkago-dayservice.html'); L=Path('lp-houkago.html')
+          EXPECTED={str(P):'bc3fd497dd3bd8ba6136640072718a6c956fa4ef',str(L):'820672b680d5427bddb3bc2f3079c087f9336de1'}
+          for p,h in EXPECTED.items():
+              assert subprocess.check_output(['git','hash-object',p],text=True).strip()==h, 'Concurrent change: '+p
+          old=P.read_text(); lpold=L.read_text()
+          def once(s,old,new):
+              assert s.count(old)==1, f'Expected one anchor: {old[:80]}'
+              return s.replace(old,new,1)
+          def block(s,start,end,replacement):
+              assert s.count(start)==1 and s.count(end)==1
+              a=s.index(start); b=s.index(end,a)
+              return s[:a]+replacement+s[b:]
+          roles=[('01 / OWNER','施設管理者PC','日・週・月の利用予定、保護者連絡、支援計画期限','施設管理者PC'),('02 / STAFF','現場スタッフ','日常確認、送迎・乗車・引渡し、5領域活動記録','現場スタッフ'),('03 / FAMILY','保護者','欠席・送迎変更の連絡、利用予定、共有された活動記録','保護者'),('04 / PUBLIC','公開支援プログラム','5領域の架空公開情報を確認','公開支援プログラム')]
+          # All cards intentionally use the existing, tested single DEMO. Role selection is explicit, not an unsupported query parameter.
+          hero='''<div class="ps-hero__grid"><div class="hk-intro"><div class="ps-status">HOUKAGO SYSTEM / LIVE DEMO</div><p class="ps-eyebrow">AFTER-SCHOOL DAY SERVICE / FAMILY</p><h1 id="hero-title">放課後等デイサービスの<br class="hk-desktop">毎日を、ひとつに。</h1><p class="ps-hero__lead">保護者連絡・利用予定・送迎・活動記録から、支援計画の期限管理まで。</p><p class="ps-hero__summary">LINE公式と施設の業務管理をつなぐ、放課後等デイサービス向けDPROシステムです。</p><div class="ps-actions"><a class="dpro-button dpro-button--primary" href="DEMO_URL" target="_blank" rel="noopener">管理画面を体験</a><a class="dpro-button dpro-button--line" href="https://lin.ee/YxJGXV6D" target="_blank" rel="noopener">LINE相談</a><a class="dpro-button dpro-button--secondary" href="#price">料金を見る</a></div><div class="ps-pills" aria-label="主な対応"><span class="ps-pill">利用予定</span><span class="ps-pill">送迎管理</span><span class="ps-pill">5領域活動記録</span><span class="ps-pill">支援計画期限</span></div></div><aside class="hk-experience" aria-label="HOUKAGO公開操作DEMO"><p class="hk-label">LIVE DEMO / HOUKAGO R1</p><h2>施設管理者・スタッフ・保護者</h2><p>ひとつのDEMOで4つの役割を切り替えて操作できます。</p><div class="hk-code"><span>管理者DEMOコード</span><strong>1234</strong><small>登録不要</small></div><div class="hk-roles-mini"><span>施設管理者PC</span><span>現場スタッフ</span><span>保護者</span><span>公開支援プログラム</span></div><a class="dpro-button dpro-button--primary" href="DEMO_URL" target="_blank" rel="noopener">LIVE DEMOを開く</a><a class="hk-guide" href="#live">役割別の体験方法を見る</a><p class="hk-note">独立した架空データによる模擬DEMO。実API・LINE送信・本番データには接続しません。</p></aside></div>'''.replace('DEMO_URL',DEMO)
+          # Replace whole hero grid only, retain breadcrumb and section boundaries.
+          end='</div></section><section class="dpro-section master-section" data-master-section="2"'
+          s=block(old,'<div class="ps-hero__grid">',end,hero)
+          cards=''.join(f'<article class="hk-role-card"><span class="hk-label">{tag}</span><h3>{name}</h3><p>{desc}</p><p class="hk-role-instruction">「1234で体験する」を押し、上部の「{role}」を選択。</p><a class="dpro-button dpro-button--secondary" href="{DEMO}" target="_blank" rel="noopener">操作DEMOを開く</a></article>' for tag,name,desc,role in roles)
+          live=f'''<section class="dpro-section ps-section-dark master-section" data-master-section="7" id="live" aria-labelledby="live-title"><div class="dpro-container"><div class="ps-section-heading"><p class="ps-kicker">LIVE PRODUCT EXPERIENCE</p><h2 id="live-title">役割を切り替えて、日々の業務を体験。</h2><p>管理者・現場スタッフ・保護者・公開支援プログラムの4役割。</p></div><div class="hk-live-banner"><div><strong>DEMOコード 1234</strong><p>架空データのみ。登録不要。LINE送信・本番データへの接続はありません。同じタブ内で役割を切り替えると、模擬データの連動を確認できます。</p></div><a class="dpro-button dpro-button--secondary" href="{GUIDE}" target="_blank" rel="noopener">体験ガイド</a></div><div class="hk-role-grid">{cards}</div></div></section>'''
+          s=block(s,'<section class="dpro-section ps-section-dark master-section" data-master-section="7"','<section class="dpro-section master-section" data-master-section="8"',live)
+          css='''
+          /* HOUKAGO R1C product-only presentation */
+          body .dpro-container{width:min(calc(100% - 48px),1320px)}
+          .ps-hero{padding:clamp(2rem,3.5vw,3.75rem) 0}
+          .ps-hero__grid{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(1.5rem,3.2vw,3rem);align-items:start}
+          .hk-intro,.hk-experience{min-width:0}.ps-hero h1{font-size:clamp(2rem,3vw,3.35rem);line-height:1.25;letter-spacing:-.025em;overflow-wrap:normal;word-break:normal;line-break:strict}.ps-hero__lead{line-height:1.65}.ps-hero__summary{line-height:1.8}
+          .hk-experience{padding:clamp(1.2rem,2.4vw,2rem);border-radius:1.2rem;background:#fff;border:1px solid var(--ps-line);box-shadow:0 14px 35px rgba(13,77,73,.10);color:var(--ps-deep)}
+          .hk-experience h2{font-size:clamp(1.15rem,1.7vw,1.55rem);line-height:1.45;margin:.5rem 0}.hk-experience p{margin:.45rem 0}.hk-label{font-size:.78rem;font-weight:800;letter-spacing:.06em;color:#16845b}.hk-code{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin:1rem 0;padding:.7rem .9rem;border-radius:.7rem;background:#edf8f2}.hk-code strong{font-size:1.65rem;letter-spacing:.08em}.hk-code small{color:#385c4d}.hk-roles-mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:1rem 0}.hk-roles-mini span{padding:.65rem;border:1px solid var(--ps-line);border-radius:.6rem;font-weight:700;font-size:.9rem}.hk-experience>.dpro-button{width:100%}.hk-guide{display:block;text-align:center;margin:.7rem 0;font-weight:700}.hk-note{font-size:.84rem;color:#455d55}.hk-live-banner{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.2rem;margin-bottom:1rem;border-radius:.9rem;background:rgba(255,255,255,.1)}.hk-live-banner p{margin:.35rem 0 0;color:#e0f1e8;font-size:.94rem}.hk-live-banner a{flex:none}.hk-role-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}.hk-role-card{display:flex;flex-direction:column;min-width:0;padding:1.2rem;border-radius:1rem;background:white;color:#173a37}.hk-role-card h3{margin:.5rem 0;font-size:1.18rem;line-height:1.45}.hk-role-card p{margin:.35rem 0;font-size:.95rem;line-height:1.7}.hk-role-card .hk-role-instruction{font-size:.84rem;color:#48645a;margin-bottom:1rem}.hk-role-card a{margin-top:auto;text-align:center}.ps-function{min-height:160px}
+          @media(max-width:980px){.ps-hero__grid{grid-template-columns:1fr}.hk-desktop{display:none}.hk-role-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ps-hero h1{font-size:clamp(2rem,5vw,3rem)}}
+          @media(max-width:640px){body .dpro-container{width:calc(100% - 28px)}.hk-role-grid{grid-template-columns:1fr}.hk-live-banner{align-items:stretch;flex-direction:column}.hk-experience{padding:1rem}.hk-roles-mini span{font-size:.85rem}.ps-hero h1{font-size:clamp(1.85rem,7.5vw,2.5rem)}.hk-code{gap:.45rem}.ps-hero .ps-actions{margin-top:1rem}}
+          '''
+          s=once(s,'</style></head>',css+'</style></head>')
+          s=once(s,'はい。このページのLIVE PRODUCT EXPERIENCEから、現在のLIVE DEMOを必要時だけ読み込めます。','はい。管理者DEMOコード1234で架空データを操作できます。実API・LINEには接続しない独立した模擬環境です。')
+          # P9 uses safe single tab demo instead of automatically loaded old real-API iframes.
+          LSTART='    <section class="section" id="p9" aria-labelledby="p9-title">'
+          LEND='    <section class="section closing" id="p10"'
+          lpcards=''.join(f'<article class="demo-card" style="padding:20px;display:flex;flex-direction:column;gap:10px"><span class="eyebrow">{tag}</span><h3>{name}</h3><p>{desc}</p><p>「1234で体験する」を押し、上部の「{role}」を選択。</p><div style="margin-top:auto"><a class="btn btn-ghost" href="{DEMO}" target="_blank" rel="noopener noreferrer">操作DEMOを開く</a></div></article>' for tag,name,desc,role in roles)
+          lp=block(lpold,LSTART,LEND,f'''    <section class="section" id="p9" aria-labelledby="p9-title">
+                <div class="shell"><span class="eyebrow">P9｜HOUKAGO公開操作DEMO R1</span><h2 id="p9-title">役割を切り替えて、業務の流れを確認。</h2><p class="subhead">施設管理者PC・現場スタッフ・保護者・公開支援プログラムを1つの操作DEMOで体験できます。</p><div class="callout">管理者DEMOコード：<strong>1234</strong> ／ 登録不要。架空データのみ。実API・LINE送信・本番データには接続しません。実在の児童情報や写真を入力しないでください。</div><div class="hero-actions" style="margin:20px 0"><a class="btn btn-primary" href="{DEMO}" target="_blank" rel="noopener noreferrer">LIVE DEMOを開く</a><a class="btn btn-ghost" href="{GUIDE}" target="_blank" rel="noopener noreferrer">体験ガイド</a></div><div class="demo-grid">{lpcards}</div><p class="fact-note">同じタブの役割切り替えで、模擬データの連動を確認できます。実API・本番認証・写真登録の検証は別工程です。</p></div>
+              </section>
+
+          ''')
+          # Keep everything outside P9, including original images, product functions, terms and prices.
+          for before,after in [(old,s),(lpold,lp)]:
+              for x in ['5,500円','3,300円','1,100円','https://lin.ee/YxJGXV6D']:
+                  assert before.count(x)==after.count(x),f'Changed protected text: {x}'
+              assert not re.search(re.escape(BASE)+r'(?:index|member|owner|owner-ipad|support-program)\.html(?:\?demo=1)?["\']',after), 'Old live route remains'
+              assert after.count(DEMO)>=4
+              assert '1234' in after and '架空データ' in after
+          assert s.count('data-master-section=')==old.count('data-master-section=')==12
+          assert s.count('class="hk-role-card"')==4
+          assert lp.count('data:image/')==lpold.count('data:image/')
+          assert s.count('class="dpro-card ps-function"')==old.count('class="dpro-card ps-function"')
+          assert s.count('href="../flyer-houkago.html"')==old.count('href="../flyer-houkago.html"')
+          P.write_text(s);L.write_text(lp)
+          print('PASS: exact source guards; only 2 target HTML; 12 sections, industry functions, pricing, flyer links, images preserved; both pages use isolated demo')
+          PYTHON
+          python /tmp/houkago-product.py
+          git diff --check
+          test "$(git diff --name-only | sort)" = "$(printf '%s\n' lp-houkago.html systems/houkago-dayservice.html | sort)"
+      - name: Responsive browser QA without real API access
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium
+          cat > /tmp/houkago-product-qa.py <<'PYTHON'
+          from playwright.sync_api import sync_playwright
+          from urllib.parse import urlparse
+          base='http://127.0.0.1:8765'
+          demo='https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html'
+          with sync_playwright() as p:
+              b=p.chromium.launch(args=['--no-sandbox'])
+              page=b.new_page(viewport={'width':1440,'height':900})
+              page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base+'/') or r.request.url.startswith('data:') else r.abort())
+              page.set_default_timeout(10000)
+              page.goto(base+'/systems/houkago-dayservice.html',wait_until='domcontentloaded')
+              assert page.locator('#hero-title').inner_text().replace('\n','')=='放課後等デイサービスの毎日を、ひとつに。'
+              assert page.locator('.hk-role-card').count()==4
+              assert page.locator('.hk-role-card a').evaluate_all('(els)=>els.map(e=>e.href)')==[demo]*4
+              assert page.locator('#functions .ps-function').count()==6
+              assert '5,500円' in page.locator('#price').inner_text()
+              assert '1234' in page.locator('.hk-experience').inner_text()
+              assert '実API・LINE送信・本番データには接続しません' in page.locator('.hk-experience').inner_text()
+              for width in [390,768,1024,1280,1440,1920,2560]:
+                  page.set_viewport_size({'width':width,'height':900})
+                  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2'),f'Horizontal overflow {width}'
+                  assert page.locator('#hero-title').evaluate('(e)=>e.scrollWidth<=e.clientWidth+2'),f'Hero overflow {width}'
+                  if width>=1024:
+                      assert page.locator('#hero-title').evaluate('(e)=>e.getBoundingClientRect().height/parseFloat(getComputedStyle(e).lineHeight)<=3.1'),f'Hero wraps excessively {width}'
+                  assert page.locator('.hk-experience').evaluate('(e)=>e.scrollWidth<=e.clientWidth+2'),f'Experience overflow {width}'
+                  assert page.locator('.hk-role-card').evaluate_all('(els)=>els.every(e=>e.scrollWidth<=e.clientWidth+2)'),f'Role card overflow {width}'
+              print('PASS: hero readability, four safe role entries, 6 features, price, 7 responsive widths')
+              page.goto(base+'/lp-houkago.html',wait_until='domcontentloaded')
+              assert page.locator('#p9 .demo-card').count()==4
+              assert page.locator('#p9 iframe').count()==0
+              assert page.locator('#p9 .demo-card a').evaluate_all('(els)=>els.map(e=>e.href)')==[demo]*4
+              assert '架空データのみ' in page.locator('#p9').inner_text()
+              for width in [390,768,1440,1920]:
+                  page.set_viewport_size({'width':width,'height':900})
+                  assert page.locator('#p9 .demo-card').evaluate_all('(els)=>els.every(e=>e.scrollWidth<=e.clientWidth+2)'),f'LP card overflow {width}'
+              print('PASS: LP role entries and no automatic API iframes; 4 responsive widths')
+              b.close()
+          PYTHON
+          python -m http.server 8765 --bind 127.0.0.1 >/tmp/houkago-http.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" || true' EXIT
+          for n in {1..20}; do curl -fsS http://127.0.0.1:8765/systems/houkago-dayservice.html >/dev/null && break; sleep 1; done
+          python /tmp/houkago-product-qa.py
+      - name: Commit only the two tested target files
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- systems/houkago-dayservice.html lp-houkago.html
+          test "$(git diff --cached --name-only | sort)" = "$(printf '%s\n' lp-houkago.html systems/houkago-dayservice.html | sort)"
+          git commit -m 'HOUKAGO R1C: readable product hero and safe role demo entries'
+          git fetch origin main
+          git rebase origin/main
+          test "$(git diff --name-only origin/main HEAD | sort)" = "$(printf '%s\n' lp-houkago.html systems/houkago-dayservice.html | sort)"
+          git push origin HEAD:main
+          echo 'PASS: only HOUKAGO product and LP; no shared assets, API, Worker, DB, price or flyer changes'
