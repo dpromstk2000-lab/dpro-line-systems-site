@@ -1,0 +1,144 @@
+name: DPRO DISPOSAL R5 product card links
+'on':
+  push:
+    branches:
+    - main
+    paths:
+    - .github/workflows/dpro-disposal-r5-product-card-links.yml
+  workflow_dispatch: null
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: disposal-product-r5
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: main
+        fetch-depth: 0
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+    - name: Install browser QA
+      run: |
+        python -m pip install playwright==1.51.0
+        python -m playwright install --with-deps chromium
+    - name: Patch exact product and mirror only
+      run: |
+        set -euo pipefail
+        cat > /tmp/disposal-card-site-patch.py <<'PATCH_SITE'
+        from pathlib import Path
+        import hashlib,re,html
+        base='https://dpromstk2000-lab.github.io/dpro-disposal-line-liff/owner-demo.html'
+        core={'写真付き相談': ('photo-review', '写真・相談内容を確認（閲覧）'), '案件管理': ('cases', '案件管理を体験'), '見積り': ('estimates', '見積りを体験'), '訪問・作業予定': ('calendar', 'カレンダーを体験'), '現場進捗': ('progress-review', '進捗・担当を体験'), 'お客様への報告': ('report-review', '作業報告を体験')}
+        mgmt={'訪問・作業カレンダー': 'calendar', '事業者設定': 'settings', 'スタッフ管理': 'staff-management', '見積・契約管理': 'estimates', '現場・配車管理': 'dispatch', '未対応・期限管理': 'deadlines', '入金・精算管理': 'settlement', '帳票・PDF': 'documents', '売上・経営分析': 'analysis'}
+        paths=[Path('systems/disposal.html'),Path('systems/disposal.html.txt')]
+        b=paths[0].read_bytes();assert paths[1].read_bytes()==b
+        assert hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()=='7c18267609fba2a8e6df094bfcd28e36dddb6162','STOP: product source changed'
+        s=b.decode()
+        def link(name,view,label):
+         return '<a class="disposal-card-link" data-disposal-view="'+view+'" href="'+base+'?view='+view+'" target="_blank" rel="noopener" aria-label="'+html.escape(name+'：'+label,quote=True)+'">'+html.escape(label)+' <span aria-hidden="true">→</span></a>'
+        def core_link(m):
+         name=m.group(1);view,label=core[name];return m.group(0).removesuffix('</article>')+link(name,view,label)+'</article>'
+        s,n=re.subn(r'<article class="dpro-card ps-function" data-function-name="([^"]+)"[^>]*>.*?</article>',core_link,s,flags=re.S);assert n==6
+        pattern=r'(<div class="disposal-r3-management">)(.*?)(</div><p class="disposal-r3-safety">)'
+        def section(m):
+         def item(x):
+          name=re.search(r'<h3>([^<]+)</h3>',x.group(0)).group(1);return x.group(0).removesuffix('</article>')+link(name,mgmt[name],'この機能を体験')+'</article>'
+         cards,count=re.subn(r'<article>.*?</article>',item,m.group(2),flags=re.S);assert count==9;return m.group(1)+cards+m.group(3)
+        s,n=re.subn(pattern,section,s,flags=re.S);assert n==1
+        css='\n/* DISPOSAL R5: full-card links; retain article semantics and accessible anchors. */\nbody[data-system-code="DISPOSAL"] .ps-function:has(.disposal-card-link),body[data-system-code="DISPOSAL"] .disposal-r3-management article:has(.disposal-card-link){position:relative;cursor:pointer;transition:box-shadow .15s,border-color .15s;}\nbody[data-system-code="DISPOSAL"] .ps-function:has(.disposal-card-link):hover,body[data-system-code="DISPOSAL"] .disposal-r3-management article:has(.disposal-card-link):hover{border-color:#2c9b79;box-shadow:0 5px 20px rgba(18,63,59,.13)}\n.disposal-card-link{display:inline-flex;align-items:center;gap:.5em;margin-top:.8rem;min-height:32px;font-size:.9rem;font-weight:750;color:#176347;text-decoration:underline;text-underline-offset:.2em;line-height:1.5;}\n.disposal-r3-management .disposal-card-link{color:#a9f2ce;}\n.disposal-card-link::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:1;}\n.disposal-card-link:focus-visible{outline:2px solid #dfa938;outline-offset:3px;}\nbody[data-system-code="DISPOSAL"] article:has(.disposal-card-link:focus-visible){outline:3px solid #dfa938;outline-offset:3px;}\n@media(prefers-reduced-motion:reduce){body[data-system-code="DISPOSAL"] article:has(.disposal-card-link){transition:none}}\n'
+        assert s.count('</style></head>')==1;s=s.replace('</style></head>',css+'</style></head>',1)
+        assert s.count('class="disposal-card-link"')==15 and s.count('data-function-name=')==6
+        assert s.count('target="_blank" rel="noopener" aria-label=')>=15
+        for path in paths:path.write_text(s,encoding='utf-8',newline='\n')
+        print('PASS 15 feature-card links and unchanged six core functions')
+        PATCH_SITE
+        python /tmp/disposal-card-site-patch.py
+        git diff --check
+        cat > /tmp/disposal-card-site-qa.py <<'QA_SITE'
+        from pathlib import Path
+        from playwright.sync_api import sync_playwright
+        from urllib.request import urlopen,Request
+        import hashlib,threading,http.server,functools
+        base='https://dpromstk2000-lab.github.io/dpro-disposal-line-liff/owner-demo.html'
+        # Require first repository to have deployed the reviewed DEMO before publishing links.
+        with urlopen(Request(base+'?r5card=20261203',headers={'User-Agent':'DPRO-QA/1.0','Cache-Control':'no-cache'}),timeout=25) as r: demo=r.read()
+        assert hashlib.sha1(b'blob '+str(len(demo)).encode()+b'\0'+demo).hexdigest()=='d2acede42af94849ec63c88c62fed1f4d6abc480','STOP: publish DEMO card routes first'
+        demo=demo.decode(); assert "connect-src 'none'" in demo
+        server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(Path.cwd())))
+        threading.Thread(target=server.serve_forever,daemon=True).start(); local=f'http://127.0.0.1:{server.server_port}'
+        expected=['photo-review', 'cases', 'estimates', 'calendar', 'progress-review', 'report-review', 'calendar', 'settings', 'staff-management', 'estimates', 'dispatch', 'deadlines', 'settlement', 'documents', 'analysis']
+        tabs={'photo-review':'photos','progress-review':'status','report-review':'report'}
+        count=0
+        with sync_playwright() as p:
+         browser=p.chromium.launch(args=['--no-sandbox'])
+         for width in [1440,768,390]:
+          ctx=browser.new_context(viewport={'width':width,'height':900},timezone_id='Asia/Tokyo');page=ctx.new_page(); errors=[]; demo_external=[]
+          page.on('pageerror',lambda e:errors.append(str(e)))
+          def route(r):
+           if r.request.url.startswith(local+'/'):r.continue_()
+           elif r.request.is_navigation_request() and r.request.url.startswith(base+'?view='):r.fulfill(status=200,content_type='text/html; charset=utf-8',body=demo)
+           else:
+            try:
+             if r.request.frame.url.startswith(base):demo_external.append(r.request.url)
+            except Exception:pass
+            r.abort()
+          ctx.route('**/*',route);page.goto(local+'/systems/disposal.html');links=page.locator('.disposal-card-link');assert links.count()==15
+          assert [links.nth(i).get_attribute('data-disposal-view') for i in range(15)]==expected
+          assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2'),width
+          for i,target in enumerate(expected):
+           a=links.nth(i);assert a.get_attribute('href')==base+'?view='+target;assert a.is_visible();assert a.get_attribute('target')=='_blank';assert a.get_attribute('rel')=='noopener'
+           card=a.locator('xpath=..');card.scroll_into_view_if_needed()
+           # Click actual card body, not only the text anchor. Test keyboard activation once per viewport.
+           with ctx.expect_page() as event:
+            if i==0:a.focus();a.press('Enter')
+            else:card.click(position={'x':12,'y':12})
+           child=event.value;child.on('pageerror',lambda e:errors.append(str(e)));child.wait_for_load_state();assert child.url==base+'?view='+target
+           child.locator('#cardEntryNotice').wait_for(state='visible');assert child.locator('#adminCode').input_value()=='1234';child.locator('#loginBtn').click();child.locator('#view-'+('cases' if target in tabs else target)).wait_for(state='visible')
+           if target in tabs:child.locator('[data-panel="'+tabs[target]+'"]').wait_for(state='visible')
+           child.close();count+=1
+          assert not errors,errors;assert not demo_external,demo_external;print('PASS',width,count,flush=True);ctx.close()
+         browser.close()
+        server.shutdown();print('TOTAL card links PASS',count)
+        QA_SITE
+    - name: Verify live DEMO and all card clicks on three viewport sizes
+      run: |
+        set -o pipefail
+        python /tmp/disposal-card-site-qa.py | tee /tmp/disposal-card-site-qa.log
+    - name: Publish tested product and mirror only
+      run: |
+        set -euo pipefail
+        git fetch origin main
+        git diff --quiet HEAD origin/main -- systems/disposal.html systems/disposal.html.txt || { echo 'STOP: related source changed'; exit 1; }
+        git diff --check
+        git add -- systems/disposal.html systems/disposal.html.txt
+        python - <<'SCOPE'
+        import subprocess
+        assert set(subprocess.check_output(['git','diff','--cached','--name-only'],text=True).splitlines())==set(['systems/disposal.html', 'systems/disposal.html.txt'])
+        SCOPE
+        git config user.name 'github-actions[bot]'
+        git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+        git commit -m 'DISPOSAL R5: connect product feature cards to isolated DEMO'
+        git rebase origin/main
+        git push origin HEAD:main
+    - name: Save QA evidence
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: disposal-r5-product-card-qa
+        path: /tmp/disposal-card-site-qa.log
+        if-no-files-found: ignore
+    - name: Request Pages publication
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        gh api -X POST repos/${{ github.repository }}/pages/builds || echo 'Check Pages publication separately'
