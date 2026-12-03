@@ -1,0 +1,95 @@
+name: DPRO GREEN product R1.1 demo navigation
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dpro-green-product-r11-demo-navigation.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: green-product-r11-demo-navigation
+  cancel-in-progress: false
+jobs:
+  qa-and-apply:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser QA
+        run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Guard source, patch, test and apply
+        shell: bash
+        run: |
+          set -euo pipefail
+          work=$(mktemp -d)
+          cat > "$work/patch.py" <<'GREEN_PATCH'
+          from pathlib import Path
+          import re, subprocess
+          p=Path('systems/green-rental.html')
+          assert subprocess.check_output(['git','hash-object',str(p)],text=True).strip()=='25e16fc0ca2fa9a9f4b3459280387c6e72f6724c', 'GREEN source changed: stop rather than overwrite'
+          s=p.read_text(encoding='utf-8'); original=s
+          base='https://dpromstk2000-lab.github.io/dpro-green-rental-line/'
+          def replace(a,b):
+              global s
+              assert s.count(a)==1, ('unexpected anchor',a[:100],s.count(a))
+              s=s.replace(a,b,1)
+          def link(view,label,role):
+              return f'<a class="dpro-button dpro-button--secondary" data-product-code="GREEN" data-cta-role="{role}" href="{base}owner.html?demo=1&view={view}" target="_blank" rel="noopener">{label}</a>'
+          replace('<h1 id="hero-title">写真相談・設置から定期巡回、交換・回収・養生まで、植物の履歴を切らさない。</h1>','<h1 id="hero-title">植物の設置から巡回・交換まで、一つの管理画面で。</h1>')
+          replace('<p class="ps-hero__lead">写真相談・現地確認から交換・回収・養生までを、一つの流れにつなぐ。</p>','<p class="ps-hero__lead">写真相談・現地確認から設置、定期巡回、交換・回収・養生まで、植物の履歴をつなぎます。</p>')
+          replace('<span class="ps-pill">植物・鉢図鑑</span>','<span class="ps-pill">植物・鉢図鑑</span><span class="ps-pill">日・週・月の巡回カレンダー（DEMO）</span>')
+          replace('<div class="ps-preview-note">ボタンから実画面を確認</div>','<div class="ps-green-r11-preview-links">'+link('dashboard','管理画面','product-preview-owner')+link('visits','巡回カレンダー','product-preview-calendar')+'</div><div class="ps-preview-note">公開DEMOの管理コード：1234</div>')
+          replace('<p>実際のデモ画面で、操作の流れをご確認いただけます。</p>','<p>管理画面、日・週・月の巡回カレンダー、スタッフ巡回、お客様画面を役割別に体験できます。</p>')
+          replace('>管理PC</a><a class="dpro-button dpro-button--secondary" data-product-code="GREEN" data-cta-role="product-demo-atlas"','>管理PC</a>'+link('visits','巡回カレンダー','product-demo-calendar')+'<a class="dpro-button dpro-button--secondary" data-product-code="GREEN" data-cta-role="product-demo-atlas"')
+          replace('>お客様</a></div></div><div class="dpro-live-preview" id="live-demo"','>お客様</a></div><p class="ps-green-r11-demo-note">管理コード：1234 ／ カレンダーの表示切替・訪問詳細・ダッシュボードへの戻りを公開DEMOで確認できます。契約先への適用は個別確認となります。</p></div><div class="dpro-live-preview" id="live-demo"')
+          old=f'data-src="{base}"';assert s.count(old)==4
+          s=s.replace(old,f'data-src="{base}owner.html?demo=1&view=dashboard"')
+          replace('</style></head>','''
+          /* GREEN product page R1.1 / scoped to this product */
+          body[data-product-code="GREEN"] .ps-hero h1{font-size:clamp(2rem,3.8vw,3.55rem);line-height:1.2;letter-spacing:-.035em;overflow-wrap:anywhere}
+          body[data-product-code="GREEN"] .ps-hero__grid{gap:clamp(1.25rem,3vw,3rem)}
+          .ps-green-r11-preview-links{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin:.75rem 0}.ps-green-r11-preview-links .dpro-button{min-height:44px;white-space:normal}.ps-green-r11-demo-note{color:#e0f2e8!important;font-size:.9rem;margin:.9rem 0 0;line-height:1.6}
+          @media(max-width:600px){.ps-green-r11-preview-links .dpro-button{width:100%}}
+          </style></head>''')
+          replace('<!-- GREEN-PRODUCT-RELEASE-R16-CANDIDATE-20260926 -->','<!-- GREEN-PRODUCT-RELEASE-R16-CANDIDATE-20260926 --><!-- GREEN-PRODUCT-DEMO-NAV-R1.1-20261203 -->')
+          assert all(x in s for x in ['月額合計 5,500円（税込）','DPRO構築初期33,000円（税込）','../flyer-green-rental.pdf','../flyer-green-rental.html','product-demo-calendar','product-demo-staff','product-demo-member','product-demo-blog','product-demo-atlas','product-demo-owner'])
+          assert s.count('<script')==original.count('<script')
+          ids=re.findall(r'\bid="([^"]+)"',s);assert len(ids)==len(set(ids))
+          p.write_text(s,encoding='utf-8');print('PASS: GREEN-only patch, price, roles, flyer, unique IDs, existing scripts retained')
+          GREEN_PATCH
+          cat > "$work/test.py" <<'GREEN_TEST'
+          from playwright.sync_api import sync_playwright
+          from pathlib import Path
+          with sync_playwright() as p:
+              browser=p.chromium.launch(headless=True)
+              page=browser.new_page(viewport={'width':1440,'height':900})
+              page.route('**/*',lambda route: route.continue_() if route.request.url.startswith(('file:','data:')) else route.abort())
+              page.goto(Path('systems/green-rental.html').resolve().as_uri())
+              assert '一つの管理画面で' in page.locator('#hero-title').inner_text()
+              for role in ['product-preview-calendar','product-demo-calendar']:
+                  a=page.locator(f'[data-cta-role="{role}"]');assert a.count()==1
+                  assert a.get_attribute('href').endswith('owner.html?demo=1&view=visits')
+                  assert a.get_attribute('target')=='_blank'
+              for width in [390,820,1440]:
+                  page.set_viewport_size({'width':width,'height':900})
+                  for a in page.locator('.ps-green-r11-preview-links a').all():
+                      assert a.is_visible();b=a.bounding_box();assert b and b['height']>=43 and b['x']>=-1 and b['x']+b['width']<=width+1,(width,b)
+              browser.close()
+          print('PASS: offline product page browser QA; direct demo links and responsive new buttons. No live API calls.')
+          GREEN_TEST
+          python "$work/patch.py"
+          python "$work/test.py"
+          git diff --check
+          git add -- systems/green-rental.html
+          test "$(git diff --cached --name-only)" = "systems/green-rental.html"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'GREEN product R1.1: direct owner and visit calendar demo links'
+          git push origin HEAD:main
