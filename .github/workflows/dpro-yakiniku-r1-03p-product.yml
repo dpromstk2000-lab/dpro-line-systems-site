@@ -1,0 +1,135 @@
+name: DPRO YAKINIKU product R1.03P
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dpro-yakiniku-r1-03p-product.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: dpro-yakiniku-product-r1-03p
+  cancel-in-progress: false
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify source, patch one product page, test static links and publish
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Refresh shared main; no force, no changes outside YAKINIKU.
+          git fetch origin main
+          git checkout -B main origin/main
+          path=systems/yakiniku.html
+          expected=103e16b16a0740d0d6935c287d06b5b296bc34fb
+          if [ "$(git hash-object "$path")" != "$expected" ]; then
+            echo 'Source changed after audit. Stop safely; re-audit YAKINIKU only.'
+            exit 31
+          fi
+          python3 - <<'PY_PATCH'
+          from pathlib import Path
+          from html.parser import HTMLParser
+          import re
+          p=Path('systems/yakiniku.html')
+          s=p.read_text(encoding='utf-8')
+          old=s
+          base='https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/'
+          def once(text,a,b):
+              if text.count(a)!=1: raise SystemExit(f'Expected one anchor, got {text.count(a)}: {a[:100]}')
+              return text.replace(a,b,1)
+          def link(file): return base+file+'?demo=1'
+          owner=link('owner.html')
+          customer=link('index.html')
+          roles=[('オーナーPC管理','予約カレンダー・営業状況・店舗設定','owner.html','管理コード 1234'),('お客様向け受付','日時予約・順番受付・待ち状況','index.html','予約・受付のプレビュー'),('スタッフiPad','呼び出し・着席・卓回転','owner-ipad.html','管理コード 1234'),('店頭受付','電話予約・来店受付の確認','reception.html','スタッフコード ST002 ／ PIN 2468'),('待合モニター','呼び出し番号・順番状況','display.html','閲覧用'),('お客様マイページ','予約・順番受付状況の確認','member.html','DEMO会員'),('SYSTEM CHECK','接続・設定の読み取り確認','system-check.html','管理コード 1234・運用テストは実行不要'),('操作ガイド','役割別の使い方・確認順','demo-guide.html','操作案内')]
+          css='''\n/* YAKINIKU product R1.03P — product page only */
+          .ps-hero h1{font-size:clamp(2.1rem,4vw,3.5rem);line-height:1.2;letter-spacing:-.045em}
+          .ps-hero{padding:clamp(1.5rem,3.5vw,3.5rem) 0}
+          .ps-hero-preview .dpro-live-preview__placeholder{min-height:280px}
+          .yk-role-heading{margin:1.6rem 0 .6rem;color:#fff;font-size:1.35rem}
+          .yk-role-note{margin:.5rem 0 1rem;color:#f4e6dc;font-size:.94rem;line-height:1.7}
+          .yk-role-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem}
+          .yk-role-card{display:flex;flex-direction:column;gap:.35rem;min-width:0;padding:1rem;border:1px solid #e6d6ca;border-radius:.85rem;background:#fffdf9;color:#421c16;text-decoration:none;overflow-wrap:anywhere}
+          .yk-role-card strong{font-size:1rem;color:#421c16;line-height:1.4}.yk-role-card span{font-size:.86rem;color:#58423b}.yk-role-card small{font-size:.78rem;color:#1b6046;margin-top:auto;padding-top:.4rem;font-weight:700}.yk-role-card:hover,.yk-role-card:focus-visible{outline:2px solid #75e8b4;outline-offset:2px;background:#eff9f2}
+          .yk-hero-note{font-size:.87rem;color:#285640;line-height:1.6;margin:.75rem 0 0}.yk-hero-note a{font-weight:800;text-decoration:underline}
+          @media(max-width:980px){.yk-role-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+          @media(max-width:640px){.ps-hero h1{font-size:clamp(1.95rem,7.8vw,2.65rem)}.yk-role-card{padding:.8rem}.ps-hero-preview .dpro-live-preview__placeholder{min-height:230px}}
+          @media(max-width:360px){.yk-role-grid{grid-template-columns:1fr}}
+          '''
+          s=once(s,'</style></head>',css+'</style></head>')
+          s=once(s,'<h1 id="hero-title">日時予約と、順番受付を。<br>呼び出しから、着席へ。<br>卓回転まで、ひとつにつなげる。</h1>','<h1 id="hero-title">焼肉店の予約・順番受付。<br>着席から卓回転まで、<br>ひとつに。</h1>')
+          s=once(s,'<a class="dpro-button dpro-button--primary" href="#live">LIVE DEMO</a>',f'<a class="dpro-button dpro-button--primary" href="{owner}" target="_blank" rel="noopener">店舗管理DEMO（1234）</a><a class="dpro-button dpro-button--secondary" href="#live">役割別LIVE DEMO</a>')
+          a=s.index('<div class="ps-hero-preview"'); b=s.index('</section>',a)
+          preview=s[a:b]
+          preview=once(preview,'CUSTOMER / RESERVATION','OWNER / DASHBOARD')
+          assert preview.count(customer)==2
+          preview=preview.replace(customer,owner)
+          preview=once(preview,'お客様向け予約・順番受付','オーナーPC管理DEMO')
+          preview=once(preview,'初期表示では実画面を読み込みません。操作を試す時だけLIVE DEMOを起動します。','予約・日週月カレンダー・順番受付・テーブル管理・店舗設定を確認できます。')
+          preview=once(preview,'ボタンから実画面を確認','管理コード1234 ／ 閲覧・プレビュー用')
+          s=s[:a]+preview+s[b:]
+          a=s.index('id="live"'); b=s.index('</section>',a)
+          section=s[a:b]
+          section=once(section,'実際のデモ画面で、操作の流れをご確認いただけます。','オーナー・スタッフ・お客様の入口から業務の流れをご確認いただけます。公開DEMOは閲覧・プレビュー用です。')
+          section=once(section,'01 / CUSTOMER / RESERVATION','01 / OWNER / DASHBOARD')
+          section=once(section,'<h3>お客様向け予約・順番受付</h3>','<h3>店舗・オーナー管理DEMO</h3>')
+          section=once(section,'LIVE DEMOで日時予約・当日順番受付の入口を確認できます。','日・週・月の管理カレンダー、営業状況、顧客検索、店舗設定を確認できます。')
+          section=once(section,'<ul><li>日時予約</li><li>当日順番受付</li><li>待ち状況の確認</li></ul>','<ul><li>予約・順番受付・呼び出し</li><li>着席・会計・退店・清掃</li><li>営業分析・コース料金・店舗設定</li></ul><div class="ps-demo-code"><span>DEMO 管理コード</span><strong>1234</strong><small>閲覧・プレビュー用</small></div>')
+          assert section.count(customer)==3
+          section=section.replace(customer,owner)
+          section=once(section,'>別タブで開く</a>','>店舗管理DEMOを開く</a>')
+          section=once(section,'<h4>LIVE DEMO</h4>','<h4>店舗管理 LIVE DEMO</h4>')
+          cards=''.join(f'<a class="yk-role-card" href="{link(file)}" target="_blank" rel="noopener"><strong>{title}</strong><span>{detail}</span><small>{note}</small></a>' for title,detail,file,note in roles)
+          roleblock='<div id="yk-role-entries" data-yakiniku-product-r1="03P"><h3 class="yk-role-heading">体験したい業務を選ぶ</h3><p class="yk-role-note">公開DEMOは架空の店舗情報を使った閲覧・プレビュー用です。登録・変更・取消・デモ初期化などの実更新は行わないでください。商用本番の認証・LINE接続は契約後に個別設定します。</p><div class="yk-role-grid">'+cards+'</div></div>'
+          assert section.endswith('</article></div></div>')
+          section=section[:-len('</div>')]+roleblock+'</div>'
+          s=s[:a]+section+s[b:]
+          # Preserve existing pricing, feature, document and contact sections byte-for-byte.
+          for key in ['functions','connected','price','install','faq']:
+              pattern=r'<section\b[^>]*\bid="'+key+r'"[^>]*>.*?</section>'
+              before=re.search(pattern,old,re.S); after=re.search(pattern,s,re.S)
+              if not before or not after or before.group()!=after.group(): raise SystemExit('Unexpected change in '+key)
+          class Audit(HTMLParser):
+              def __init__(self): super().__init__(convert_charrefs=True); self.ids=[]; self.links=[]; self.preview=[]
+              def handle_starttag(self,tag,attrs):
+                  d=dict(attrs)
+                  if 'id' in d:self.ids.append(d['id'])
+                  if tag=='a' and 'href' in d:self.links.append(d['href'])
+                  if d.get('data-dpro-live-load'):self.preview.append((d['data-dpro-live-load'],d.get('data-src')))
+          a=Audit();a.feed(s)
+          assert len(a.ids)==len(set(a.ids)), 'duplicate IDs'
+          for _,_,file,_ in roles: assert link(file) in a.links
+          assert ('#hero-live-preview',owner) in a.preview and ('#live-primary',owner) in a.preview
+          assert len(re.findall(r'data-yakiniku-product-r1="03P"',s))==1
+          assert '5,500円' in s and '3,300円' in s
+          for url in ['https://lin.ee/YxJGXV6D','https://dpro-shop.com/','../flyer-yakiniku.html','../flyer-yakiniku.pdf']:
+              assert url in a.links, url
+          p.write_text(s,encoding='utf-8')
+          print('Product-only patch: role links 8/8, preview wiring 2/2, price/features/documents preserved')
+          PY_PATCH
+          # Check public static pages only. No API calls or writes.
+          python3 - <<'PY_LINKS'
+          from urllib.request import urlopen, Request
+          from time import sleep
+          base='https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/'
+          for p in ['owner.html','index.html','owner-ipad.html','reception.html','display.html','member.html','system-check.html','demo-guide.html']:
+              for attempt in range(3):
+                  try:
+                      with urlopen(Request(base+p+'?demo=1',headers={'User-Agent':'DPRO-ReadOnly-QA/1.0'}),timeout=15) as response:
+                          content=response.read(200000).decode('utf-8','replace')
+                          assert response.status==200 and '<html' in content.lower() and ('焼肉' in content or 'YAKINIKU' in content)
+                      print('Static link PASS:',p)
+                      break
+                  except Exception as e:
+                      if attempt==2:raise
+                      sleep(2)
+          PY_LINKS
+          git add -- "$path"
+          git diff --cached --check
+          test "$(git diff --cached --name-only)" = "$path"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'YAKINIKU product R1.03P role-based demo entrances'
+          git push origin HEAD:main
