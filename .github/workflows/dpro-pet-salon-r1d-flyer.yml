@@ -1,0 +1,171 @@
+name: PET SALON R1D-F flyer QR and A4 PDF QA
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/dpro-pet-salon-r1d-flyer.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: pet-salon-r1-demo
+  cancel-in-progress: false
+jobs:
+  verify-and-publish:
+    if: github.repository == 'dpromstk2000-lab/dpro-line-systems-site'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install print QA dependencies
+        run: |
+          python -m pip install playwright==1.51.0 qrcode==8.1 pillow beautifulsoup4 pymupdf zxing-cpp
+          python -m playwright install --with-deps chromium
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-noto-cjk
+      - name: Guard existing flyer and patch PET SALON only
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/pet-salon-flyer/qa"
+          cat > "$RUNNER_TEMP/pet-salon-flyer/patch.py" <<'PY_PATCH'
+          from pathlib import Path
+          import hashlib,sys,io,base64,re
+          import qrcode
+          from bs4 import BeautifulSoup
+          root=Path(sys.argv[1]); html=root/'flyer-pet-salon.html'; pdf=root/'flyer-pet-salon.pdf'
+          def blob(p):
+           b=p.read_bytes();return hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()
+          expected={html:'b927c555115a4d8402f9be78dd596cf49cee4d39',pdf:'9bbcbdf142fd9450c7f19655977a08c557e99e10',root/'systems/pet-salon.html':'9228b22370f051a33bbb0383f08d3b29420e0bfa',root/'systems/pet-salon-demo.html':'845b0e6dafdf1e8e6eb1dadc502c0fd1ecc797db'}
+          for p,v in expected.items():
+           if blob(p)!=v: raise SystemExit(f'SOURCE_CHANGED: {p.name}; stop without publishing')
+          s=html.read_text(); original=BeautifulSoup(s,'html.parser')
+          photo=original.select_one('.hero-photo img')['src']
+          assert original.select_one('.hero-photo img')['alt']=='ペットサロンで犬をトリミングするスタッフ'
+          urls=['https://lin.ee/YxJGXV6D','https://dpro-shop.com/','https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/pet-salon.html#live']
+          assert urls[0] in (root/'systems/pet-salon.html').read_text()
+          assert 'id="pet-r1d-highlights"' in (root/'systems/pet-salon.html').read_text()
+          def one(old,new):
+           global s
+           assert s.count(old)==1,(old[:100],s.count(old))
+           s=s.replace(old,new,1)
+          one('MASTER V2.0</title>','MASTER R1D-F</title>')
+          one('ペットサロン向け営業A4チラシ MASTER V2.0','ペットサロン向け営業A4チラシ R1D-F')
+          one('  <section class="ecosystem">','  <div class="r1d-demo-note"><strong>最新DEMOで体験</strong> 営業・休業設定12か月／予約期間2～6か月／日別受付件数・頭数／サイズ別メニュー料金<br><small>追加機能の商用環境への反映は契約前整備の対象です。</small></div>\n  <section class="ecosystem">')
+          one('予約・会員証など、ペットサロン向けDPROの操作感をその場で確認。','架空データの予約・会員証・店舗設定・料金管理を体験。')
+          # Move official URL to a full-width row, avoiding any overlap with the larger QR.
+          one('<div class="site-url-label">OFFICIAL WEB ADDRESS / PCから直接アクセス</div><div class="site-url">https://dpro-shop.com/</div></div>','</div>')
+          # Match the existing exact action cards without reserializing the rest of the page.
+          for typ,url in zip(['line','site','demo'],urls):
+           pattern=rf'<article class="action-card {typ}">([\s\S]*?)</article>'
+           m=re.search(pattern,s);assert m and len(re.findall(pattern,s))==1
+           inner=m.group(1);qr=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,box_size=10,border=4);qr.add_data(url);qr.make(fit=True)
+           buf=io.BytesIO();qr.make_image(fill_color='black',back_color='white').save(buf,format='PNG');data='data:image/png;base64,'+base64.b64encode(buf.getvalue()).decode()
+           inner,n=re.subn(r'(<img src=")[^"]+(" alt=")',lambda x:x[1]+data+x[2],inner);assert n==1
+           if typ=='site':inner+='\n        <div class="site-url">https://dpro-shop.com/</div>\n      '
+           # Card is a real link; no JS needed. Keep printed link annotations.
+           new=f'<a class="action-card {typ}" href="{url}" target="_blank" rel="noopener noreferrer">{inner}</a>'
+           s=s[:m.start()]+new+s[m.end():]
+          css='''
+          /* PET SALON R1D-F: scoped A4 print and QR readability */
+          .hero{height:72mm}.hero-copy{padding-top:7mm}.eyebrow{margin-top:3.6mm}.pillrow{margin-top:2mm}
+          .r1d-demo-note{margin-top:1.5mm;border:1px solid #bfead8;border-radius:1.6mm;background:#f3fbf7;padding:1mm 2mm;font-size:2.02mm;line-height:1.25;color:#123c31;font-weight:700}
+          .r1d-demo-note strong{color:#0c7557;margin-right:2mm}.r1d-demo-note small{font-size:1.75mm;font-weight:650;color:#315c50}
+          .cost-check{padding-top:2.2mm;padding-bottom:2.2mm}.price{padding-top:2.5mm;padding-bottom:2.5mm}
+          .contact-head{margin-bottom:1.3mm}.action-grid{grid-template-columns:.95fr 1.10fr .95fr;gap:1.8mm}
+          a.action-card{color:inherit;text-decoration:none;grid-template-columns:minmax(0,1fr) 25.2mm;gap:.7mm 1.2mm;padding:1.4mm 1.6mm;min-height:37mm;align-content:center;overflow:visible}
+          a.action-card:focus-visible{outline:2px solid #0c8c64;outline-offset:2px}
+          .action-copy{min-width:0}.action-card h4{font-size:2.8mm}.action-card p{font-size:1.72mm;line-height:1.30}.action-kicker{font-size:1.5mm;letter-spacing:0;gap:.7mm}.action-num{width:4.4mm;height:4.4mm}.action-note{font-size:1.4mm;letter-spacing:0;padding-top:1mm}
+          .action-qr img{width:25.2mm;height:25.2mm;margin:0 auto .5mm;image-rendering:pixelated;background:white}.action-qr .qlabel{font-size:2.0mm}.action-qr .qmini{font-size:1.34mm;letter-spacing:0}
+          .action-card.site .site-url{grid-column:1/-1;text-align:center;align-self:end;margin:0;font-size:3.9mm;line-height:1.05;padding:.8mm 1mm;letter-spacing:-.035em;white-space:nowrap}
+          @media print{a.action-card{break-inside:avoid}.r1d-demo-note{break-inside:avoid}}
+          '''
+          one('</style>',css+'\n</style>')
+          updated=BeautifulSoup(s,'html.parser');assert updated.select_one('.hero-photo img')['src']==photo
+          assert len(updated.select('.feature-grid .feature'))==6
+          for price in ['5,500円','3,300円','1,100円']: assert price in updated.select_one('.price').get_text()
+          assert [a['href'] for a in updated.select('a.action-card')]==urls
+          html.write_text(s);print('PASS guarded flyer patch, original photo and approved prices preserved')
+          PY_PATCH
+          python "$RUNNER_TEMP/pet-salon-flyer/patch.py" "$GITHUB_WORKSPACE"
+      - name: Verify screen QR and render PDF before publication
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/pet-salon-flyer/qa.py" <<'PY_QA'
+          from pathlib import Path
+          import sys,os,json,io,re
+          from playwright.sync_api import sync_playwright
+          from PIL import Image
+          import fitz,zxingcpp
+          root=Path(sys.argv[1]);out=Path(sys.argv[2]);out.mkdir(parents=True,exist_ok=True)
+          checks=[]
+          def ok(condition,label):
+           if not condition: raise AssertionError(label)
+           checks.append(label);print('PASS',label,flush=True)
+          urls=['https://lin.ee/YxJGXV6D','https://dpro-shop.com/','https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/pet-salon.html#live']
+          def decode(b):
+           return {x.text for x in zxingcpp.read_barcodes(Image.open(io.BytesIO(b)).convert('RGB'))}
+          try:
+           with sync_playwright() as p:
+            browser=p.chromium.launch(headless=True,args=['--no-sandbox']);page=browser.new_page(viewport={'width':1200,'height':1400},device_scale_factor=2)
+            errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+            page.goto((root/'flyer-pet-salon.html').as_uri());page.evaluate('document.fonts.ready');page.wait_for_function("Array.from(document.images).every(i=>i.complete && i.naturalWidth>0)")
+            ok(page.locator('.feature').count()==6,'six features')
+            ok(page.locator('.hero-photo img').evaluate('(i)=>i.naturalWidth>0'),'original photo loaded')
+            ok('5,500円' in page.locator('.price').inner_text(),'approved monthly price')
+            ok('商用環境への反映は契約前整備' in page.locator('.r1d-demo-note').inner_text(),'commercial boundary')
+            ok(page.locator('.toolbar button').first.inner_text()=='A4で印刷 / PDF保存','print button')
+            for i,url in enumerate(urls):
+             card=page.locator('a.action-card').nth(i);img=card.locator('img');ok(card.get_attribute('href')==url,f'card link {i+1}')
+             ok(url in decode(img.screenshot()),f'screen QR {i+1} decoded');ok(img.bounding_box()['width']>=94.4,f'screen QR {i+1} size')
+            page.locator('.sheet').screenshot(path=str(out/'flyer-screen.png'))
+            page.emulate_media(media='print');page.set_viewport_size({'width':794,'height':1123});page.evaluate('document.fonts.ready')
+            rects=page.evaluate('''()=>{const r=s=>document.querySelector(s).getBoundingClientRect().toJSON();return {sheet:r('.sheet'),hero:r('.hero'),copy:r('.hero-copy'),pill:r('.pillrow'),main:r('.main'),contact:r('.contact'),footer:r('.footer'),url:r('.site-url'),cards:[...document.querySelectorAll('.action-card')].map(e=>e.getBoundingClientRect().toJSON()),qrs:[...document.querySelectorAll('.action-qr img')].map(e=>e.getBoundingClientRect().toJSON()),urlFit:document.querySelector('.site-url').scrollWidth<=document.querySelector('.site-url').clientWidth+1,overflow:[...document.querySelectorAll('.feature,.action-copy,.management-panel,.strength,.cost-item,.price-message')].filter(e=>e.scrollWidth>e.clientWidth+3||e.scrollHeight>e.clientHeight+3).map(e=>e.className)}}''')
+            (out/'layout.json').write_text(json.dumps(rects,indent=2))
+            ok(rects['pill']['bottom']<=rects['hero']['bottom']+1,'hero content fits')
+            ok(rects['contact']['bottom']<=rects['footer']['top']+1,'contact above footer')
+            ok(rects['urlFit'],'official URL fits')
+            ok(not rects['overflow'],f'no selected content overflow {rects["overflow"]}')
+            for i,r in enumerate(rects['qrs']):
+             ok(r['width']*25.4/96>=23.5,f'printed QR {i+1} approx 24mm')
+             c=rects['cards'][i];ok(r['left']>=c['left'] and r['right']<=c['right']+1 and r['bottom']<=c['bottom']+1,f'QR {i+1} inside card')
+            ok(rects['url']['top']>=rects['qrs'][1]['bottom']-1,'official URL does not overlap QR')
+            pdf=out/'flyer-pet-salon.pdf';page.pdf(path=str(pdf),format='A4',prefer_css_page_size=True,print_background=True,margin={'top':'0','bottom':'0','left':'0','right':'0'})
+            ok(not errors,'no JavaScript errors');browser.close()
+           with fitz.open(pdf) as doc:
+            ok(len(doc)==1,'one PDF page');pg=doc[0];ok(abs(pg.rect.width-595.28)<3 and abs(pg.rect.height-841.89)<3,'A4 dimensions')
+            txt=pg.get_text().replace(' ','').replace('\n','');ok('5,500円' in txt,'PDF price text');ok('https://dpro-shop.com/' in txt,'PDF full official URL');ok('R1D-F' in txt,'PDF footer')
+            pg.get_pixmap(matrix=fitz.Matrix(2,2),alpha=False).save(str(out/'flyer-print.png'))
+            links={a.get('uri') for a in pg.get_links()};ok(set(urls).issubset(links),'PDF clickable card destinations')
+            for i,(r,url) in enumerate(zip(rects['qrs'],urls)):
+             clip=fitz.Rect(r['left']*.75-1,r['top']*.75-1,r['right']*.75+1,r['bottom']*.75+1)&pg.rect
+             pix=pg.get_pixmap(matrix=fitz.Matrix(5,5),clip=clip,alpha=False);b=pix.tobytes('png');(out/f'print-qr-{i+1}.png').write_bytes(b)
+             ok(url in decode(b),f'print PDF QR {i+1} decoded')
+           (root/'flyer-pet-salon.pdf').write_bytes(pdf.read_bytes())
+          finally:
+           (out/'qa.json').write_text(json.dumps({'count':len(checks),'passed':checks},indent=2,ensure_ascii=False));print('CHECKS PASSED',len(checks))
+          PY_QA
+          python "$RUNNER_TEMP/pet-salon-flyer/qa.py" "$GITHUB_WORKSPACE" "$RUNNER_TEMP/pet-salon-flyer/qa"
+      - name: Commit only verified PET SALON flyer HTML and PDF
+        run: |
+          set -euo pipefail
+          git add flyer-pet-salon.html flyer-pet-salon.pdf
+          test "$(git diff --cached --name-only | sort)" = "$(printf '%s\n' flyer-pet-salon.html flyer-pet-salon.pdf | sort)"
+          git diff --cached --check
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git commit -m "PET SALON R1D-F: readable QR cards and verified A4 flyer PDF"
+          git push origin HEAD:main
+      - name: QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pet-salon-r1d-flyer-qa
+          path: ${{ runner.temp }}/pet-salon-flyer/qa/
+          if-no-files-found: warn
+      - name: Request Pages build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST repos/${{ github.repository }}/pages/builds
