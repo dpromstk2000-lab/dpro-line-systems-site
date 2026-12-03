@@ -1,0 +1,144 @@
+name: DPRO BTYPE R1.02 product flyer
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dpro-btype-r1-02-product-flyer.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: dpro-btype-r1-02-product-flyer
+  cancel-in-progress: false
+jobs:
+  apply:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Target-only patch and verify before publishing
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          git checkout --detach origin/main
+          python -m pip install qrcode pillow playwright opencv-python-headless pymupdf
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-noto-cjk
+          python -m playwright install --with-deps chromium
+          cat > /tmp/btype_product.py <<'PYCODE'
+          from pathlib import Path
+          from urllib.request import urlopen, Request
+          import subprocess, re, time, io, base64, qrcode, cv2, numpy as np, fitz
+          from playwright.sync_api import sync_playwright
+          from html.parser import HTMLParser
+          ROOT='https://dpromstk2000-lab.github.io/dpro-btype-line-liff/'
+          DEMO=ROOT+'owner-demo.html'
+          NOTICE='管理コード1234。ログイン後に管理者・職員・利用者を切り替えられます。架空データ専用の模擬操作です。本番API・LINE・実際の工賃支払には接続しません。再読み込み・ログアウトで初期化されます。'
+          paths={'systems/btype.html':'fd3453f181bf15fefcb331568ccfd62f88be2c6b','systems/btype.html.txt':'fd3453f181bf15fefcb331568ccfd62f88be2c6b','lp-btype.html':'ed569070d67de4f2fff966f6eb6d71c4516157d2','flyer-btype.html':'ec72fe5733ed455162f07496e192919f2b662567','flyer-btype.pdf':'75449c33c6cc83cab6e551ee7e2e02158983f980'}
+          for p,sha in paths.items():
+              assert subprocess.check_output(['git','hash-object',p],text=True).strip()==sha,'Target changed, stop: '+p
+          for i in range(8):
+              try:
+                  with urlopen(Request(DEMO+'?v=BTYPE-R101',headers={'Cache-Control':'no-cache'}),timeout=20) as r:
+                      s=r.read().decode();assert r.status==200 and "connect-src 'none'" in s and 'roleStaff' in s and 'roleMember' in s and '1234' in s
+                  break
+              except Exception as e:
+                  print('Public DEMO check',i+1,type(e).__name__,flush=True)
+                  if i==7: raise
+                  time.sleep(15)
+          print('PASS public independent DEMO')
+          def one(s,a,b):
+              assert s.count(a)==1,(a[:100],s.count(a));return s.replace(a,b)
+          class P(HTMLParser):
+              def __init__(self): super().__init__();self.img=[];self.ids=[];self.links=[]
+              def handle_starttag(self,t,a):
+                  d=dict(a)
+                  if t=='img':self.img.append((d.get('alt'),d.get('src')))
+                  if 'id' in d:self.ids.append(d['id'])
+                  self.links.extend(d[k] for k in ['href','src','data-src','data-demo'] if k in d)
+          def parse(s):p=P();p.feed(s);return p
+          for f in ['systems/btype.html','systems/btype.html.txt']:
+              p=Path(f);o=p.read_text();s=o
+              assert s.count(ROOT+'"')==5
+              s=s.replace(ROOT+'"',DEMO+'"')
+              s=one(s,'実際のデモ画面で、操作の流れをご確認いただけます。',NOTICE)
+              s=one(s,'>別タブで開く</a>','>公開操作DEMO（1234）</a>')
+              s=one(s,'ボタンから実画面を確認','コード1234で操作体験')
+              s=s.replace('ボタンを押すと、実際のデモ画面を操作できます。','コード1234で架空データの操作を体験できます。')
+              s=s.replace('>実画面を開く</button>','>公開操作DEMOを開く</button>')
+              a,b=parse(o),parse(s);assert a.img==b.img and a.ids==b.ids and o.count('5,500円')==s.count('5,500円');assert b.links.count(DEMO)==5;p.write_text(s)
+          p=Path('lp-btype.html');o=p.read_text();s=o
+          s,n=re.subn(r'<div class="demo-toolbar" role="tablist" aria-label="実画面切替">.*?</div>',f'<div class="demo-toolbar" role="tablist" aria-label="公開操作DEMO"><button class="demo-tab active" type="button" data-demo="{DEMO}" data-title="公開操作DEMO">管理者・職員・利用者を体験</button></div>',s,flags=re.S);assert n==1
+          s,n=re.subn(re.escape(ROOT)+r'owner\.html\?demo=1&amp;auto=1&amp;v=BTYPE-7-R2',DEMO,s);assert n==2
+          s=one(s,'<strong id="demoTitle">オーナーPC</strong>','<strong id="demoTitle">公開操作DEMO</strong>')
+          s=one(s,'DPRO 就労継続支援B型 オーナーPC実画面','DPRO 就労継続支援B型 公開操作DEMO')
+          s=one(s,'選択中の画面を別タブで開く','公開操作DEMOを別タブで開く')
+          s=one(s,f'<a class="btn btn-secondary" href="{ROOT}system-check.html?v=BTYPE-8" target="_blank" rel="noopener">system-checkを見る</a>','')
+          s,n=re.subn(r'<p class="demo-note">.*?</p>',f'<p class="demo-note">{NOTICE} 操作ガイドはDEMO内の左メニューにあります。本番の全業務を再現するものではありません。</p>',s,flags=re.S);assert n==1
+          s=one(s,'以下はDPRO 就労継続支援B型の現行GitHub Pagesで公開されている実画面です。別システムの画面や合成画像は使用していません。',NOTICE)
+          a,b=parse(o),parse(s);assert a.img==b.img and a.ids==b.ids and o.count('5,500円')==s.count('5,500円');assert all(not l.startswith(ROOT) or l==DEMO for l in b.links);p.write_text(s)
+          # Flyer: preserve all existing photographs, pricing and feature descriptions.
+          f=Path('flyer-btype.html');o=f.read_text();s=o
+          urls=['https://lin.ee/YxJGXV6D','https://dpro-shop.com/',DEMO]
+          def qr(url):
+              q=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,box_size=10,border=4);q.add_data(url);q.make(fit=True);b=io.BytesIO();q.make_image(fill_color='black',back_color='white').save(b,format='PNG');return 'data:image/png;base64,'+base64.b64encode(b.getvalue()).decode()
+          for alt,u in zip(['LINE相談QR','DPRO SHOP QR','BTYPE LIVE DEMO QR'],urls):
+              s,n=re.subn(r'(<img alt="'+re.escape(alt)+r'" src=")[^"]+("\s*/?>)',lambda m:m[1]+qr(u)+m[2],s);assert n==1,alt
+          s=one(s,'dpromstk2000-lab.github.io/<br/>dpro-btype-line-liff/','公開操作DEMO・コード1234')
+          s=one(s,'利用相談から役割別画面まで体験。','架空データで管理者・職員・利用者の操作体験。')
+          for cls,url in zip(['line','site','demo'],urls):
+              s=one(s,f'<article class="action-card {cls}">',f'<article class="action-card {cls}" role="link" tabindex="0" data-link="{url}" onclick="window.open(this.dataset.link,\'_blank\',\'noopener\')" onkeydown="if(event.key===\'Enter\')this.click()">')
+          s=one(s,'<div class="site-url">https://dpro-shop.com/</div></div>','</div><div class="site-url">https://dpro-shop.com/</div>')
+          base=''' .action-card{grid-template-columns:minmax(0,1fr) 24mm;min-height:33mm;padding:1.4mm;gap:1mm;cursor:pointer}.action-card h4{white-space:normal;font-size:2.5mm}.action-qr img{width:24mm;height:24mm;image-rendering:pixelated}.action-card.site>.site-url{grid-column:1/-1;grid-row:2;position:static;font-size:3.7mm;text-align:center;margin:0;padding:1mm;white-space:nowrap}.action-card.site>.action-qr{grid-column:2;grid-row:1}.action-card.site>.action-copy{grid-column:1;grid-row:1}.site-url-label{display:none}.hero-copy{padding:5mm 6mm 3mm 10mm}.eyebrow{margin-top:3mm}.pillrow{margin-top:1.7mm}.main{padding-top:3.5mm}.feature{min-height:21mm;padding:1.8mm 2.3mm}.ecosystem{padding:2.4mm 3mm}.cost-check,.price{padding:1.9mm 3mm}.contact-head{margin-bottom:1mm}'''
+          qa=Path('/tmp/btype-flyer-qa');qa.mkdir(exist_ok=True)
+          def decode(im):return cv2.QRCodeDetector().detectAndDecode(im)[0]
+          with sync_playwright() as pw:
+              b=pw.chromium.launch(args=['--no-sandbox']);page=b.new_page(viewport={'width':1200,'height':1300},device_scale_factor=2)
+              def measure():
+                  return page.evaluate('''() => {const r=s=>document.querySelector(s).getBoundingClientRect();return {gap:r('.footer').top-r('.contact').bottom,hero:r('.hero').bottom-r('.pillrow').bottom,url:document.querySelector('.site-url').scrollWidth<=document.querySelector('.site-url').clientWidth+1,cards:[...document.querySelectorAll('.action-card')].every(e=>e.scrollWidth<=e.clientWidth+2&&e.scrollHeight<=e.clientHeight+2),qr:[...document.querySelectorAll('.action-qr img')].map(e=>e.getBoundingClientRect().width/r('.sheet').width*210)}}''')
+              def good(m):return m['gap']>=8 and m['hero']>=2 and m['url'] and m['cards'] and all(abs(x-24)<.3 for x in m['qr'])
+              for height in (72,70,68,66,64):
+                  css=base+f'.hero{{height:{height}mm}}'
+                  candidate=one(s,'</head>','<style id="btype-r102-flyer">'+css+'</style></head>');f.write_text(candidate)
+                  page.emulate_media(media='screen');page.goto(f.resolve().as_uri());page.evaluate('document.fonts.ready');screen=measure()
+                  page.emulate_media(media='print');page.evaluate('document.fonts.ready');printed=measure();print('geometry',height,screen,printed,flush=True)
+                  if good(screen) and good(printed):break
+              else:raise AssertionError('Flyer geometry did not pass')
+              assert parse(o).img[0]==parse(candidate).img[0] and o.count('5,500')==candidate.count('5,500')
+              page.emulate_media(media='screen');page.goto(f.resolve().as_uri());page.evaluate('document.fonts.ready')
+              imgs=page.locator('.action-qr img');assert imgs.count()==3
+              for i,u in enumerate(urls):
+                  raw=imgs.nth(i).screenshot(path=str(qa/f'qr-{i}.png'));assert decode(cv2.imdecode(np.frombuffer(raw,np.uint8),cv2.IMREAD_COLOR))==u,('screen QR',i)
+              assert page.locator('.hero-photo img').evaluate('(e)=>e.complete&&e.naturalWidth>0')
+              page.locator('.sheet').screenshot(path=str(qa/'screen.png'))
+              page.emulate_media(media='print');page.evaluate('window.scrollTo(0,0)');page.evaluate('document.fonts.ready');rects=[imgs.nth(i).bounding_box() for i in range(3)]
+              page.pdf(path='flyer-btype.pdf',prefer_css_page_size=True,print_background=True,margin={'top':'0','bottom':'0','left':'0','right':'0'});b.close()
+          with fitz.open('flyer-btype.pdf') as doc:
+              assert len(doc)==1 and abs(doc[0].rect.width-595.28)<3 and abs(doc[0].rect.height-841.89)<3
+              doc[0].get_pixmap(matrix=fitz.Matrix(3,3),alpha=False).save(str(qa/'print.png'))
+              im=cv2.imread(str(qa/'print.png'));h,w=im.shape[:2]
+              for i,u in enumerate(urls):
+                  r=rects[i];x=(r['x']+r['width']/2)*.75*3;y=(r['y']+r['height']/2)*.75*3;rad=r['width']*.75*3*.8
+                  crop=im[max(0,int(y-rad)):min(h,int(y+rad)),max(0,int(x-rad)):min(w,int(x+rad))];value=decode(crop) if crop.size else ''
+                  if value!=u:
+                      ok,vals,_,_=cv2.QRCodeDetector().detectAndDecodeMulti(im[int(h*.60):,:]);assert ok and u in vals,('PDF QR',i)
+          print('PASS 3/3 screen QR, 3/3 PDF QR, one A4 page, existing photo and price')
+          PYCODE
+          python /tmp/btype_product.py
+          git add -- systems/btype.html systems/btype.html.txt lp-btype.html flyer-btype.html flyer-btype.pdf
+          git diff --cached --check
+          test "$(git diff --cached --name-only | sort | tr '\n' ' ')" = 'flyer-btype.html flyer-btype.pdf lp-btype.html systems/btype.html systems/btype.html.txt '
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'BTYPE R1.02: isolated DEMO product links and QR flyer'
+          git push origin HEAD:main
+      - name: Upload QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: btype-r102-flyer-qa
+          path: /tmp/btype-flyer-qa/
+          if-no-files-found: ignore
+          retention-days: 7
