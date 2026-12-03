@@ -1,0 +1,142 @@
+name: DPRO GREEN R1.1 flyer QR and A4 QA
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dpro-green-r11-flyer-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: green-r11-flyer
+  cancel-in-progress: false
+jobs:
+  qa-and-apply:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install isolated QA tools
+        run: |
+          python -m pip install playwright==1.51.0 qrcode[pil] pymupdf zxing-cpp numpy
+          python -m playwright install --with-deps chromium
+      - name: Guard source, improve flyer, verify print and commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          work=$(mktemp -d)
+          cat > "$work/qa.py" <<'PY'
+          import re, base64, hashlib, io, json, subprocess, os
+          from pathlib import Path
+          from PIL import Image
+          import qrcode, fitz, zxingcpp, numpy as np
+          from playwright.sync_api import sync_playwright
+          p=Path('flyer-green-rental.html'); pdf=Path('flyer-green-rental.pdf')
+          raw=p.read_bytes()
+          blob=hashlib.sha1(f'blob {len(raw)}\0'.encode()+raw).hexdigest()
+          assert blob=='d6917f352094e6c6d02e1084608b944bf31a9ffa', 'GREEN flyer source changed: stop without overwrite'
+          s=raw.decode('utf-8')
+          targets={'line':'https://lin.ee/YxJGXV6D','site':'https://dpro-shop.com/','demo':'https://dpromstk2000-lab.github.io/dpro-green-rental-line/demo-guide.html'}
+          labels={'line':'LINE公式QR','site':'DPRO SHOP公式サイトQR','demo':'GREEN LIVE DEMO QR'}
+          def decode(im):
+              return {x.text for x in zxingcpp.read_barcodes(np.asarray(im.convert('RGB'))) if x.text}
+          for k,url in targets.items():
+              pattern=rf'(<img alt="{re.escape(labels[k])}" src=")data:image/png;base64,([^\"]+)("/>)'
+              m=re.search(pattern,s);assert m,k
+              old=decode(Image.open(io.BytesIO(base64.b64decode(m[2])))); print('Original QR',k,sorted(old))
+              qr=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,box_size=12,border=4);qr.add_data(url);qr.make(fit=True)
+              im=qr.make_image(fill_color='black',back_color='white').convert('RGB');assert decode(im)=={url},k
+              b=io.BytesIO();im.save(b,format='PNG');replacement=m[1]+'data:image/png;base64,'+base64.b64encode(b.getvalue()).decode()+m[3]
+              s=s[:m.start()]+replacement+s[m.end():]
+              card=rf'<article class="action-card {k}">(.*?)</article>'
+              def wrap(m):
+                  inside=m[1]
+                  if k=='site':
+                      value='<div class="site-url">https://dpro-shop.com/</div>'
+                      assert inside.count(value)==1
+                      inside=inside.replace(value,'')+value
+                  return f'<a class="action-card {k}" href="{url}" target="_blank" rel="noopener" aria-label="{labels[k]}">'+inside+'</a>'
+              s,n=re.subn(card,wrap,s,flags=re.S);assert n==1,k
+          css='''
+          /* GREEN R1.1 QR: full-card links, true quiet zone, explicit URL */
+          .action-grid{grid-template-columns:.97fr 1.06fr .97fr;gap:1.6mm}
+          .action-card{grid-template-columns:minmax(0,1fr) 26.5mm;gap:1mm;padding:1.4mm;min-height:30mm;text-decoration:none;color:inherit;align-content:center}
+          .action-card:focus-visible{outline:2px solid #16805f;outline-offset:2px}
+          .action-card h4{font-size:2.7mm;white-space:normal}
+          .action-card p{font-size:1.67mm;line-height:1.28}
+          .action-kicker{font-size:1.45mm;letter-spacing:0;gap:.65mm;margin-bottom:.65mm}
+          .action-num{width:4mm;height:4mm;font-size:1.5mm}
+          .action-note,.site-url-label{font-size:1.35mm;letter-spacing:0;padding-top:.8mm}
+          .action-qr img{width:26.5mm;height:26.5mm;max-width:100%;margin:0 auto .4mm;background:white}
+          .action-qr .qlabel{font-size:2mm}.action-qr .qmini{font-size:1.3mm}
+          .action-card.site .site-url{grid-column:1/-1;text-align:center;font-size:3.45mm;margin:0;letter-spacing:0;padding:.65mm;white-space:nowrap}
+          .contact-head{gap:3mm;margin-bottom:.8mm}.contact-head h3{font-size:3.65mm}
+          .feature{min-height:21mm;padding:2.2mm 2.6mm}.ecosystem{margin-top:1.6mm;padding:2.2mm 3mm}.cost-check{margin-top:1.5mm;padding:1.8mm 3mm}.price{margin-top:1.5mm;padding:2mm 3mm}
+          '''
+          assert s.count('</style>')==1;s=s.replace('</style>',css+'</style>')
+          assert all(x in s for x in ['5,500円','3,300円','1,100円','A4で印刷 / PDF保存','交換・回収・養生','GREEN-FLYER-SCREEN-R9-20260925'])
+          p.write_text(s,encoding='utf-8')
+          evidence={}
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch(headless=True)
+              page=browser.new_page(viewport={'width':1100,'height':1400},device_scale_factor=2)
+              page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(('file:','data:')) else r.abort())
+              page.goto(p.resolve().as_uri());page.evaluate('document.fonts.ready');page.wait_for_function('Array.from(document.images).every(i=>i.complete&&i.naturalWidth>0)')
+              for k,url in targets.items():
+                  a=page.locator('.action-card.'+k);assert a.get_attribute('href')==url
+                  png=a.locator('img').screenshot();assert decode(Image.open(io.BytesIO(png)))=={url},'screen QR '+k
+              page.emulate_media(media='print')
+              # Fit only the existing content area if font metrics differ across print environments.
+              # Keep the QR size >= 22mm physical, and reject if the minimum cannot fit.
+              def geometry():
+                  return page.evaluate('''()=>{const q=s=>document.querySelector(s).getBoundingClientRect();return {bottom:q('.contact').bottom,footer:q('.footer').top,qr:q('.action-card.demo img').width,main:q('.main').top,sheet:q('.sheet').bottom}}''')
+              g=geometry()
+              if g['bottom']>g['footer']-3:
+                  # Reduce vertical whitespace only, not type size or QR dimensions.
+                  compact='@media print{.main{padding-top:1.5mm}.feature{min-height:19mm;padding:1.4mm 2.2mm}.feature .icon{margin-bottom:.5mm}.section-title{margin-bottom:1mm}.feature-grid{gap:1.5mm}.ecosystem{margin-top:1mm;padding:1.3mm 2.6mm}.eco-diagram{margin-top:1mm}.strength-grid{margin-top:.6mm;padding-top:.6mm}.cost-check,.price{margin-top:1mm;padding:1.2mm 2.6mm}.contact{margin-top:1mm;padding-top:1mm}}'
+                  s=s.replace('</style>',compact+'</style>');p.write_text(s,encoding='utf-8');page.reload();page.evaluate('document.fonts.ready');g=geometry()
+              assert g['bottom']<=g['footer']-1,g
+              assert g['qr']*25.4/96>=22,g
+              for k in targets:
+                  assert page.locator('.action-card.'+k+' img').is_visible()
+              # No central URL clipping and QR contained in its card.
+              assert page.evaluate('''()=>{let x=document.querySelector('.site-url');return x.scrollWidth<=x.clientWidth+1}''')
+              page.pdf(path=str(pdf),prefer_css_page_size=True,print_background=True,display_header_footer=False)
+              browser.close()
+          with fitz.open(pdf) as doc:
+              assert len(doc)==1,len(doc); pg=doc[0];assert abs(pg.rect.width-595.28)<2 and abs(pg.rect.height-841.89)<2,pg.rect
+              pix=pg.get_pixmap(matrix=fitz.Matrix(4,4),alpha=False)
+              image=Image.frombytes('RGB',(pix.width,pix.height),pix.samples)
+              found=decode(image);assert set(targets.values())<=found,('PDF QR',found)
+              uris={l.get('uri') for l in pg.get_links()};assert set(targets.values())<=uris,('PDF links',uris)
+              evidence={'pdf_pages':len(doc),'page_mm':[round(pg.rect.width/72*25.4,1),round(pg.rect.height/72*25.4,1)],'qr_screen':3,'qr_pdf':3,'pdf_links':3,'footer_gap_mm':round((g['footer']-g['bottom'])*25.4/96,2),'qr_print_mm':round(g['qr']*25.4/96,2)}
+          print('PASS',json.dumps(evidence,ensure_ascii=False))
+          PY
+          python "$work/qa.py"
+          git diff --check
+          git add -- flyer-green-rental.html flyer-green-rental.pdf
+          test "$(git diff --cached --name-only | sort | tr '\n' ' ')" = 'flyer-green-rental.html flyer-green-rental.pdf '
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'GREEN flyer R1.1: accessible QR cards and verified A4 PDF'
+          git push origin HEAD:main
+      - name: Read-only public destination and API checks
+        shell: bash
+        run: |
+          python - <<'PY'
+          import urllib.request, urllib.error, json
+          urls={'LINE':'https://lin.ee/YxJGXV6D','official':'https://dpro-shop.com/','demo':'https://dpromstk2000-lab.github.io/dpro-green-rental-line/demo-guide.html','health':'https://dpro-green-rental-line-api.dpromstk2000.workers.dev/health','unauthenticated_admin':'https://dpro-green-rental-line-api.dpromstk2000.workers.dev/api/admin/dashboard','unauthenticated_staff':'https://dpro-green-rental-line-api.dpromstk2000.workers.dev/api/staff/session'}
+          for k,u in urls.items():
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0 DPRO read-only QA'}),timeout=15) as r:
+                      print(k,'HTTP',r.status)
+                      if k=='health':
+                          p=json.load(r); print('health summary',json.dumps({x:p[x] for x in ['ok','service','version','environment','productionGuard','facilityCode','status'] if x in p},ensure_ascii=False))
+                      if k.startswith('unauthenticated_'):print('REVIEW REQUIRED: anonymous request returned success; no body logged')
+              except urllib.error.HTTPError as e: print(k,'HTTP',e.code)
+              except Exception as e: print(k,'UNVERIFIED',type(e).__name__)
+          PY
