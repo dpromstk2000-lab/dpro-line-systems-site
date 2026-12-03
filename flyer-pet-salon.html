@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DPRO PET SALON A4 FLYER MASTER V2.0</title>
+<title>DPRO PET SALON A4 FLYER MASTER R1D-F2</title>
 <style>
 :root{--ink:#0b211b;--deep:#071a15;--deep2:#0d3026;--mint:#18c98a;--mint2:#e5f8f0;--paper:#fff;--soft:#f4f7f5;--line:#d9e5df;--muted:#5f716a;--warm:#f7f3eb;--gold:#b4873d}
 *{box-sizing:border-box}
@@ -95,6 +95,33 @@ h1{margin:2.4mm 0 2.3mm;font-size:8.25mm;line-height:1.12;letter-spacing:-.04em}
     transform-origin:top left!important; }
 }
 
+
+/* PET SALON R1D-F2: scoped A4 print and QR readability */
+.hero{height:72mm}.hero-copy{padding-top:7mm}.eyebrow{margin-top:3.6mm}.pillrow{margin-top:2mm}
+.r1d-demo-note{margin-top:1.5mm;border:1px solid #bfead8;border-radius:1.6mm;background:#f3fbf7;padding:1mm 2mm;font-size:2.02mm;line-height:1.25;color:#123c31;font-weight:700}
+.r1d-demo-note strong{color:#0c7557;margin-right:2mm}.r1d-demo-note small{font-size:1.75mm;font-weight:650;color:#315c50}
+.cost-check{padding-top:2.2mm;padding-bottom:2.2mm}.price{padding-top:2.5mm;padding-bottom:2.5mm}
+.contact-head{margin-bottom:1.3mm}.action-grid{grid-template-columns:.95fr 1.10fr .95fr;gap:1.8mm}
+a.action-card{color:inherit;text-decoration:none;grid-template-columns:minmax(0,1fr) 25.2mm;gap:.7mm 1.2mm;padding:1.4mm 1.6mm;min-height:37mm;align-content:center;overflow:visible}
+a.action-card:focus-visible{outline:2px solid #0c8c64;outline-offset:2px}
+.action-copy{min-width:0}.action-card h4{font-size:2.8mm}.action-card p{font-size:1.72mm;line-height:1.30}.action-kicker{font-size:1.5mm;letter-spacing:0;gap:.7mm}.action-num{width:4.4mm;height:4.4mm}.action-note{font-size:1.4mm;letter-spacing:0;padding-top:1mm}
+.action-qr img{width:25.2mm;height:25.2mm;margin:0 auto .5mm;image-rendering:pixelated;background:white}.action-qr .qlabel{font-size:2.0mm}.action-qr .qmini{font-size:1.34mm;letter-spacing:0}
+.action-card.site .site-url{grid-column:1/-1;text-align:center;align-self:end;margin:0;font-size:3.9mm;line-height:1.05;padding:.8mm 1mm;letter-spacing:-.035em;white-space:nowrap}
+/* R1D-F2: remove overflowing decoration; allocate enough room to all three management columns. */
+.eco-diagram{grid-template-columns:42mm 5mm 30mm 5mm minmax(0,1fr);gap:1.3mm}
+.channels,.hub,.management-panel,.management-items,.management-item,.management-head{min-width:0}
+.channel{min-width:0;padding:1.7mm 1.4mm}.channel strong,.channel small{white-space:normal;overflow-wrap:anywhere}
+.management-panel{padding:1.4mm 1.5mm;gap:1mm;grid-template-rows:auto minmax(0,1fr)}
+.management-panel:after{content:none;display:none}
+.management-head{gap:.8mm;flex-wrap:wrap;align-items:center}
+.management-head .mk{font-size:1.18mm;white-space:normal;overflow-wrap:anywhere}
+.management-head strong{font-size:1.9mm;white-space:normal;overflow-wrap:anywhere}
+.management-items{grid-template-columns:repeat(3,minmax(0,1fr))}
+.management-item{padding:.35mm .8mm}.management-row{gap:.55mm;min-width:0;flex-wrap:wrap}
+.management-item .num{font-size:1.02mm;white-space:normal;overflow-wrap:anywhere;line-height:1.15}
+.management-item b,.management-item small{white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+@media print{a.action-card{break-inside:avoid}.r1d-demo-note{break-inside:avoid}}
+
 </style>
 </head>
 <body>
@@ -120,6 +147,7 @@ h1{margin:2.4mm 0 2.3mm;font-size:8.25mm;line-height:1.12;letter-spacing:-.04em}
     <article class="feature"><div class="icon"><svg viewBox="0 0 24 24"><path d="M4 5c0-1 1-2 2-2h3l2 5-2 2c1 2 3 4 5 5l2-2 5 2v3c0 1-1 2-2 2C11 20 4 13 4 5z"/></svg></div><h3 class="keep-line">電話・店頭予約も、まとめて管理</h3><p>LINE以外の受付も管理画面へ。電話番号・飼い主名・ペット名で検索できます。</p></article>
     <article class="feature"><div class="icon"><svg viewBox="0 0 24 24"><path d="M5 20V8l7-5 7 5v12z"/><path d="M9 20v-6h6v6M8 10h.01M16 10h.01"/></svg></div><h3>ペットホテル申込・管理</h3><p>宿泊申込を別導線で受付。ごはん・お薬・緊急連絡先など必要情報を整理。</p></article>
   </div>
+  <div class="r1d-demo-note"><strong>最新DEMOで体験</strong> 営業・休業設定12か月／予約期間2～6か月／日別受付件数・頭数／サイズ別メニュー料金<br><small>追加機能の商用環境への反映は契約前整備の対象です。</small></div>
   <section class="ecosystem">
     <div class="eco-head">
       <div class="eco-kicker">CONNECTED EXPERIENCE</div>
@@ -162,20 +190,22 @@ h1{margin:2.4mm 0 2.3mm;font-size:8.25mm;line-height:1.12;letter-spacing:-.04em}
       <p>相談はLINE、詳しい情報は公式サイト、操作感はDEMOで。<br>パソコンからは公式サイトURLを直接入力できます。</p>
     </div>
     <div class="action-grid">
-      <article class="action-card line">
+      <a class="action-card line" href="https://lin.ee/YxJGXV6D" target="_blank" rel="noopener noreferrer">
         <div class="action-copy"><div class="action-kicker"><span class="action-num">01</span> CONTACT</div><h4>相談する。</h4><p>導入前の疑問も、今の運用の悩みも。DPRO SHOP公式LINEから気軽に相談。</p><div class="action-note">SCAN TO CONTACT</div></div>
-        <div class="action-qr"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOgAAADoAQAAAADN0pXVAAABSElEQVR4nO2YMZYCMQxDpX3c/8p/CyWZsAUFHsA7j6HJWAUSDpZtowfPzyPwi/4DVMwEI0D5TKgn5wp6k6LPQjJ5HZGmnKt65akQiQhPpCfnst48liy8F7CenM9CEbLsXqzORW+StJUsST4iPTlX9a6EGuc+z0hPzkW9fzoOb5GenKv+G98dVswe78n5hPuMMcksjh+ZrpyrKMKjSlkytkjr0Zfzs+hhtxZpsnK2LplfwfAhtnNkX/H/O+5z+khPnTglrC/nZ9HDbpfzMt4/yOrFKAiELYOO0tWZ85OoyZAwpiJkRnN1zfxu45CX4hXuybnYb6x8mtFmrB+hJ+dqf3XsN4b9MifhnpzL86CnxLXcSLAp55PQ5NeGtcVrwOqFaAaG1T5fst+4229IBiN7XOqenMv+KynZzSGAdMV6dbeOfOP3ftH3oL/NEpacEZ22kgAAAABJRU5ErkJggg==" alt="LINE公式QR"><div class="qlabel">LINEで相談</div><div class="qmini">DPRO SHOP 公式LINE</div></div>
-      </article>
-      <article class="action-card site">
-        <div class="action-copy"><div class="action-kicker"><span class="action-num">02</span> OFFICIAL SITE</div><h4>詳しく見る。</h4><p>サービス・料金・各業種のDPROシステムを、公式サイトでまとめて確認。</p><div class="site-url-label">OFFICIAL WEB ADDRESS / PCから直接アクセス</div><div class="site-url">https://dpro-shop.com/</div></div>
-        <div class="action-qr"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOgAAADoAQAAAADN0pXVAAABQ0lEQVR4nO2YzY6DMAyEv0G8/yvPHuwkaA891FXWGxVVFDwHZvA/Mi+O6xX4Rf8BioeDDcZ+WtyTcwW9AQMIi3GTlqacq3pRKLSQEZ6WnpzLeuMQeAj9Y1a7UM3T3ufuQ2+YHrXAspalJ+eq3uVQK4QOS0/ORb2/Jw4vS0/ORVSAUPrUQpJ0aD+SxwlhmcjeuG7Kuag3xgylSiAa8Jn99wI7ZklW6ob4xpxrqGVkKaYNE8l7ZP6md3OgHNeO34H7wpVBbJms0Y5yfWz+gmxZjiy25iTdmfOb6J2boIXs7EycW5+1piuxNsE09+Rc9i/A6kRaL6En5+q+MKYrYG5H8deTc3kfHJGcy+Dal3py/hAaRTqC2afm7xMVyrA2MkfuCzFPPj7KxuKgCOrGnN9EH983FOmbES10Yr169N+tz/2ie9Aft+eDwrBueXAAAAAASUVORK5CYII=" alt="DPRO SHOP公式サイトQR"><div class="qlabel">公式サイト</div><div class="qmini">DPRO SHOP OFFICIAL</div></div>
-      </article>
-      <article class="action-card demo">
-        <div class="action-copy"><div class="action-kicker"><span class="action-num">03</span> LIVE DEMO</div><h4>体験する。</h4><p>予約・会員証など、ペットサロン向けDPROの操作感をその場で確認。</p><div class="action-note">SCAN TO TRY DEMO</div></div>
-        <div class="action-qr"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASgAAAEoAQAAAADDfFG0AAAB/0lEQVR4nO1azY6CQQhrN77/K3cPBT50L54Gkp056KfTxIbwU0AKX5yfb0AXdVF/j9LBFJ8Efd5oK/vzqBfCUkQ+CRAoUnWzlf2MvcA0EgiAEiGIdbOW/ZC9fChQAERBIFol2Mp+FCUq/AsAJC7htQr1AlAJPgzmuFS72cp+xl7hSBRAUQT8Wjdr2Y/Yq+UpAmIEJNvNVvYz+ku2jACF5rIMU15e/fWGclW0fqBcHDOR+XIz++Mo+xSJ1BOAKIEUaBm2mP15lHWpWkFUSAo6GlezP4yKomg3gp6+iBb8drqt7Mf0vUJ8hYGydUydv5X9DEohItK1SkYw26LN7I+j3GU7U0kkAL+ymsjF7CdQgkCChAsiKTS7LWd/FBXznGqAInv5WyCK5Fb2U/6ljMpSqs5iDE2xmv1xFEF3QtH9gGC1Sbr5/gOV0ScAFEk5Ov3OO4/+QFERdS0omRN8f7+Y/WFUzW7cBDF7Ief/1Plb2U/lL3nuVVPo2A3J84rd7M+iUkA8w3rh8axoH9eyn4rHfGTorR6fM7y2ol5Nb8UUBzXA92Lt+lc7b/tt5mQ1orEKwFb2Qyi6WSxZkdNo3n778/T9du0dMwyrl9zKftReJfTjg+sj7zz6D8prNDfdlJ6RPqJYrmZ/FNX//1ULx1x92Iy6+8fnNP116Bcv6j+hfgGrVAMxT4QjjwAAAABJRU5ErkJggg==" alt="ペットサロンDEMO QR"><div class="qlabel">DEMOを体験</div><div class="qmini">PETSALON SYSTEM</div></div>
-      </article>
+        <div class="action-qr"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUoAAAFKAQAAAABTUiuoAAAB60lEQVR4nO2ZQW7jMAxFH0cCsrSBHki+Qa9sH2VuIC0LyGAXkhw36QySAI61oBZObL3FB4hPSqQoD67lz6MkGGqooYYaauiRqNTlkQmQKXlkSu3zdLgAQx9avvyEGSB9oLB6JYGSXAZAjhRg6Ato2iyULgrDV3kVEf8eAYa+gIqMq8iULqrzKQIMfQYN0SnLuDarvV2Aof9eLc8NCiSAIaNQq9X+7ny6VkMruoiIyAhQjoMeYC1HwncIMPSRVbx1335apfrtaAGGPoGiqqoEVSVEIGgGhtz2h7qr8+laDa3RAtB5yOjMjwgy5PJq0eoAbZGJbhcygmZ0xml5WLQ6Qbe6lUsbQ0JcAZwSdBVCHEWPFGDoC5lwqGYqhYotJ86A1a1e0F2NqkkwuvKvbVjd6gdtmTCNABeVchxMHkgjLOLaOf50rYZW4+wMVkpWbkkwYt7qBr2tW6oRVOPmKDsTdoTuvPXjlrXdmLcdi1Yv6HV2zDKu0uqW/wU9RoChz6DFQhHqY2s/LW36349WQ7fZscjotHTjl9J+X60H3y1a78RJ5Gq1twow9D/L334If30mxI8s4DLLZ/bWeeoFvZ8dAxLmL1HSKDvifK2G7iYmgNObjZIJrU/YCXo7O76bIl8HyKdrNdRQQw011NBvLP5Pu4inICQAAAAASUVORK5CYII=" alt="LINE公式QR"><div class="qlabel">LINEで相談</div><div class="qmini">DPRO SHOP 公式LINE</div></div>
+      </a>
+      <a class="action-card site" href="https://dpro-shop.com/" target="_blank" rel="noopener noreferrer">
+        <div class="action-copy"><div class="action-kicker"><span class="action-num">02</span> OFFICIAL SITE</div><h4>詳しく見る。</h4><p>サービス・料金・各業種のDPROシステムを、公式サイトでまとめて確認。</p></div>
+        <div class="action-qr"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUoAAAFKAQAAAABTUiuoAAAB7klEQVR4nO2bTYrcMBCF34sMs5RvkKPIN8iRQm5mH6UPEJCXAYuXRUl2zzAwnoR2K6Rq0WD5Wzwo6lduCidt+XKWBBx11FFHHXX0kSirDSDHQmCl/ZhNPWl1FEmSlAHNAIAoAQiSJL1GHyPA0c+gawuhdBvACcUeSQ7XCHD0hA1vngmEDQsBYb1CgKN/hxYCADg9S4CjH6FRspKVMoCUg1UrSds1Ahw9jy4kyREAEMTJTou1hFcIcPSMWd16b/2kt8dP1+ponbcmAJzWPY7iLx7xxunhAhw9ZzZSKe+zVdwgZaAOXXGryPx0rY62XcZYyGklpdsALGN9rXl98em4M1TKweIIQJA1hkAhUi7eZXSDtkyorbkMtW/XjLaISp4J+0DNWzWY4garVvVRQpLXrX7Qu9g6ZmKkDGhuidG91Qt63xPOrR08cqL5zb3VCYqjb69LJ0uMYZ+MPbb6QfdMqP0uK9hNV/Xb/sa91Qt63B2bLWMQsA7voI8R4Og5qz3h64VGysHOjPEOvjO03R2TY6F+jLC9/HUCHP0DVLq9iN9zoU3HtjG8UICjn0GXsbDWLQRh+bq1L2v60/rfoa2RiAL2DzG0fPtJpTzyjni+VkfbvGUW2qgVJc1Rd728dxkdoPR/LTjqqKOOOvoPob8BI7tOnTLA/dQAAAAASUVORK5CYII=" alt="DPRO SHOP公式サイトQR"><div class="qlabel">公式サイト</div><div class="qmini">DPRO SHOP OFFICIAL</div></div>
+
+        <div class="site-url">https://dpro-shop.com/</div>
+      </a>
+      <a class="action-card demo" href="https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/pet-salon.html#live" target="_blank" rel="noopener noreferrer">
+        <div class="action-copy"><div class="action-kicker"><span class="action-num">03</span> LIVE DEMO</div><h4>体験する。</h4><p>架空データの予約・会員証・店舗設定・料金管理を体験。</p><div class="action-note">SCAN TO TRY DEMO</div></div>
+        <div class="action-qr"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAeoAAAHqAQAAAADjFjCXAAAEE0lEQVR4nO2dT4r0NhDFX0WGWcqQA/RR7BvkSMMcKTewj9IHCNjLBjUvC6lkuUMItB2+Gfxq1R75h7qhqP/SGHFA5t+O0IBw4cKFCxcuXLjwc3Er0sGsB4DVLK/P1gFYu/rJXx3P21341XCQJDGQJJdADEzghEBOMaEs5FUAwxLYENOP/u3CfzW+uvma+0AgJti4duBXD9iIp9kYU37VzLqTdxd+Lbx7eSbWLhkiQODZ2XDvEoFAw/o77eTdhQsHALPbwzh5IMevHihx3e1hnP7f3YVfA3+N60gmALGGeQvAKZKcIqm4TviJ+GxmZj1g4/pBDPcONualQPu8d7DPewcAz5zCnrq78IvhOa7b2mKcexixAgCeRiCB860kEmxfPWF34dfEq4dN+z8HcgJALkB2va2bBeRhhR8Qr8aV2lyp10XSVxOAmPKn1xqetE74W5JtXTFuwa0Zi11zdawZRpN1SOuEvylNvc4GPg2IALD2+wAuEPNoABAS5j8exlN2F35N3OO6JbDEcEzI9RIy+aMbOSeS4jrh5+Bmt4RcOckdMQBm9kF+WSmakCTLKyfvLvxCeNsRG/7skDOHuV+8+xX/MpQaSiDmMaStkPKrv7zwH4q3OSxyf99Tha03UYsru+RWHlb4IdzMOnBaP0jykY2bD5kEmvXPpu9fVPS83YVfDXdbt9Qailszl5pmLEBerfZPtk74EXzu3eDx3pUcdgKAgQ/D3AOlVLw8DUCgjSfuLvxieK2c1NGSbNxqHTi2AR+GXawnWyf8Pdn8qg/P1QaFd1+LX2UqHdnqjqV1wt+TrfrbhHRF4VKJ5gavHL/2xqR1wt+SVusAbC7VjWCqSeumierDCj8k3CQPlCzIZ8RQAjnvjU0AijmM6ogJPwGfe8DGfDxiqwM/apUu0D5JYribuU6et7vwi+HtVOeWL0zYZjm3kI7V/gWdmxB+RFzratGkeay+dp9XyMMKP4Y3ScPL3KbPN21GEE1eIa0TfhjPSUM+Gfb0ZsRq5hcABFfMtfM098TdhV8Mb23dUE9G5McltPlqYwQXVYmFHxKv15U+GLbjYVPczzfFbdJJHlb4IXmJ67z7tTNuAHYNikW2Tvhp+GqG4V7Gi8tNdrVLMfdACfhUrxN+TLiXxtZNwH7mKTVFO9k64QfE4zoAQE1VY9WwmNqktUw6SeuEn4DnQG4Bsocd7h8sDnepr1Z1nG8P3a4j/IiUZsQCL5Wgtvtj6Vf4VGeVzQn/6N8u/PvgkWzuwM6nYO/d7hYUPP3+xO/25YX/CPzV1pVDOUCpktQx4iI14JOtE/6+FK3z2pz7VaDpV5RbKHw2QFVi4cfwf+SwjYWr+eqE9nYTTbALP4gb//udfxf99zrhwoULFy5cuPDvgv8Na+dFpri64xUAAAAASUVORK5CYII=" alt="ペットサロンDEMO QR"><div class="qlabel">DEMOを体験</div><div class="qmini">PETSALON SYSTEM</div></div>
+      </a>
     </div>
   </section>
 </main>
-<footer class="footer"><div class="fbrand"><span>DPRO LINE SYSTEMS</span><span class="shop">DPRO SHOP</span></div><div class="note">LINE公式 × ホームページ × 業種別システム<br>ペットサロン向け営業A4チラシ MASTER V2.0</div></footer>
+<footer class="footer"><div class="fbrand"><span>DPRO LINE SYSTEMS</span><span class="shop">DPRO SHOP</span></div><div class="note">LINE公式 × ホームページ × 業種別システム<br>ペットサロン向け営業A4チラシ R1D-F2</div></footer>
 </section></body></html>
