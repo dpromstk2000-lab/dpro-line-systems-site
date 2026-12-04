@@ -1,0 +1,105 @@
+name: HOMECARE R3 public navigation final QA
+on:
+  push:
+    paths:
+      - '.github/workflows/dpro-homecare-r3-live-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: homecare-r3-public-navigation-qa
+  cancel-in-progress: false
+jobs:
+  qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser
+        run: |
+          python -m pip install 'playwright==1.51.0'
+          python -m playwright install --with-deps chromium
+      - name: Check live HOMECARE cards and responsive layout without business writes
+        run: |
+          mkdir -p evidence
+          python - <<'PYTHON'
+          from playwright.sync_api import sync_playwright
+          from urllib.parse import urlparse, parse_qs, urlencode
+          from pathlib import Path
+          import json, time
+          BASE='https://dpromstk2000-lab.github.io/dpro-homecare-family-line/'
+          PRODUCT='https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/homecare.html'
+          FILES=['owner.html','schedule.html','staff.html','owner-ipad.html','records.html','settings.html','member.html','family.html','guide-center.html']
+          results=[]
+          blocked=[]
+          def check(ok,name,detail=None):
+              results.append({'test':name,'ok':bool(ok),'detail':detail})
+              print(('PASS ' if ok else 'FAIL ')+name,flush=True)
+              if not ok: raise AssertionError(name)
+          def guard(route):
+              req=route.request; u=urlparse(req.url)
+              # Allow only read requests to public static GitHub Pages. No real API or LINE traffic.
+              if req.method not in ('GET','HEAD') or u.scheme!='https' or u.netloc!='dpromstk2000-lab.github.io' or not u.path.startswith(('/dpro-line-systems-site/','/dpro-homecare-family-line/')):
+                  blocked.append({'method':req.method,'host':u.netloc,'path':u.path})
+                  route.abort(); return
+              route.continue_()
+          def validate_url(url,file):
+              u=urlparse(url); q=parse_qs(u.query)
+              if u.scheme!='https' or u.netloc!='dpromstk2000-lab.github.io' or u.path!='/dpro-homecare-family-line/'+file: return False
+              want={} if file=='guide-center.html' else {'demo':['1'],'public_demo':['1']}
+              if file=='member.html': want['demo_role']=['client']
+              return q==want
+          try:
+              with sync_playwright() as pw:
+                  browser=pw.chromium.launch()
+                  ctx=browser.new_context(viewport={'width':1440,'height':1000},service_workers='block',accept_downloads=False)
+                  ctx.route('**/*',guard)
+                  page=ctx.new_page()
+                  # Allow Pages deployment propagation, but never treat a stale page as a pass.
+                  for i in range(4):
+                      resp=page.goto(PRODUCT+'?'+urlencode({'qa':'R3','attempt':i,'t':int(time.time())}),wait_until='domcontentloaded',timeout=45000)
+                      if resp and resp.ok and page.locator('.hc-business-card').count()==9: break
+                      if i<3: time.sleep(15)
+                  check(resp is not None and resp.status==200,'live product HTTP 200')
+                  check(page.locator('body[data-system-code="HOMECARE"]').count()==1,'HOMECARE product identity')
+                  cards=page.locator('.hc-business-card')
+                  check(cards.count()==9,'exactly nine public cards')
+                  check(page.locator('#hc-business-title').inner_text()=='体験したい業務を選ぶ','business section heading')
+                  check('1234' in page.locator('.hc-business-panel').inner_text() and '登録・更新・LINE送信は行いません' in page.locator('.hc-business-panel').inner_text(),'DEMO safety notice')
+                  check('5,500円' in page.locator('#price').inner_text(),'price preserved')
+                  for i,file in enumerate(FILES):
+                      card=cards.nth(i); href=card.evaluate('(a)=>a.href')
+                      check(validate_url(href,file),'safe route '+file,href)
+                      check(card.is_visible() and card.get_attribute('target')=='_blank' and 'noopener' in (card.get_attribute('rel') or '').split(),'clickable external card '+file)
+                      # Observe real user-style click and the actual new-page URL. API traffic remains blocked.
+                      with ctx.expect_page(timeout=20000) as opened:
+                          card.click(timeout=10000)
+                      dest=opened.value
+                      dest.wait_for_load_state('domcontentloaded',timeout=45000)
+                      check(validate_url(dest.url,file),'click destination '+file,dest.url)
+                      # Independently verify the destination static document responds, without executing API requests.
+                      target=ctx.request.get(href,timeout=30000,max_redirects=0)
+                      check(target.status==200 and 'text/html' in target.headers.get('content-type',''),'destination HTML HTTP 200 '+file)
+                      target.dispose(); dest.close()
+                  for width,cols in [(1440,3),(768,2),(390,1),(320,1)]:
+                      page.set_viewport_size({'width':width,'height':900})
+                      page.wait_for_timeout(350)
+                      page.locator('.hc-business-panel').scroll_into_view_if_needed()
+                      geo=page.evaluate('''() => {const g=document.querySelector('.hc-business-grid');const b=g.getBoundingClientRect();const cards=[...g.querySelectorAll('.hc-business-card')];return {columns:getComputedStyle(g).gridTemplateColumns.trim().split(/\\s+/).length,viewport:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,contained:cards.every(a=>{const r=a.getBoundingClientRect();return r.left>=b.left-1&&r.right<=b.right+1&&r.height>=44&&a.scrollWidth<=a.clientWidth+2})}}''')
+                      check(geo['columns']==cols,'responsive columns '+str(width),geo)
+                      check(geo['scroll']<=geo['viewport']+2 and geo['contained'],'no horizontal overflow or card clipping '+str(width),geo)
+                      page.locator('.hc-business-panel').screenshot(path=f'evidence/cards-{width}.png')
+                  ctx.close();browser.close()
+          finally:
+              Path('evidence/results.json').write_text(json.dumps({'checks':results,'blocked_requests':blocked,'scope':'public static navigation and responsive layout only; no business API, authentication, mutations or LINE traffic'},ensure_ascii=False,indent=2),encoding='utf-8')
+              print(f"PASS {sum(r['ok'] for r in results)}/{len(results)} executed checks; static navigation only",flush=True)
+          PYTHON
+      - name: Upload QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: HOMECARE-R3-PUBLIC-QA
+          path: evidence/
+          retention-days: 7
