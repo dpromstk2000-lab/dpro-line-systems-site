@@ -1,0 +1,64 @@
+name: VISIT AHAKI R1 product entry
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dpro-ahaki-r1-product.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: dpro-ahaki-r1-product
+  cancel-in-progress: false
+jobs:
+  qa-and-apply:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify published demo and patch target only
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 3 'https://dpromstk2000-lab.github.io/dpro-visit-ahaki/owner-demo.html?qa=r1' -o /tmp/ahaki-demo.html
+          grep -Fq 'VISIT AHAKI R1' /tmp/ahaki-demo.html
+          grep -Fq "connect-src 'none'" /tmp/ahaki-demo.html
+          [ "$(git hash-object systems/visit-ahaki.html)" = "07c4f6471e24375b8bfdca5ea4707243e4404a9f" ]
+          python - <<'PY_PATCH'
+          from pathlib import Path
+          import re,html
+          p=Path('systems/visit-ahaki.html');s=p.read_text()
+          base='https://dpromstk2000-lab.github.io/dpro-visit-ahaki/'
+          app=base+'owner-demo.html'
+          sections=[('dashboard','今日の訪問・確認事項','未完了・未記録・未連絡'),('calendar','訪問カレンダー','日・週・月／日付別の訪問'),('visits','訪問予定・担当割当','訪問と担当の参照'),('patients','患者・家族情報','架空患者と同意状況'),('practitioners','施術者一覧','担当訪問の確認'),('records','施術記録','記録状況の確認'),('changes','変更希望・継続訪問','変更前の影響確認（模擬）'),('contacts','申し送り・家族連絡','連絡状態の確認（模擬）'),('claim','同意・療養費準備','期限確認・請求送信なし'),('check','SYSTEM CHECK','独立DEMOの構成確認'),('guide','操作ガイド','操作手順と制限')]
+          roles=[('owner','管理者 PC・iPad','業務全体'),('office','事務スタッフ','予定・連絡・準備'),('staff','施術者','担当訪問・記録'),('patient','患者本人','訪問予定・変更希望'),('family','家族代理','同意範囲の模擬表示')]
+          def card(url,title,desc):return f'<a class="ahaki-r1-card" href="{html.escape(url,quote=True)}" target="_blank" rel="noopener"><strong>{title}</strong><small>{desc}</small></a>'
+          css='.ahaki-r1-entry{margin-top:20px;padding:18px;border:1px solid #ffffff40;border-radius:14px;background:#ffffff0c;color:white}.ahaki-r1-entry h3{color:white;margin:0 0 8px}.ahaki-r1-entry p{color:#edf7f0;font-size:14px;line-height:1.65;margin:0 0 12px}.ahaki-r1-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.ahaki-r1-card{display:block;color:#153b30!important;background:white;padding:12px;border-radius:9px;text-decoration:none;overflow-wrap:anywhere}.ahaki-r1-card strong,.ahaki-r1-card small{display:block}.ahaki-r1-card small{font-size:12px;color:#506e60;margin-top:4px}.ahaki-r1-card:hover{background:#e5f5eb}.ahaki-r1-card:focus-visible{outline:3px solid #e3ba76}.ahaki-r1-entry .ahaki-role-title{margin-top:18px}.ps-hero .dpro-container,.ps-section-dark .dpro-container{max-width:1320px}.ps-hero h1{font-size:clamp(2.15rem,4vw,3.8rem)}@media(max-width:720px){.ahaki-r1-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:420px){.ahaki-r1-grid{grid-template-columns:1fr}}'
+          block='<div class="ahaki-r1-entry" id="ahaki-business-entry"><h3>体験したい業務を選ぶ</h3><p>管理DEMOコード：<strong>1234</strong>。架空データ専用・同じタブ内の模擬保存のみ。実API・LINE送信・実患者登録・請求送信は行いません。</p><div class="ahaki-r1-grid">'+''.join(card(app+'?role=owner&section='+k,t,d) for k,t,d in sections)+'</div><h3 class="ahaki-role-title">役割別DEMOを選ぶ</h3><p>役割切替は模擬認証です。</p><div class="ahaki-r1-grid">'+''.join(card(app+'?role='+k,t,d) for k,t,d in roles)+'</div></div>'
+          assert s.count('</style>')>=1 and 'ahaki-business-entry' not in s
+          s=s.replace('</style>',css+'\n</style>',1).replace(base+'demo.html',app)
+          m=re.search(r'<section\b[^>]*\bid="live"[^>]*>.*?</section>',s,re.S);assert m
+          live=m[0];assert live.count('01 / LIVE DEMO')==1 and live.count('別タブで開く')==1
+          live=live.replace('01 / LIVE DEMO','01 / OWNER PC・iPad').replace('訪問マッサージ・鍼灸 公開DEMO','訪問マッサージ・鍼灸 管理DEMO').replace('別タブで開く','管理DEMOを開く（1234）').replace('実際のデモ画面で、訪問施術の操作の流れをご確認いただけます。','架空データ専用の独立DEMOで訪問施術の操作の流れを体験できます。').replace('患者情報、訪問予定、施術者、施術記録、申し送り・家族連絡をつなぐ公開デモです。','管理コード1234。架空データ専用の操作体験です。実際の患者登録・LINE送信は行いません。')
+          tail=re.search(r'(\s*</article>\s*</div>)(\s*</div>\s*</section>)$',live);assert tail
+          live=live[:tail.start()]+tail[1]+block+tail[2]
+          s=s[:m.start()]+live+s[m.end():]
+          assert s.count('class="ahaki-r1-card"')==16
+          assert base+'demo.html' not in s
+          assert '5,500円（税込）' in s and 'DPRO_VISIT_AHAKI_A4_FLYER_V1.0_20260902.pdf' in s
+          assert all(html.escape(app+'?role=owner&section='+k,quote=True) in s for k,_,_ in sections)
+          p.write_text(s)
+          print('PASS: 11 business + 5 role links; fee and flyer preserved')
+          PY_PATCH
+          git add -- systems/visit-ahaki.html
+          git diff --cached --check
+          [ "$(git diff --cached --name-only)" = "systems/visit-ahaki.html" ]
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'VISIT AHAKI R1: V7 business and role demo entries'
+          git fetch origin main
+          git diff --quiet HEAD^ origin/main -- systems/visit-ahaki.html
+          git rebase origin/main
+          git push origin HEAD:main
