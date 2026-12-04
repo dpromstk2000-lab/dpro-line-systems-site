@@ -1,0 +1,74 @@
+name: HOMECARE product page R2
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: homecare-product-r2
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Patch and verify HOMECARE product page only
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('systems/homecare.html')
+          old=p.read_text(encoding='utf-8')
+          s=old
+          marker='HOMECARE product presentation R2'
+          if marker in s:
+              print('R2 already present; no changes')
+              raise SystemExit(0)
+          assert 'data-system-code="HOMECARE"' in s
+          def replace(a,b):
+              global s
+              assert s.count(a)==1, 'Source changed; abort: '+a[:80]
+              s=s.replace(a,b,1)
+          replace('訪問予定・スタッフ記録・家族報告・申し送りを、同じ利用者情報でつなぐ。','訪問介護の業務を、<br>ひとつにつなぐ。')
+          replace('本人・家族LINE連携から事業所設定・動作確認までを、一つの流れにつなぐ。','訪問予定・スタッフ記録・家族報告・申し送りを、同じ利用者情報で管理。')
+          replace('<div class="ps-preview-note">ボタンから実画面を確認</div>','<div class="ps-preview-note">架空データ専用・管理者DEMOコード 1234</div>')
+          roles='<div class="hc-role-grid" aria-label="体験できる5種類の画面"><span>管理者 PC</span><span>サービス提供責任者 iPad</span><span>訪問スタッフ</span><span>利用者本人</span><span>ご家族</span></div>'
+          replace('<h4>LIVE DEMO</h4><p>ボタンを押すと、実際のデモ画面を操作できます。</p>','<h4>役割別の公開DEMO</h4><p>5種類の画面から、実際の操作を体験できます。</p>'+roles)
+          css='''/* HOMECARE product presentation R2 — page-local only */
+          body[data-system-code="HOMECARE"] .dpro-container{width:min(1240px,calc(100% - 40px));max-width:1240px}
+          body[data-system-code="HOMECARE"] .ps-hero{padding:clamp(2rem,4vw,3.5rem) 0}
+          body[data-system-code="HOMECARE"] .ps-hero h1{font-size:clamp(2rem,3.8vw,3.6rem);line-height:1.25;letter-spacing:-.035em}
+          body[data-system-code="HOMECARE"] .ps-hero__grid{gap:clamp(1.5rem,3vw,3rem)}
+          body[data-system-code="HOMECARE"] .ps-hero-preview .dpro-live-preview__placeholder{min-height:250px;padding:1.1rem}
+          body[data-system-code="HOMECARE"] .ps-preview-card{width:100%;max-width:440px;text-align:center}
+          body[data-system-code="HOMECARE"] .ps-live-row .dpro-live-preview__placeholder{min-height:240px;padding:1.2rem}
+          body[data-system-code="HOMECARE"] .ps-live-placeholder{width:100%;max-width:520px;text-align:center}
+          .hc-role-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:.8rem 0 1rem}
+          .hc-role-grid span{display:grid;place-items:center;padding:.55rem .4rem;border:1px solid var(--ps-line);border-radius:.6rem;background:var(--ps-pale);color:var(--ps-deep);font-size:.82rem;font-weight:800}
+          .hc-role-grid span:nth-child(2){grid-column:1/-1}
+          body[data-system-code="HOMECARE"] .ps-function{min-height:150px}
+          @media(max-width:640px){body[data-system-code="HOMECARE"] .dpro-container{width:calc(100% - 28px)}body[data-system-code="HOMECARE"] .ps-hero h1{font-size:clamp(1.75rem,7vw,2.5rem)}body[data-system-code="HOMECARE"] .ps-function{min-height:0}}
+          '''
+          # Preserve natural reading order; the fifth role occupies the last full row.
+          css=css.replace('span:nth-child(2)','span:last-child')
+          anchor='</style>\n<!-- DPRO PRODUCT JAPANESE MOBILE WRAP V1.0 -->'
+          replace(anchor,css+anchor)
+          attrs=lambda x: re.findall(r'(?:href|data-src|src|data-dpro-live-load)="[^"]+"',x)
+          assert attrs(old)==attrs(s), 'Link or script changed'
+          assert re.findall(r'data-master-section="[^"]+"',old)==re.findall(r'data-master-section="[^"]+"',s)
+          assert '月額合計 5,500円（税込）' in s
+          assert '登録・更新・LINE送信は行いません' in s
+          p.write_text(s,encoding='utf-8')
+          print('Verified:',len(attrs(s)),'link/source attributes; master sections preserved; price and DEMO safety text preserved')
+          PY
+          git diff --check
+      - name: Commit only verified target
+        run: |
+          git add -- systems/homecare.html
+          if git diff --cached --quiet; then exit 0; fi
+          test "$(git diff --cached --name-only)" = "systems/homecare.html"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'HOMECARE: compact product page and clarify demo roles (R2)'
+          git push origin HEAD:main
