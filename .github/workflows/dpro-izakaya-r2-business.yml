@@ -1,0 +1,90 @@
+name: IZAKAYA R2 BUSINESS entry
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dpro-izakaya-r2-business.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: dpro-izakaya-r2-business
+  cancel-in-progress: false
+jobs:
+  patch:
+    if: github.repository == 'dpromstk2000-lab/dpro-line-systems-site'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Guard target and validate before commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PYTHON'
+          from pathlib import Path
+          import subprocess, urllib.request
+          from html.parser import HTMLParser
+          from collections import Counter
+          from urllib.parse import urlsplit, parse_qs
+          p=Path('systems/izakaya.html')
+          s=p.read_text(encoding='utf-8'); original=s
+          assert subprocess.check_output(['git','hash-object',str(p)],text=True).strip()=='d60eae10cdbfe90d32a09b9dcf42028c7b1f176c', 'Concurrent source change; stop without overwrite'
+          assert 'data-system-code="IZAKAYA"' in s
+          base='https://izakaya-liff-demo.pages.dev/'
+          def fetch(path):
+              with urllib.request.urlopen(urllib.request.Request(base+path,headers={'User-Agent':'DPRO-IZAKAYA-ENTRY-QA'}),timeout=25) as r:
+                  assert r.status==200
+                  return r.read().decode('utf-8')
+          owner=fetch('izakaya-owner-demo-r2.html')
+          assert 'function entryView()' in owner and "go(v,v==='prep'?'pending':'all')" in owner and "connect-src 'none'" in owner and '1234' in owner, 'New owner file is not deployed; retry only after publication'
+          for route in ('index.html?embed_demo=1','owner-ipad.html?embed_demo=1','demo-guide.html'):
+              assert 'izakaya' in fetch(route).lower(), route
+          block='<div class="ps-live-grid"><article class="ps-live-row"><div class="ps-live-copy"><span class="ps-live-role">01 / OWNER PC · iPad</span><h3>居酒屋・店舗管理DEMO</h3><p>管理コード1234。架空データ専用。保存はブラウザ内のみで、実予約・LINE送信・本番DBへの反映はありません。</p><ul><li>予約カレンダー（日・週・月）</li><li>仮予約・確定・来店準備・人数集計</li><li>空席状況・営業日設定・模擬LINE通知</li></ul><div class="ps-live-links"><a class="dpro-button dpro-button--secondary" href="https://izakaya-liff-demo.pages.dev/izakaya-owner-demo-r2.html" target="_blank" rel="noopener">管理DEMOを開く（1234）</a><a class="dpro-button dpro-button--secondary" href="https://izakaya-liff-demo.pages.dev/demo-guide.html" target="_blank" rel="noopener">役割別DEMO一覧</a></div></div><div class="dpro-live-preview" id="live-demo" data-src="https://izakaya-liff-demo.pages.dev/izakaya-owner-demo-r2.html" data-title="DPRO 居酒屋 管理DEMO R2"><div class="dpro-live-preview__placeholder"><div class="ps-live-placeholder"><h4>LIVE DEMO</h4><p>管理コード1234で管理画面を体験できます。</p><button class="dpro-button dpro-button--demo" type="button" data-dpro-live-load="#live-demo" data-src="https://izakaya-liff-demo.pages.dev/izakaya-owner-demo-r2.html" data-title="DPRO 居酒屋 管理DEMO R2">実画面を開く</button></div></div></div></article></div><div class="iz-r2-workbox"><h3>体験したい業務を選ぶ</h3><p class="iz-r2-note">管理DEMOコード：<strong>1234</strong>。各カードから該当業務へ直接移動できます。架空データ専用で、実名・個人情報は入力しないでください。お客様用・営業iPadは独立した既存DEMOで、管理DEMOとデータは同期しません。</p><div class="iz-r2-entries" id="iz-r2-entries" aria-label="業務別公開DEMO"><a class="iz-r2-role" href="https://izakaya-liff-demo.pages.dev/izakaya-owner-demo-r2.html?view=dashboard" target="_blank" rel="noopener"><strong>オーナー管理PC・iPad</strong><small>本日の営業・予約組数・人数</small></a><a class="iz-r2-role" href="https://izakaya-liff-demo.pages.dev/izakaya-owner-demo-r2.html?view=calendar" target="_blank" rel="noopener"><strong>予約カレンダー</strong><small>日・週・月／予約の確認</small></a><a class="iz-r2-role" href="https://izakaya-liff-demo.pages.dev/izakaya-owner-demo-r2.html?view=reservations" target="_blank" rel="noopener"><strong>予約一覧</strong><small>予約確定・来店済み・顧客メモ</small></a><a class="iz-r2-role" href="https://izakaya-liff-demo.pages.dev/izakaya-owner-demo-r2.html?view=prep" target="_blank" rel="noopener"><strong>来店準備・仮予約</strong><small>仮予約・優先確認</small></a><a class="iz-r2-role" href="https://izakaya-liff-demo.pages.dev/izakaya-owner-demo-r2.html?view=shop" target="_blank" rel="noopener"><strong>店舗ステータス</strong><small>空席あり・満席・営業終了</small></a><a class="iz-r2-role" href="https://izakaya-liff-demo.pages.dev/izakaya-owner-demo-r2.html?view=notifications" target="_blank" rel="noopener"><strong>LINE通知・リマインド</strong><small>通知キュー・前日通知の模擬操作</small></a><a class="iz-r2-role" href="https://izakaya-liff-demo.pages.dev/izakaya-owner-demo-r2.html?view=settings" target="_blank" rel="noopener"><strong>店舗設定</strong><small>昼・夜営業・定休日・特別営業</small></a><a class="iz-r2-role" href="https://izakaya-liff-demo.pages.dev/izakaya-owner-demo-r2.html?view=check" target="_blank" rel="noopener"><strong>SYSTEM CHECK</strong><small>独立DEMOの動作確認</small></a><a class="iz-r2-role" href="https://izakaya-liff-demo.pages.dev/izakaya-owner-demo-r2.html?view=guide" target="_blank" rel="noopener"><strong>操作ガイド</strong><small>業務操作の流れ</small></a><a class="iz-r2-role" href="https://izakaya-liff-demo.pages.dev/index.html?embed_demo=1" target="_blank" rel="noopener"><strong>お客様用 LINE予約</strong><small>仮予約・変更・キャンセル（別DEMO）</small></a><a class="iz-r2-role" href="https://izakaya-liff-demo.pages.dev/owner-ipad.html?embed_demo=1" target="_blank" rel="noopener"><strong>営業iPad</strong><small>当日の空席・予約確認（閲覧用）</small></a></div></div>'
+          css='/* IZAKAYA_R2_BUSINESS_ENTRY */\n.iz-r2-workbox{margin-top:18px;padding:18px;border:1px solid rgba(255,255,255,.2);border-radius:18px;background:rgba(255,255,255,.055)}.iz-r2-workbox h3{margin:0 0 12px;font-size:1.2rem;color:#fff}.iz-r2-workbox .iz-r2-entries{margin-bottom:0;gap:8px}.iz-r2-workbox .iz-r2-role{min-height:76px;padding:12px;border-radius:9px}.iz-r2-workbox .iz-r2-role strong{font-size:16px}.iz-r2-workbox .iz-r2-note{margin:0 0 12px}@media(max-width:980px) and (min-width:701px){.iz-r2-workbox .iz-r2-entries{grid-template-columns:repeat(2,minmax(0,1fr))}}\n'
+          start=s.index('id="live"'); end=s.index('</section>',start)
+          live=s[start:end]
+          anchor='<div class="iz-r2-entries" id="iz-r2-entries"'
+          assert live.count(anchor)==1 and live.count('<div class="ps-live-grid">')==1
+          idx=live.index(anchor)
+          assert live.endswith('</div></div>'), 'Unexpected live container structure'
+          new_live=live[:idx]+block+'</div>'
+          s=s[:start]+new_live+s[end:]
+          assert s.count('</style>')==1
+          s=s.replace('</style>',css+'</style>',1)
+          class Check(HTMLParser):
+              def __init__(self):super().__init__();self.links=[];self.ids=[];self.role_links=[]
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  if tag=='a' and 'href' in a:
+                      self.links.append(a['href'])
+                      if a.get('class')=='iz-r2-role':self.role_links.append(a['href'])
+                  if 'id' in a:self.ids.append(a['id'])
+          def parse(s):
+              p=Check();p.feed(s);p.close();return p
+          before,after=parse(original),parse(s)
+          assert not (Counter(before.links)-Counter(after.links)), 'existing links lost'
+          assert Counter(before.ids)==Counter(after.ids), 'IDs changed'
+          assert len(after.ids)==len(set(after.ids)), 'duplicate ID'
+          assert len(after.role_links)==11 and len(set(after.role_links))==11
+          assert {parse_qs(urlsplit(x).query).get('view',[''])[0] for x in after.role_links if 'izakaya-owner-demo-r2.html' in x}=={'dashboard','calendar','reservations','prep','shop','notifications','settings','check','guide'}
+          for token in ('5,500円','3,300円','1,100円','../flyer-izakaya.html','../flyer-izakaya.pdf','https://dpro-shop.com/','https://lin.ee/YxJGXV6D'):
+              assert s.count(token)==original.count(token), token
+          assert s[s.index('</section>',s.index('id="live"')):]==original[end:]
+          p.write_text(s,encoding='utf-8')
+          print('PASS: owner direct entry deployed; 11 unique role links; existing links, IDs, fees, materials preserved')
+          PYTHON
+          git add -- systems/izakaya.html
+          git diff --cached --check
+          test "$(git diff --cached --name-only)" = "systems/izakaya.html"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'IZAKAYA R2 BUSINESS entry'
+          git push origin HEAD:main
+      - name: Request GitHub Pages build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST repos/${{ github.repository }}/pages/builds
