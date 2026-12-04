@@ -1,0 +1,90 @@
+name: IZAKAYA R2 PRODUCT role entry
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dpro-izakaya-r2-product.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: dpro-izakaya-r2-product
+  cancel-in-progress: false
+jobs:
+  patch:
+    if: github.repository == 'dpromstk2000-lab/dpro-line-systems-site'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Guard target and validate before commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PYTHON'
+          from pathlib import Path
+          import subprocess, urllib.request
+          from html.parser import HTMLParser
+          from collections import Counter
+
+          def blob(path):
+              return subprocess.check_output(['git','hash-object',str(path)],text=True).strip()
+          def fetch(url):
+              with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'DPRO-IZAKAYA-R2-QA'}),timeout=25) as r:
+                  assert r.status==200, (url,r.status)
+                  return r.read().decode('utf-8')
+          base='https://izakaya-liff-demo.pages.dev/'
+          owner=fetch(base+'izakaya-owner-demo-r2.html')
+          assert '管理PC DEMO R2' in owner and "connect-src 'none'" in owner, 'R2 publication not verified'
+          assert '1234' in owner
+          for route in ('index.html?embed_demo=1','owner-ipad.html?embed_demo=1'):
+              page=fetch(base+route)
+              assert 'izakaya' in page.lower() and 'embed_demo' in page, route
+          print('PASS: three demo destinations reachable; R2 marker and CSP confirmed')
+          class Check(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.links=[]; self.ids=[]
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  if tag=='a' and 'href' in a: self.links.append(a['href'])
+                  if 'id' in a: self.ids.append(a['id'])
+          def parse(s):
+              p=Check();p.feed(s);p.close();return p
+          p=Path('systems/izakaya.html')
+          s=p.read_text(encoding='utf-8');original=s
+          assert blob(p)=='e6f2d7d208cefc3fd4c569abf6d0b0ba565208f9', 'Concurrent source change; stop without overwrite'
+          assert 'data-system-code="IZAKAYA"' in s
+          css='/* IZAKAYA_R2_ROLE_ENTRY */\n.iz-r2-entries{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 16px}.iz-r2-role{display:flex;flex-direction:column;gap:6px;padding:15px;border:1px solid #b7d6c7;border-radius:12px;background:#fff;color:#164b37!important;text-decoration:none!important;min-height:112px;overflow-wrap:anywhere}.iz-r2-role strong{font-size:17px;line-height:1.45}.iz-r2-role small{font-size:13px;line-height:1.5;color:#405e50}.iz-r2-role:focus-visible,.iz-r2-role:hover{outline:3px solid #82c7a6;outline-offset:2px;background:#eef9f2}.iz-r2-note{font-size:13px;color:#e4f2e9;margin:0 0 16px;line-height:1.7}@media(max-width:700px){.iz-r2-entries{grid-template-columns:1fr}.iz-r2-role{min-height:76px}}\n'
+          markup='<div class="iz-r2-entries" id="iz-r2-entries" aria-label="役割別公開DEMO"><a class="iz-r2-role" href="https://izakaya-liff-demo.pages.dev/izakaya-owner-demo-r2.html" target="_blank" rel="noopener"><strong>管理PC・オーナー</strong><small>日・週・月カレンダー／予約管理・店舗設定／DEMOコード1234</small></a><a class="iz-r2-role" href="https://izakaya-liff-demo.pages.dev/index.html?embed_demo=1" target="_blank" rel="noopener"><strong>お客様用 LINE予約</strong><small>仮予約・変更・キャンセルの模擬操作／登録不要</small></a><a class="iz-r2-role" href="https://izakaya-liff-demo.pages.dev/owner-ipad.html?embed_demo=1" target="_blank" rel="noopener"><strong>営業iPad</strong><small>空席状況・来店準備・当日営業管理／閲覧・操作確認用</small></a></div><p class="iz-r2-note">管理PC R2は独立DEMOです。架空データ専用で、保存はブラウザ内のみ。お客様用・iPadとは同期しません。実予約・LINE送信・本番DBへの反映はありません。</p>'
+          assert s.count('</style>')==1
+          start=s.index('id="live"'); end=s.index('</section>',start)
+          live=s[start:end]
+          anchor='<div class="ps-live-grid">'
+          assert live.count(anchor)==1
+          s=s[:start]+live.replace(anchor,markup+anchor,1)+s[end:]
+          s=s.replace('</style>',css+'</style>',1)
+          before,after=parse(original),parse(s)
+          assert not (Counter(before.links)-Counter(after.links)), 'existing links lost'
+          assert Counter(after.ids)-Counter(before.ids)==Counter({'iz-r2-entries':1})
+          assert len(after.ids)==len(set(after.ids)), 'duplicate ID'
+          assert s.count('class="iz-r2-role"')==3
+          for token in ('5,500円','3,300円','1,100円','../flyer-izakaya.html','../flyer-izakaya.pdf','https://dpro-shop.com/','https://lin.ee/YxJGXV6D'):
+              assert s.count(token)==original.count(token), token
+          assert s[s.index('</section>',s.index('id="live"')):]==original[end:]
+          p.write_text(s,encoding='utf-8')
+          print('PASS: 3 role entries; all existing links, fees, materials and following sections preserved')
+          PYTHON
+          git add -- systems/izakaya.html
+          git diff --cached --check
+          test "$(git diff --cached --name-only)" = "systems/izakaya.html"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'IZAKAYA R2 PRODUCT role entry'
+          git push origin HEAD:main
+      - name: Request GitHub Pages build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST repos/${{ github.repository }}/pages/builds
