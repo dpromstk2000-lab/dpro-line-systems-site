@@ -1,0 +1,115 @@
+name: DPRO SHUTTLE R1A flyer QR and PDF
+'on':
+  workflow_dispatch: {}
+  push:
+    branches:
+    - main
+    paths:
+    - .github/workflows/dpro-shuttle-r1a-flyer.yml
+permissions:
+  contents: write
+concurrency:
+  group: shuttle-r1a-dpro-shuttle-r1a-flyer.yml
+  cancel-in-progress: false
+jobs:
+  qa:
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+    - name: Install QA tools
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y fonts-noto-cjk poppler-utils zbar-tools
+        python3 -m pip install qrcode==8.2 Pillow==11.3.0 playwright==1.51.0 requests==2.32.5
+        python3 -m playwright install --with-deps chromium
+    - name: Update existing flyer only
+      run: |
+        python3 - <<'PY'
+        from pathlib import Path
+        from io import BytesIO
+        import re, subprocess, base64, qrcode, html
+        p=Path('flyer-welfare-shuttle.html'); assert subprocess.check_output(['git','hash-object',str(p)],text=True).strip()=='d2d8244943c0dd4929d185acb60bd5158beedde0','STOP: source changed'
+        s=p.read_text(); urls={'line':'https://lin.ee/YxJGXV6D','site':'https://dpro-shop.com/','demo':'https://dpromstk2000-lab.github.io/dpro-welfare-shuttle-line/shuttle-owner-demo.html?role=owner'}
+        for key,url in urls.items():
+            qr=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,box_size=12,border=4); qr.add_data(url); qr.make(fit=True); buf=BytesIO(); qr.make_image(fill_color='black',back_color='white').convert('RGB').save(buf,format='PNG'); uri='data:image/png;base64,'+base64.b64encode(buf.getvalue()).decode()
+            pattern=rf'<article class="action-card {key}">[\s\S]*?</article>'
+            matches=list(re.finditer(pattern,s)); assert len(matches)==1,key
+            block=matches[0].group(); block,n=re.subn(r'(<img alt="[^"]+" src=")[^"]+("/>)',lambda m:m[1]+uri+m[2],block); assert n==1
+            block=block.replace(f'<article class="action-card {key}">',f'<a class="action-card {key}" href="{html.escape(url,quote=True)}" target="_blank" rel="noopener noreferrer">').replace('</article>','</a>')
+            if key=='demo': block=block.replace('管理・配車、スタッフ、家族の実際の操作画面を公開デモで確認。','管理・配車、スタッフ、家族を架空データで体験。実API・LINE送信なし。')
+            s=s[:matches[0].start()]+block+s[matches[0].end():]
+        css='\n/* SHUTTLE R1A: linked QR cards, 24mm in print */\n.hero{height:72mm}.hero-copy{padding-top:7mm}.main{padding-top:3.8mm}.feature{min-height:24mm;padding-top:2.4mm;padding-bottom:2.3mm}\n.action-card{grid-template-columns:minmax(0,1fr) 25.2mm;gap:1.2mm;text-decoration:none;color:inherit;align-content:center;padding:1.6mm 1.6mm;min-height:36mm}\n.action-qr img{width:25.2mm;height:25.2mm;background:#fff;object-fit:contain}\n.action-card.site{grid-template-rows:auto auto auto auto auto;align-items:center;row-gap:.5mm}.action-card.site .action-copy{display:contents}.action-card.site .action-kicker{grid-column:1;grid-row:1}.action-card.site h4{grid-column:1;grid-row:2}.action-card.site p{grid-column:1;grid-row:3}.action-card.site .action-qr{grid-column:2;grid-row:1/4}.site-url-label{grid-column:1/-1;grid-row:4;margin:0;padding-top:.6mm}.site-url{grid-column:1/-1;grid-row:5;text-align:center;font-size:3.65mm;margin:0;padding:.7mm 1mm}\n.action-card h4{white-space:normal}.action-card:focus-visible{outline:2px solid #0f766e}\n'
+        assert s.count('</style>')==1;s=s.replace('</style>',css+'\n</style>').replace('A4 FLYER MASTER V2.0','A4 FLYER R1A')
+        assert '5,500円' in s and s.count('class="feature"')==6 and s.count('class="action-card ')==3
+        p.write_text('\n'.join(l.rstrip() for l in s.splitlines()).rstrip()+'\n')
+        PY
+    - name: Render and decode print plus screen QR
+      run: |
+        python3 - <<'PY'
+        from pathlib import Path
+        from playwright.sync_api import sync_playwright
+        from PIL import Image
+        import subprocess, json, math, requests
+        urls={'line':'https://lin.ee/YxJGXV6D','site':'https://dpro-shop.com/','demo':'https://dpromstk2000-lab.github.io/dpro-welfare-shuttle-line/shuttle-owner-demo.html?role=owner'}
+        out=Path('/tmp/shuttle-flyer-qa');out.mkdir(exist_ok=True)
+        # No authenticated requests, no writes to operational API or LINE.
+        base='https://dpro-welfare-shuttle-line-api.dpromstk2000.workers.dev'
+        for route in ['/v1/riders','/v1/staff','/v1/member/home','/v1/dashboard/today','/v1/change-requests']:
+            r=requests.get(base+route,timeout=25); assert r.status_code==423 and r.json().get('error',{}).get('code')=='CONTRACT_PRELOCK',f'public lock failed: {route} status {r.status_code}'
+        for k,u in urls.items():
+            r=requests.get(u,timeout=30,headers={'User-Agent':'Mozilla/5.0'});print(k,'HTTP',r.status_code,'destination',r.url);assert 200<=r.status_code<400, 'destination check failed: '+k
+            if k=='demo': assert "公開模擬DEMO R1" in r.text and "connect-src 'none'" in r.text
+        with sync_playwright() as pw:
+            browser=pw.chromium.launch(); page=browser.new_page(viewport={'width':1200,'height':1500},device_scale_factor=2)
+            page.goto(Path('flyer-welfare-shuttle.html').resolve().as_uri());page.evaluate('document.fonts.ready')
+            assert page.locator('.hero-photo img').evaluate('(e)=>e.complete && e.naturalWidth>0')
+            assert page.locator('.feature').count()==6
+            for k,u in urls.items():
+                a=page.locator('.action-card.'+k); assert a.get_attribute('href')==u
+                img=a.locator('img'); b=img.bounding_box();assert 94<=b['width']<=97,(k,b)
+                img.screenshot(path=str(out/(k+'-screen.png')))
+            page.screenshot(path=str(out/'flyer-screen.png'),full_page=True)
+            page.emulate_media(media='print');page.evaluate('document.fonts.ready')
+            rects={k:page.locator('.action-card.'+k+' img').bounding_box() for k in urls}
+            assert page.locator('.contact').bounding_box()['y']+page.locator('.contact').bounding_box()['height']<=page.locator('.footer').bounding_box()['y']+1,'footer overlap'
+            for k in urls:
+                b=rects[k];assert 89<=b['width']<=94,(k,b)
+                a=page.locator('.action-card.'+k); assert a.evaluate('(e)=>e.scrollWidth<=e.clientWidth+2 && e.scrollHeight<=e.clientHeight+2'), 'card clipping '+k
+            assert page.locator('.site-url').evaluate('(e)=>e.scrollWidth<=e.clientWidth+2'),'official URL clipping'
+            page.pdf(path='flyer-welfare-shuttle.pdf',print_background=True,prefer_css_page_size=True,margin={'top':'0','bottom':'0','left':'0','right':'0'})
+            browser.close()
+        info=subprocess.check_output(['pdfinfo','flyer-welfare-shuttle.pdf'],text=True);assert any(l.split()[-1]=='1' for l in info.splitlines() if l.startswith('Pages:')),info
+        assert 'A4' in info,info
+        subprocess.run(['pdftoppm','-f','1','-l','1','-r','300','-png','flyer-welfare-shuttle.pdf',str(out/'print')],check=True)
+        image=Image.open(out/'print-1.png'); scale=300/96
+        for k,b in rects.items():
+            crop=image.crop((max(0,math.floor(b['x']*scale)-8),max(0,math.floor(b['y']*scale)-8),min(image.width,math.ceil((b['x']+b['width'])*scale)+8),min(image.height,math.ceil((b['y']+b['height'])*scale)+8)))
+            crop.save(out/(k+'-pdf.png'))
+            for medium in ['screen','pdf']:
+                actual=subprocess.check_output(['zbarimg','--quiet','--raw',str(out/(k+'-'+medium+'.png'))],text=True).strip();assert actual==urls[k],(k,medium,actual)
+                print('PASS QR',k,medium)
+        print('PASS: 6 QR decodes, 3 destination checks, A4 1 page, 5 public API lock checks')
+        PY
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: shuttle-r1a-flyer-evidence
+        path: /tmp/shuttle-flyer-qa/
+        if-no-files-found: warn
+        retention-days: 7
+    - name: Commit only verified target files
+      run: |
+        git diff --check
+        git add -- flyer-welfare-shuttle.html flyer-welfare-shuttle.pdf
+        git config user.name 'github-actions[bot]'
+        git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+        git diff --cached --quiet && exit 0
+        git commit -m 'SHUTTLE R1A: flyer QR and PDF'
+        git fetch origin main
+        for f in flyer-welfare-shuttle.html flyer-welfare-shuttle.pdf; do
+          git diff --quiet HEAD^ origin/main -- "$f" || { echo "STOP: concurrent change $f"; exit 1; }
+        done
+        git rebase origin/main
+        git push origin HEAD:main
