@@ -1,0 +1,70 @@
+name: CONSULT R2.1 product demo links
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dpro-consult-r21-product.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: dpro-consult-r21-product
+  cancel-in-progress: false
+jobs:
+  qa-and-apply:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Guard source, patch and verify scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          [ "$(git hash-object systems/sharoushi.html)" = "3aa383993a45c21c73985731ce697386a1267bac" ] || { echo "SOURCE CHANGED: systems/sharoushi.html"; exit 1; }
+          [ "$(git hash-object lp-sharoushi.html)" = "52d49f849184600a8980af3c8b125e5c7679bd70" ] || { echo "SOURCE CHANGED: lp-sharoushi.html"; exit 1; }
+          python - <<'PY_PATCH'
+          from pathlib import Path
+          import re
+          base='https://dpromstk2000-lab.github.io/dpro-consult-line/'
+          app=base+'consult-owner-demo.html'
+          guide=base+'demo-guide.html'
+          roles=[('owner','管理者PC'),('staff','担当者ワーク'),('member','顧問先マイページ'),('intake','顧問先受付'),('ipad','受付iPad')]
+          def once(s,old,new):
+              assert s.count(old)==1,(old,s.count(old));return s.replace(old,new)
+          p=Path('systems/sharoushi.html');s=p.read_text()
+          old=base+'product-ready-demo/index.html'
+          assert s.count('data-src="'+old+'"')==4
+          s=s.replace('data-src="'+old+'"','data-src="'+app+'?role=owner"')
+          s=once(s,'href="'+old+'?purpose=consultation#tutorial=1"','href="'+guide+'"')
+          s=once(s,'>Tutorial Start</a>','>公開DEMO操作案内</a>')
+          s=s.replace('実画面を開く','模擬DEMOを開く').replace('ボタンから実画面を確認','架空データのみで体験').replace('ボタンを押すと、実際の公開デモを操作できます。','管理者コード1234。架空データのみで操作できます。').replace('ボタンを押すと、実際のデモ画面を操作できます。','実API・LINE送信なし。架空データのみで体験できます。')
+          s=once(s,'実際のデモ画面で、操作の流れをご確認いただけます。','公開模擬DEMOで、5役割の操作を体験できます。端末内保存のみで実API・LINE送信は行いません。')
+          links=''.join(f'<a class="dpro-button dpro-button--secondary" href="{app}?role={r}" target="_blank" rel="noopener">{label}</a>' for r,label in roles)
+          oldlink=f'<a class="dpro-button dpro-button--secondary" href="{guide}" target="_blank" rel="noopener">別タブで開く</a>'
+          s=once(s,oldlink,links+f'<a class="dpro-button dpro-button--secondary" href="{guide}" target="_blank" rel="noopener">操作案内</a>')
+          assert '5,500円（税込）' in s and 'flyer-sharoushi.pdf' in s
+          p.write_text(s.rstrip()+'\n')
+          p=Path('lp-sharoushi.html');s=p.read_text();m=re.search(r'<section class="section demo" id="p9"[^>]*>.*?</section>',s,re.S);assert m
+          old=m[0];assert old.count('data-demo-url=')==5 and 'id="demoFrame"' in old
+          new=old.replace('P9 / REAL DEMO','P9 / ISOLATED DEMO').replace('実際に動く現行画面で確認できます。','5役割の公開模擬DEMOで体験できます。').replace('下の切替ボタンはすべてCONSULTの現行GitHub Pages実画面です。他システムの画面や模擬UIは使用していません。','架空データを端末内で操作する模擬DEMOです。実API・LINE送信・電子申請・書類添付は行いません。')
+          role_order=['intake','member','owner','staff','ipad'];it=iter(role_order)
+          new,n=re.subn(r'data-demo-url="[^"]+"',lambda m:'data-demo-url="'+app+'?role='+next(it)+'"',new);assert n==5
+          new=new.replace(base+'owner.html?v=consult-13',app+'?role=owner').replace('CONSULT 現行実画面','CONSULT 公開模擬DEMO').replace('事務所PC・担当者・受付iPadのデモ管理コード：','管理者PCのDEMOコード：')
+          assert base+'owner.html' not in new and new.count(app)==7
+          s=s[:m.start()]+new+s[m.end():];p.write_text(s.rstrip()+'\n')
+          print('PASS: product and LP role links; original pricing, photos and unrelated sections preserved')
+          PY_PATCH
+
+          git add -- systems/sharoushi.html lp-sharoushi.html
+          git diff --cached --check
+          python - <<'CHECK'
+          import subprocess
+          actual=set(subprocess.check_output(["git","diff","--cached","--name-only"],text=True).splitlines())
+          assert actual=={'systems/sharoushi.html', 'lp-sharoushi.html'},actual
+          CHECK
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'CONSULT R2.1 product demo links'
+          git push origin HEAD:main
