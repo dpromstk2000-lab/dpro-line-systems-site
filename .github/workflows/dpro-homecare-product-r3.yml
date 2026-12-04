@@ -1,0 +1,103 @@
+name: HOMECARE product business entry R3
+on:
+  push:
+    paths:
+      - '.github/workflows/dpro-homecare-product-r3.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: homecare-product-r3
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Patch and verify HOMECARE business entry only
+        run: |
+          python - <<'PYTHON'
+          from pathlib import Path
+          import re, html
+          from urllib.parse import urlparse, parse_qs
+          p=Path('systems/homecare.html')
+          old=p.read_text(encoding='utf-8')
+          s=old
+          marker='HOMECARE product business entry R3'
+          assert 'data-system-code="HOMECARE"' in s and 'HOMECARE product presentation R2' in s
+          if marker in s:
+              print('R3 already present; no changes')
+              raise SystemExit(0)
+          def replace(a,b):
+              global s
+              assert s.count(a)==1, 'Source changed; abort: '+a[:100]
+              s=s.replace(a,b,1)
+          base='https://dpromstk2000-lab.github.io/dpro-homecare-family-line/'
+          roles=[
+              ('管理者 PC','今日の稼働・利用者・スタッフ・事故対応','owner.html'),
+              ('訪問カレンダー','日・週・月／訪問予定・定期予定','schedule.html'),
+              ('訪問スタッフ','担当訪問・訪問記録・申し送り','staff.html'),
+              ('サービス提供責任者 iPad','担当割当て・記録承認・家族公開','owner-ipad.html'),
+              ('訪問記録一覧','記録の検索・履歴確認','records.html'),
+              ('事業所設定','事業所基本情報・運用設定の確認','settings.html'),
+              ('本人ポータル','次回訪問・公開済み報告','member.html'),
+              ('家族ポータル','訪問予定・公開報告・事業所連絡','family.html'),
+              ('操作ガイド','役割別ガイド・First10','guide-center.html'),
+          ]
+          links=[]
+          cards=[]
+          for title,desc,file in roles:
+              url=base+file
+              if file!='guide-center.html':
+                  url+='?demo=1&public_demo=1'
+                  if file=='member.html': url+='&demo_role=client'
+              links.append(url)
+              cards.append('<a class="hc-business-card" href="'+html.escape(url,quote=True)+'" target="_blank" rel="noopener"><strong>'+html.escape(title)+'</strong><small>'+html.escape(desc)+'</small></a>')
+          block='<section class="hc-business-panel" aria-labelledby="hc-business-title"><h3 id="hc-business-title">体験したい業務を選ぶ</h3><p>管理者DEMOコード：<strong>1234</strong>。スタッフは既存のDEMO専用認証を使用します。架空データの閲覧・操作確認用です。登録・更新・LINE送信は行いません。実在する介護情報・個人情報は入力しないでください。</p><div class="hc-business-grid">'+''.join(cards)+'</div></section>'
+          rolegrid='<div class="hc-role-grid" aria-label="体験できる5種類の画面"><span>管理者 PC</span><span>サービス提供責任者 iPad</span><span>訪問スタッフ</span><span>利用者本人</span><span>ご家族</span></div>'
+          replace(rolegrid,'<p class="hc-preview-help">画面一覧を開くか、下の業務カードから直接体験できます。</p>')
+          anchor='</article></div></div></section><section class="dpro-section master-section" data-master-section="8" id="connected"'
+          replace(anchor,'</article>'+block+'</div></div></section><section class="dpro-section master-section" data-master-section="8" id="connected"')
+          css='''/* HOMECARE product business entry R3 — isolated presentation only */
+          body[data-system-code="HOMECARE"] .hc-business-panel{padding:1rem;border:1px solid rgba(255,255,255,.2);border-radius:1.1rem;background:rgba(255,255,255,.06);min-width:0}
+          body[data-system-code="HOMECARE"] .hc-business-panel h3{margin:0 0 .5rem;color:#fff;font-size:1.2rem;line-height:1.4}
+          body[data-system-code="HOMECARE"] .hc-business-panel p{margin:0 0 .9rem;color:#d5e7df;font-size:.88rem;line-height:1.65}
+          body[data-system-code="HOMECARE"] .hc-business-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
+          body[data-system-code="HOMECARE"] .hc-business-card{box-sizing:border-box;min-width:0;min-height:82px;display:flex;flex-direction:column;justify-content:center;gap:.2rem;padding:.8rem .9rem;border:1px solid #d9e7e0;border-radius:.7rem;background:#fff;color:#173129;text-decoration:none;line-height:1.45;overflow-wrap:anywhere}
+          body[data-system-code="HOMECARE"] .hc-business-card strong{font-size:1rem;color:#173129}
+          body[data-system-code="HOMECARE"] .hc-business-card small{font-size:.82rem;color:#53655d}
+          body[data-system-code="HOMECARE"] .hc-business-card:hover{background:#eaf8f0;border-color:#8bd5af}
+          body[data-system-code="HOMECARE"] .hc-business-card:focus-visible{outline:3px solid #75e8b4;outline-offset:3px}
+          body[data-system-code="HOMECARE"] .hc-preview-help{color:#53655d;font-size:.86rem}
+          @media(max-width:900px){body[data-system-code="HOMECARE"] .hc-business-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+          @media(max-width:640px){body[data-system-code="HOMECARE"] .hc-business-grid{grid-template-columns:1fr}body[data-system-code="HOMECARE"] .hc-business-panel{padding:.8rem}body[data-system-code="HOMECARE"] .hc-business-card{min-height:72px}}
+          '''
+          css_anchor='</style>\n<!-- DPRO PRODUCT JAPANESE MOBILE WRAP V1.0 -->'
+          replace(css_anchor,css+css_anchor)
+          # New links are allowed only in the new panel; every pre-existing link and script must be unchanged.
+          attrs=lambda x: re.findall(r'(?:href|data-src|src|data-dpro-live-load)="[^"]+"',x)
+          assert attrs(old)==attrs(s.replace(block,'')), 'Existing link or script changed'
+          assert re.findall(r'data-master-section="[^"]+"',old)==re.findall(r'data-master-section="[^"]+"',s)
+          assert len(links)==9 and len(set(links))==9
+          for url in links:
+              u=urlparse(url); q=parse_qs(u.query)
+              assert u.scheme=='https' and u.netloc=='dpromstk2000-lab.github.io' and u.path.startswith('/dpro-homecare-family-line/')
+              if not u.path.endswith('/guide-center.html'):
+                  assert q.get('demo')==['1'] and q.get('public_demo')==['1']
+              if u.path.endswith('/member.html'): assert q.get('demo_role')==['client']
+          assert '月額合計 5,500円（税込）' in s and '登録・更新・LINE送信は行いません' in s
+          p.write_text(s,encoding='utf-8')
+          print('PASS: 9 distinct business cards; 8 public-demo routes + guide; existing links and sections unchanged; price and safety text preserved')
+          PYTHON
+          git diff --check
+      - name: Commit only verified target
+        run: |
+          git add -- systems/homecare.html
+          if git diff --cached --quiet; then exit 0; fi
+          test "$(git diff --cached --name-only)" = "systems/homecare.html"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'HOMECARE: add direct public demo business cards (R3)'
+          git push origin HEAD:main
