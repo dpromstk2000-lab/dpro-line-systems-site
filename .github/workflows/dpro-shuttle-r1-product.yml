@@ -1,0 +1,72 @@
+name: DPRO SHUTTLE R1 product entry
+'on':
+  workflow_dispatch: {}
+  push:
+    branches:
+    - main
+    paths:
+    - .github/workflows/dpro-shuttle-r1-product.yml
+permissions:
+  contents: write
+concurrency:
+  group: dpro-shuttle-r1-product
+  cancel-in-progress: false
+jobs:
+  patch:
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+    - name: Verify published isolated demo before any update
+      run: |-
+        curl --fail --silent --show-error --retry 4 --retry-delay 5 "https://dpromstk2000-lab.github.io/dpro-welfare-shuttle-line/shuttle-owner-demo.html?v=R1" -o /tmp/shuttle-demo.html
+        grep -F "公開模擬DEMO R1" /tmp/shuttle-demo.html
+        grep -F "connect-src 'none'" /tmp/shuttle-demo.html
+    - name: Patch only SHUTTLE pages
+      run: |-
+        python3 - <<'PY'
+        from pathlib import Path
+        import re, subprocess
+        BASE='https://dpromstk2000-lab.github.io/dpro-welfare-shuttle-line/shuttle-owner-demo.html'
+        OLD='https://dpromstk2000-lab.github.io/dpro-welfare-shuttle-line/?demo=1'
+        BLOCK='<div class="shuttle-r1-entry" id="shuttle-business-entry"><h3>体験したい業務を選ぶ</h3><p>管理DEMOコード：<strong>1234</strong>。架空データのみ・実APIやLINE送信なし。再読み込みで初期化します。実在する個人情報は入力しないでください。</p><div class="shuttle-r1-grid"><a class="shuttle-r1-card" href="https://dpromstk2000-lab.github.io/dpro-welfare-shuttle-line/shuttle-owner-demo.html?role=owner&amp;section=today" target="_blank" rel="noopener"><strong>当日運行・配車</strong><small>運行便・乗車予定・未完了</small></a><a class="shuttle-r1-card" href="https://dpromstk2000-lab.github.io/dpro-welfare-shuttle-line/shuttle-owner-demo.html?role=owner&amp;section=calendar" target="_blank" rel="noopener"><strong>送迎カレンダー</strong><small>日・週・月／定期予定と確定便</small></a><a class="shuttle-r1-card" href="https://dpromstk2000-lab.github.io/dpro-welfare-shuttle-line/shuttle-owner-demo.html?role=owner&amp;section=riders" target="_blank" rel="noopener"><strong>利用者管理</strong><small>移動支援・引渡し条件</small></a><a class="shuttle-r1-card" href="https://dpromstk2000-lab.github.io/dpro-welfare-shuttle-line/shuttle-owner-demo.html?role=owner&amp;section=families" target="_blank" rel="noopener"><strong>家族・LINE連携</strong><small>家族情報・模擬連携承認</small></a><a class="shuttle-r1-card" href="https://dpromstk2000-lab.github.io/dpro-welfare-shuttle-line/shuttle-owner-demo.html?role=owner&amp;section=schedules" target="_blank" rel="noopener"><strong>定期送迎予定</strong><small>曜日・乗降場所・時刻</small></a><a class="shuttle-r1-card" href="https://dpromstk2000-lab.github.io/dpro-welfare-shuttle-line/shuttle-owner-demo.html?role=owner&amp;section=resources" target="_blank" rel="noopener"><strong>車両・スタッフ</strong><small>定員・車いす枠・担当者</small></a><a class="shuttle-r1-card" href="https://dpromstk2000-lab.github.io/dpro-welfare-shuttle-line/shuttle-owner-demo.html?role=owner&amp;section=changes" target="_blank" rel="noopener"><strong>変更依頼・承認</strong><small>欠席・時刻変更・確認待ち</small></a><a class="shuttle-r1-card" href="https://dpromstk2000-lab.github.io/dpro-welfare-shuttle-line/shuttle-owner-demo.html?role=owner&amp;section=history" target="_blank" rel="noopener"><strong>運行履歴</strong><small>模擬操作の記録</small></a><a class="shuttle-r1-card" href="https://dpromstk2000-lab.github.io/dpro-welfare-shuttle-line/shuttle-owner-demo.html?role=owner&amp;section=settings" target="_blank" rel="noopener"><strong>事業所情報</strong><small>模擬事業所・参照専用</small></a><a class="shuttle-r1-card" href="https://dpromstk2000-lab.github.io/dpro-welfare-shuttle-line/shuttle-owner-demo.html?role=owner&amp;section=system" target="_blank" rel="noopener"><strong>SYSTEM CHECK</strong><small>模擬環境の確認</small></a><a class="shuttle-r1-card" href="https://dpromstk2000-lab.github.io/dpro-welfare-shuttle-line/shuttle-owner-demo.html?role=owner&amp;section=guide" target="_blank" rel="noopener"><strong>操作ガイド</strong><small>操作手順と制限</small></a></div><h3>役割別DEMOを選ぶ</h3><p>スタッフ・家族は模擬役割切替です。実際の本人認証ではありません。</p><div class="shuttle-r1-grid"><a class="shuttle-r1-card" href="https://dpromstk2000-lab.github.io/dpro-welfare-shuttle-line/shuttle-owner-demo.html?role=owner" target="_blank" rel="noopener"><strong>管理・配車PC</strong><small>管理コード1234</small></a><a class="shuttle-r1-card" href="https://dpromstk2000-lab.github.io/dpro-welfare-shuttle-line/shuttle-owner-demo.html?role=ipad" target="_blank" rel="noopener"><strong>管理iPad</strong><small>管理コード1234</small></a><a class="shuttle-r1-card" href="https://dpromstk2000-lab.github.io/dpro-welfare-shuttle-line/shuttle-owner-demo.html?role=staff" target="_blank" rel="noopener"><strong>現場スタッフ</strong><small>担当便・乗降記録（模擬）</small></a><a class="shuttle-r1-card" href="https://dpromstk2000-lab.github.io/dpro-welfare-shuttle-line/shuttle-owner-demo.html?role=member" target="_blank" rel="noopener"><strong>ご家族</strong><small>送迎予定・変更依頼（模擬）</small></a></div></div>'
+        CSS='<style id="shuttle-r1-style">.ps-hero h1{font-size:clamp(2rem,3.5vw,3.6rem);line-height:1.2;letter-spacing:-.035em}.ps-hero .dpro-container{max-width:1320px}.shuttle-r1-entry{margin:24px 0 0;padding:20px;border:1px solid #cce0d6;background:#f4faf7;color:#173129;border-radius:16px}.shuttle-r1-entry h3{margin:0 0 8px;font-size:clamp(18px,2vw,24px);color:#173129}.shuttle-r1-entry p{font-size:14px;color:#425e54;margin:0 0 12px}.shuttle-r1-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}.shuttle-r1-card{display:flex;flex-direction:column;gap:5px;padding:14px;min-height:80px;background:#fff;border:1px solid #c9ded4;border-radius:10px;text-decoration:none;color:#164a38}.shuttle-r1-card:hover,.shuttle-r1-card:focus-visible{border-color:#167d55;background:#e4f4e9}.shuttle-r1-card small{color:#526b60;font-size:13px}@media(max-width:800px){.shuttle-r1-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.shuttle-r1-grid{grid-template-columns:1fr}.shuttle-r1-entry{padding:12px}}</style>'
+        files={'systems/welfare-shuttle.html':'d2f06a9938f45889022e4be82d7b3d038c583942','lp-welfare-shuttle.html':'deba2a03495d9b5b9b6e2e0f5acbf57314320846'}
+        for filename,expected in files.items():
+         p=Path(filename);s=p.read_text();assert subprocess.check_output(['git','hash-object',filename],text=True).strip()==expected, 'Target changed: '+filename
+         assert OLD in s and 'shuttle-r1-entry' not in s
+         s=s.replace(OLD,BASE+'?role=owner')
+         assert s.count('</head>')==1;s=s.replace('</head>',CSS+'</head>')
+         if filename.startswith('systems/'):
+          old_title='<h1 id="hero-title">利用者・家族情報から定期予定、当日運行、変更依頼、運行履歴まで一つに。</h1>'
+          assert s.count(old_title)==1;s=s.replace(old_title,'<h1 id="hero-title">送迎の予定・配車・家族連絡を、一つに。</h1>')
+          m=re.search(r'<section[^>]* id="live"[^>]*>.*?</section>',s,re.S);assert m
+          v=m.group();assert v.endswith('</div></section>');v=v[:-len('</div></section>')]+BLOCK+'</div></section>'
+          v=v.replace('福祉施設送迎 公開DEMO','福祉施設送迎 管理・配車DEMO').replace('別タブで開く','管理DEMOを開く（1234）').replace('実際のデモ画面で、操作の流れをご確認いただけます。','架空データを使った公開模擬DEMOです。実API・LINE送信は行いません。').replace('実際のデモ画面を操作できます。','架空データの操作を体験できます。管理コード1234。')
+          s=s[:m.start()]+v+s[m.end():]
+         else:
+          m=re.search(r'<section[^>]* id="demo"[^>]*>.*?</section>',s,re.S);assert m
+          v=m.group();assert v.rstrip().endswith('</section>');v=v[:v.rfind('</section>')]+'<div class="wrap">'+BLOCK+'</div></section>'
+          v=re.sub(r'<code>スタッフ：.*?</code>','<code>スタッフ：模擬役割切替</code>',v);v=re.sub(r'<code>家族：.*?</code>','<code>家族：模擬役割切替</code>',v)
+          v=re.sub(r'<iframe\b[^>]*>\s*</iframe>',f'<div style="padding:24px;background:#fff;color:#173129;text-align:center"><a class="button button-primary" href="{BASE}?role=owner" target="_blank" rel="noopener">管理DEMOを開く（1234）</a><p>外部通信なし・架空データの操作体験</p></div>',v)
+          s=s[:m.start()]+v+s[m.end():]
+         assert OLD not in s and s.count('id="shuttle-business-entry"')==1 and s.count('class="shuttle-r1-card"')==15 and '5,500' in s
+         p.write_text(s)
+         print('PASS',filename,'15 links; existing price retained')
+
+        PY
+        git diff --check
+        git diff --stat
+    - name: Commit target files only
+      run: |-
+        git config user.name 'github-actions[bot]'
+        git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+        git add -- systems/welfare-shuttle.html lp-welfare-shuttle.html
+        git diff --cached --check
+        git commit -m "SHUTTLE R1: isolated demo and business entry"
+        git fetch origin main
+        test "$(git rev-parse origin/main:systems/welfare-shuttle.html)" = d2f06a9938f45889022e4be82d7b3d038c583942
+        test "$(git rev-parse origin/main:lp-welfare-shuttle.html)" = deba2a03495d9b5b9b6e2e0f5acbf57314320846
+        git rebase origin/main
+        git push origin HEAD:main
