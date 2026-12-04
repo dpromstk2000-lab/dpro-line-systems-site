@@ -1,0 +1,65 @@
+name: CONSULT R2.2 product business cards
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dpro-consult-r22-product.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: dpro-consult-r22-product
+  cancel-in-progress: false
+jobs:
+  qa-and-apply:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Guard latest source and apply scoped changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          [ "$(git hash-object systems/sharoushi.html)" = "89dee36ab32458f4410edc8b9bfe499b4f1bb242" ] || { echo "SOURCE CHANGED: systems/sharoushi.html"; exit 1; }
+          python - <<'PY_PATCH'
+          from pathlib import Path
+          import re,html
+          p=Path('systems/sharoushi.html');s=p.read_text()
+          base='https://dpromstk2000-lab.github.io/dpro-consult-line/'
+          app=base+'consult-owner-demo.html'
+          sections=[('dashboard','オーナー管理 PC・iPad','今日の確認事項・業務全体'),('calendar','業務カレンダー','日・週・月／面談・期限'),('consultations','労務相談','新着・対応状況'),('companies','顧問先企業','顧問先別の案件確認'),('procedures','手続き案件','進捗・書類待ち'),('documents','必要書類','確認事項・提出状況（模擬）'),('tasks','期限タスク','未完了・期限超過'),('staff','担当者管理','担当者一覧・未完了件数（参照）'),('settings','事務所設定','事務所表示名・受付設定'),('history','対応履歴','架空案件の更新記録'),('guide','操作ガイド','操作手順・DEMOの制限')]
+          roles=[('owner','管理者PC','案件・期限・事務所設定'),('staff','担当者ワーク','担当Aの架空案件'),('member','顧問先マイページ','架空顧問先の進捗確認'),('intake','顧問先受付','相談・手続き・面談の模擬登録'),('ipad','受付iPad','面談・来所対応')]
+          def card(url,title,desc):return f'<a class="consult-entry-card" href="{html.escape(url,quote=True)}" target="_blank" rel="noopener"><strong>{title}</strong><small>{desc}</small></a>'
+          css='.consult-entry-r22{margin-top:20px;padding:18px;border-radius:14px;border:1px solid #ffffff38;background:#ffffff0c;color:white}.consult-entry-r22 h3{margin:0 0 8px;color:white}.consult-entry-r22 p{font-size:14px;line-height:1.6;color:#e7eef5;margin:0 0 12px}.consult-entry-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.consult-entry-card{display:block;background:white;color:#132238!important;padding:11px;border-radius:8px;text-decoration:none;overflow-wrap:anywhere}.consult-entry-card strong,.consult-entry-card small{display:block}.consult-entry-card small{color:#657181;margin-top:3px;font-size:12px}.consult-entry-card:hover{background:#edf8f2}.consult-entry-card:focus-visible{outline:3px solid #d5ba78}.consult-entry-r22 .consult-role-heading{margin-top:18px}@media(max-width:720px){.consult-entry-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:420px){.consult-entry-grid{grid-template-columns:1fr}}'
+          block='<div class="consult-entry-r22" id="consult-business-entry"><h3>体験したい業務を選ぶ</h3><p>管理DEMOコード：<strong>1234</strong>。架空データ専用・端末内保存のみ。実API・LINE送信・電子申請・書類添付は行いません。実在する労務情報・個人情報を入力しないでください。</p><div class="consult-entry-grid">'+''.join(card(app+'?role=owner&section='+key,t,d) for key,t,d in sections)+'</div><h3 class="consult-role-heading">役割別DEMOを選ぶ</h3><p>管理者以外は模擬役割切替です。実際の認証は行いません。</p><div class="consult-entry-grid">'+''.join(card(app+'?role='+key,t,d) for key,t,d in roles)+'</div></div>'
+          assert s.count('</style></head>')==1
+          s=s.replace('</style></head>',css+'\n</style></head>',1)
+          m=re.search(r'<section\b[^>]*\bid="live"[^>]*>.*?</section>',s,re.S);assert m
+          live=m[0];assert 'id="live-demo"' in live and 'consult-business-entry' not in live
+          old='<div class="ps-live-links">';assert live.count(old)==1
+          link_end=live.index('</div>',live.index(old))
+          start=live.index(old)
+          new_links=old+f'<a class="dpro-button dpro-button--secondary" href="{app}?role=owner" target="_blank" rel="noopener">管理DEMOを開く（1234）</a><a class="dpro-button dpro-button--secondary" href="{base}demo-guide.html" target="_blank" rel="noopener">操作案内</a>'
+          live=live[:start]+new_links+live[link_end:]
+          live=live.replace('01 / LIVE DEMO','01 / OWNER PC・iPad').replace('<h3>社労士・顧問先対応 公開DEMO</h3>','<h3>社労士・事務所管理DEMO</h3>')
+          a=live.index('<p>',live.index('<h3>社労士・事務所管理DEMO</h3>'));b=live.index('</ul>',a)+len('</ul>')
+          live=live[:a]+'<p>管理コード1234。架空データ専用。端末内保存のみで、本番登録やLINE送信は行いません。</p><ul><li>業務カレンダー（日・週・月）</li><li>労務相談・手続き・必要書類・期限</li><li>顧問先・担当者・事務所設定</li></ul>'+live[b:]
+          tail='</article></div></div></section>';assert live.endswith(tail)
+          live=live[:-len(tail)]+'</article></div>'+block+'</div></section>'
+          s=s[:m.start()]+live+s[m.end():]
+          assert '5,500円（税込）' in s and 'flyer-sharoushi.pdf' in s
+          assert s.count('class="consult-entry-card"')==16
+          assert all(html.escape(app+'?role=owner&section='+k,quote=True) in s for k,_,_ in sections)
+          assert all(app+'?role='+k in s for k,_,_ in roles)
+          p.write_text(s.rstrip()+'\n')
+          print('PASS: 11 business and 5 role cards; original pricing, flyer links, independent DEMO')
+          PY_PATCH
+          git add -- systems/sharoushi.html
+          git diff --cached --check
+          [ "$(git diff --cached --name-only)" = "systems/sharoushi.html" ]
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'CONSULT R2.2: business entry cards and scoped links'
+          git push origin HEAD:main
