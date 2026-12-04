@@ -1,0 +1,142 @@
+name: DPRO HOMECARE product final review
+on:
+  push:
+    paths:
+      - '.github/workflows/dpro-homecare-product-final-review.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install isolated review dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-noto-cjk
+          python -m pip install 'playwright==1.51.0' 'beautifulsoup4==4.13.3' 'Pillow==11.1.0' 'zxing-cpp==2.3.0' 'PyMuPDF==1.25.3' 'requests==2.32.3'
+          python -m playwright install --with-deps chromium
+      - name: Generate and verify HOMECARE candidate only
+        run: |
+          cat > /tmp/homecare-review.py <<'PYTHON'
+          from pathlib import Path
+          import hashlib,re,base64,json,io,subprocess,threading,http.server,functools,zipfile,shutil
+          from urllib.parse import urlparse,parse_qs
+          from PIL import Image
+          from bs4 import BeautifulSoup
+          import zxingcpp,fitz,requests
+          from playwright.sync_api import sync_playwright
+          ROOT=Path.cwd(); OUT=ROOT/'homecare-review'; CAND=OUT/'candidate'; EVID=OUT/'evidence'; CAND.mkdir(parents=True,exist_ok=True);EVID.mkdir(exist_ok=True)
+          FILES={'systems/homecare.html':'d3196ceb3a947c72ea8a027fab59235489f8f042','lp-homecare.html':'a2309b7db8cb866c34721ff5a617a66c15959c0d','flyer-homecare.html':'000c4dbf4cdf227d7f5943ff1b9be8ffde30b470','flyer-homecare.pdf':'02e28da543c670ff97fd7fd4b3d6c6c95bbee843'}
+          BASE='https://dpromstk2000-lab.github.io/dpro-homecare-family-line/'
+          PUBLIC='https://dpromstk2000-lab.github.io/dpro-line-systems-site/'
+          EXPECTED={'https://lin.ee/YxJGXV6D','https://dpro-shop.com/',BASE+'demo-guide.html'}
+          report=[]
+          def check(ok,name):
+              report.append({'test':name,'ok':bool(ok)});print(('PASS ' if ok else 'FAIL ')+name,flush=True)
+              if not ok: raise AssertionError(name)
+          def replace_one(s,a,b):
+              assert s.count(a)==1, 'anchor absent or ambiguous: '+a[:120]
+              return s.replace(a,b,1)
+          def read(name): return (ROOT/name).read_text(encoding='utf-8')
+          def write(name,s):
+              path=CAND/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_text(s,encoding='utf-8')
+              (ROOT/name).write_text(s,encoding='utf-8') # only ephemeral checkout
+          
+          def urls(img):
+              return {x.text for x in zxingcpp.read_barcodes(img,formats=zxingcpp.BarcodeFormat.QRCode) if x.valid}
+          
+          def qa():
+              for path,expected in FILES.items():
+                  got=subprocess.check_output(['git','hash-object',path],text=True).strip();check(got==expected,'source SHA '+path)
+              s=read('systems/homecare.html')
+              for a,b in [
+                 ('<p>実際のデモ画面で、操作の流れをご確認いただけます。</p>','<p>架空データを使った公開DEMOで、管理者PC・サービス提供責任者iPad・訪問スタッフ・本人・家族の5種類の画面を確認できます。閲覧・画面操作の確認用で、登録・更新・LINE送信は行いません。</p>'),
+                 ('<li>訪問予定管理</li><li>スタッフ訪問記録</li><li>本人・家族ポータル</li></ul><div class="ps-live-links">','<li>訪問予定・定期予定（日・週・月カレンダー）</li><li>スタッフ訪問記録・2名介助の割当て</li><li>本人・家族ポータル・家族報告の承認</li></ul><p>管理者DEMOコード：1234。実在する介護情報・個人情報は入力しないでください。</p><div class="ps-live-links">'),
+                 ('<p>はい。このページのLIVE DEMOから、実際の公開デモをご確認いただけます。</p>','<p>はい。公開DEMOは架空データの閲覧・操作確認用です。登録・更新・LINE送信は行いません。本番利用には事業所別設定と認証・LINE接続の確認が必要です。</p>')]: s=replace_one(s,a,b)
+              write('systems/homecare.html',s)
+              s=read('lp-homecare.html')
+              check(len(re.findall(r'demo=1(?:&amp;|&)v=HOMECARE-10',s))==5,'LP five legacy links identified')
+              s=s.replace('demo=1&amp;v=HOMECARE-10','demo=1&amp;public_demo=1').replace('demo=1&v=HOMECARE-10','demo=1&public_demo=1')
+              s=replace_one(s,'system-check、デモデータ準備を用意しています。','system-checkによる稼働状況確認を用意しています。')
+              s=replace_one(s,'<span>デモは架空データを使用</span>','<span>公開DEMOは架空データの閲覧・操作確認用（登録・更新・LINE送信なし）</span><span>実在する介護情報・個人情報は入力しないでください。</span>')
+              s=replace_one(s,'<button class="demo-tab" type="button" data-demo="staff">スタッフ画面</button>','<button class="demo-tab" type="button" data-demo="member">本人ポータル</button><button class="demo-tab" type="button" data-demo="staff">スタッフ画面</button><button class="demo-tab" type="button" data-demo="coordinator">サービス提供責任者iPad</button>')
+              s=replace_one(s,"staff:{title:'訪問スタッフ スマートフォン'", "member:{title:'本人ポータル',url:'"+BASE+"member.html?demo=1&public_demo=1&demo_role=client'},coordinator:{title:'サービス提供責任者iPad',url:'"+BASE+"owner-ipad.html?demo=1&public_demo=1'},staff:{title:'訪問スタッフ スマートフォン'")
+              s=replace_one(s,'>LINEでデモ相談</a></div></div></div><div class="demo-meta">','>LINEでデモ相談</a><a class="button button-secondary" href="'+BASE+'demo-guide.html" target="_blank" rel="noopener">役割別DEMO入口</a></div></div></div><div class="demo-meta">')
+              check('HOMECARE-10' not in s or not re.search(r'demo=1(?:&amp;|&)v=HOMECARE-10',s),'LP obsolete demo links removed')
+              write('lp-homecare.html',s)
+              s=read('flyer-homecare.html')
+              s=replace_one(s,'<div class="site-url">dpro-shop.com</div>','<div class="site-url">https://dpro-shop.com/</div>')
+              s=replace_one(s,'本人・家族、訪問スタッフ、サ責、管理者の公開DEMOを体験。','本人・家族、スタッフ、サ責、管理者の公開DEMO。閲覧専用・登録更新・LINE送信なし。')
+              # Keep the three existing card positions; permit URL wrapping rather than squeezing it outside its column.
+              s=replace_one(s,'</head>','<style id="homecare-r1c-flyer">.action-grid .action-card{grid-template-columns:minmax(0,1fr) 24mm;gap:1mm}.action-grid .action-qr img{width:24mm;height:24mm}.action-grid .site-url{font-size:2.85mm;white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.2}</style></head>')
+              write('flyer-homecare.html',s)
+              for path in ('systems/homecare.html','lp-homecare.html','flyer-homecare.html'):
+                  text=BeautifulSoup(read(path),'html.parser').get_text(' ',strip=True)
+                  check('5,500円' in text and '3,300円' in text and '1,100円' in text,'approved price preserved '+path)
+              soup=BeautifulSoup(read('flyer-homecare.html'),'html.parser');cards=soup.select('.action-grid a.action-card');check(len(cards)==3,'three flyer cards')
+              check({a['href'] for a in cards}==EXPECTED,'three exact destinations')
+              for a in cards:
+                  check(a.get('data-target-url')==a['href'],'card target matches '+a['href'])
+                  img=Image.open(io.BytesIO(base64.b64decode(a.select_one('.action-qr img')['src'].split(',',1)[1])))
+                  check(a['href'] in urls(img),'embedded QR decoded '+a['href'])
+              # HTTP server serves the reviewed candidate and existing shared CSS/JS from the checkout.
+              handler=functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(ROOT)); server=http.server.ThreadingHTTPServer(('127.0.0.1',0),handler);threading.Thread(target=server.serve_forever,daemon=True).start();local=f'http://127.0.0.1:{server.server_port}/'
+              with sync_playwright() as pw:
+                  browser=pw.chromium.launch();page=browser.new_page(viewport={'width':1280,'height':1400},device_scale_factor=2)
+                  page.route(BASE+'**',lambda route:route.fulfill(status=200,content_type='text/html',body='<html><body>QA frame only</body></html>'))
+                  page.goto(local+'lp-homecare.html',wait_until='load')
+                  for role,file in [('family','family.html'),('member','member.html'),('staff','staff.html'),('coordinator','owner-ipad.html'),('owner','owner.html')]:
+                      page.locator('[data-demo="'+role+'"]').click();a=page.locator('#demoExternal').get_attribute('href');b=page.locator('#demoFrame').get_attribute('src');q=parse_qs(urlparse(a).query)
+                      check(a==b and urlparse(a).path.endswith('/'+file) and q.get('demo')==['1'] and q.get('public_demo')==['1'] and (role!='member' or q.get('demo_role')==['client']),'LP role '+role)
+                  page.locator('#p9').screenshot(path=str(EVID/'lp-demo.png'))
+                  page.goto(local+'systems/homecare.html',wait_until='load');check(page.locator('#live').get_by_text('別タブで開く',exact=True).get_attribute('href')==BASE+'demo-guide.html','product live demo link')
+                  page.locator('#live').screenshot(path=str(EVID/'product-demo.png'))
+                  page.goto(local+'flyer-homecare.html',wait_until='load');page.evaluate('document.fonts.ready');page.locator('.sheet').screenshot(path=str(EVID/'flyer-screen.png'))
+                  for i,a in enumerate(cards):
+                      data=page.locator('.action-grid .action-qr img').nth(i).screenshot();img=Image.open(io.BytesIO(data));check(a['href'] in urls(img),'screen-rendered QR '+a['href'])
+                  page.emulate_media(media='print');page.evaluate('document.fonts.ready')
+                  geo=page.evaluate('''() => {const r=s=>document.querySelector(s).getBoundingClientRect();const c=r('.contact'),f=r('.footer');return {contactBottom:c.bottom,footerTop:f.top,overflow:[...document.querySelectorAll('.action-grid .action-copy,.action-grid .site-url')].some(e=>e.scrollWidth>e.clientWidth+2)}}''')
+                  check(geo['contactBottom']<=geo['footerTop']+1,'printed contact above footer');check(not geo['overflow'],'printed URL fits its box')
+                  page.pdf(path=str(CAND/'flyer-homecare.pdf'),prefer_css_page_size=True,print_background=True,display_header_footer=False)
+                  browser.close();server.shutdown()
+              doc=fitz.open(CAND/'flyer-homecare.pdf');check(len(doc)==1,'printed PDF one page');p=doc[0];check(abs(p.rect.width-595.28)<2 and abs(p.rect.height-841.89)<2,'printed PDF A4')
+              pix=p.get_pixmap(matrix=fitz.Matrix(300/72,300/72),alpha=False);img=Image.open(io.BytesIO(pix.tobytes('png')));img.save(EVID/'flyer-print.png')
+              found=urls(img)|urls(img.crop((0,int(img.height*.65),img.width,img.height)))
+              for target in sorted(EXPECTED):check(target in found,'printed PDF QR decoded '+target)
+              # Real public GET only, no authentication, no business write, no LINE message.
+              for path in ['demo-guide.html','family.html','member.html','staff.html','owner-ipad.html','owner.html','schedule.html','guide-center.html','DPRO_TUTORIAL_HOMECARE_QUICK_START_V1.0.pdf','DPRO_TUTORIAL_HOMECARE_DETAILED_MANUAL_V1.0.pdf']:
+                  u=BASE+path;r=requests.get(u,timeout=35,allow_redirects=True,stream=True);status=r.status_code;r.close();check(status==200,'public GET '+path)
+              external=[]
+              for u in sorted(EXPECTED-{BASE+'demo-guide.html'}):
+                  try:
+                      r=requests.get(u,timeout=25,allow_redirects=True,stream=True);external.append({'url':u,'status':r.status_code,'final_url':r.url});r.close()
+                  except Exception as e:external.append({'url':u,'error':str(e)})
+              (EVID/'external-http.json').write_text(json.dumps(external,ensure_ascii=False,indent=2))
+              check(all(x.get('status')==200 for x in external),'external QR destination HTTP 200')
+              # The only deliverable paths are the HOMECARE pages and matching regenerated PDF.
+              with zipfile.ZipFile(OUT/'HOMECARE-PRODUCT-GITHUB-ROOT.zip','w',zipfile.ZIP_DEFLATED) as z:
+                  for path in FILES:z.write(CAND/path,path)
+              with zipfile.ZipFile(OUT/'HOMECARE-PRODUCT-GITHUB-ROOT.zip') as z:check(z.testzip() is None and set(z.namelist())==set(FILES),'candidate ZIP paths and integrity')
+          
+          try:qa()
+          finally:
+              (EVID/'qa-results.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
+              print(f"PASS count {sum(x['ok'] for x in report)}/{len(report)}; candidate only; no push or deployment",flush=True)
+          PYTHON
+          python /tmp/homecare-review.py
+      - name: Upload review results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: HOMECARE-PRODUCT-FINAL-REVIEW
+          path: |
+            homecare-review/evidence/
+            homecare-review/HOMECARE-PRODUCT-GITHUB-ROOT.zip
+          if-no-files-found: warn
+          retention-days: 7
