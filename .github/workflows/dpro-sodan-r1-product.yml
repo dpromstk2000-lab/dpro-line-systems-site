@@ -1,0 +1,80 @@
+name: SODAN R1 product V7 business entry
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dpro-sodan-r1-product.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: dpro-sodan-r1-product
+  cancel-in-progress: false
+jobs:
+  patch:
+    if: github.repository == 'dpromstk2000-lab/dpro-line-systems-site'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Verify published owner and patch only SODAN
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PYTHON'
+          from pathlib import Path
+          import subprocess, urllib.request, hashlib
+          from html.parser import HTMLParser
+          from collections import Counter
+          p=Path('systems/sodan.html'); original=p.read_text(encoding='utf-8'); s=original
+          assert subprocess.check_output(['git','hash-object',str(p)],text=True).strip()=='6b7db4b391a9f1305b0d35df3eaece6bccbc9bb8', 'Concurrent change: stop without overwrite'
+          url='https://dpromstk2000-lab.github.io/dpro-sodan-line/owner-demo.html'; base='https://dpromstk2000-lab.github.io/dpro-sodan-line/'; views=['dashboard', 'calendar', 'inquiries', 'cases', 'assessment', 'plans', 'monitorings', 'documents', 'lineLinks', 'manual', 'search', 'office', 'staff', 'member', 'check', 'guide']
+          req=urllib.request.Request(url,headers={'User-Agent':'DPRO-SODAN-R1-QA'})
+          with urllib.request.urlopen(req,timeout=30) as r:
+              assert r.status==200
+              published=r.read()
+          assert hashlib.sha256(published).hexdigest()=='3989cd6aafd14548364d8a7c4a235e55b1686f9f89bc272df0005f04226d1596', 'Owner DEMO not yet published or unexpected content. Run after owner QA/Pages.'
+          for view in views:
+              req=urllib.request.Request(url+'?view='+view,headers={'User-Agent':'DPRO-SODAN-R1-QA'})
+              with urllib.request.urlopen(req,timeout=25) as r:
+                  assert r.status==200 and hashlib.sha256(r.read()).hexdigest()=='3989cd6aafd14548364d8a7c4a235e55b1686f9f89bc272df0005f04226d1596', view
+          start=s.index('id="live"'); end=s.index('</section>',start); live=s[start:end]; marker='<div class="ps-live-grid">'; assert live.count(marker)==1 and live.endswith('</div></div>')
+          s=s[:start]+live[:live.index(marker)]+'<div class="ps-live-grid"><article class="ps-live-row"><div class="ps-live-copy"><span class="ps-live-role">01 / OWNER PC · iPad</span><h3>相談支援事業所 管理DEMO</h3><p>管理コード1234。架空データ専用。保存はブラウザ内のみ。実API・LINE送信・本番DB・行政提出には接続しません。</p><ul><li>相談受付・利用者案件・アセスメント</li><li>計画・提出・モニタリング・書類管理</li><li>日・週・月カレンダー・期限超過</li></ul><div class="ps-live-links"><a class="dpro-button dpro-button--secondary" href="https://dpromstk2000-lab.github.io/dpro-sodan-line/owner-demo.html" target="_blank" rel="noopener">管理DEMOを開く（1234）</a><a class="dpro-button dpro-button--secondary" href="https://dpromstk2000-lab.github.io/dpro-sodan-line/" target="_blank" rel="noopener">従来の相談受付入口（実入力はしないでください）</a></div></div><div class="dpro-live-preview" id="live-demo" data-src="https://dpromstk2000-lab.github.io/dpro-sodan-line/owner-demo.html" data-title="DPRO SODAN 管理DEMO R1"><div class="dpro-live-preview__placeholder"><div class="ps-live-placeholder"><h4>LIVE DEMO</h4><p>管理コード1234で体験できます。</p><button class="dpro-button dpro-button--demo" type="button" data-dpro-live-load="#live-demo" data-src="https://dpromstk2000-lab.github.io/dpro-sodan-line/owner-demo.html" data-title="DPRO SODAN 管理DEMO R1">実画面を開く</button></div></div></div></article></div><div class="sodan-r1-workbox"><h3>体験したい業務を選ぶ</h3><p>管理DEMOコード：<strong>1234</strong>。各業務へ直接移動できます。職員・本人家族・事業所情報は模擬参照です。実名・個人情報は入力しないでください。</p><div class="sodan-r1-cards" aria-label="業務別DEMO"><a class="sodan-r1-card" href="https://dpromstk2000-lab.github.io/dpro-sodan-line/owner-demo.html?view=dashboard" target="_blank" rel="noopener"><strong>オーナー管理PC・iPad</strong><small>本日の相談・期限・予定</small></a><a class="sodan-r1-card" href="https://dpromstk2000-lab.github.io/dpro-sodan-line/owner-demo.html?view=calendar" target="_blank" rel="noopener"><strong>管理カレンダー</strong><small>日・週・月の面談・予定</small></a><a class="sodan-r1-card" href="https://dpromstk2000-lab.github.io/dpro-sodan-line/owner-demo.html?view=inquiries" target="_blank" rel="noopener"><strong>相談受付</strong><small>初回相談・連絡状況</small></a><a class="sodan-r1-card" href="https://dpromstk2000-lab.github.io/dpro-sodan-line/owner-demo.html?view=cases" target="_blank" rel="noopener"><strong>利用者・案件</strong><small>利用者・案件の進捗</small></a><a class="sodan-r1-card" href="https://dpromstk2000-lab.github.io/dpro-sodan-line/owner-demo.html?view=assessment" target="_blank" rel="noopener"><strong>アセスメント</strong><small>本人希望・支援課題・版管理（模擬）</small></a><a class="sodan-r1-card" href="https://dpromstk2000-lab.github.io/dpro-sodan-line/owner-demo.html?view=plans" target="_blank" rel="noopener"><strong>計画・提出</strong><small>計画案・提出状況（模擬）</small></a><a class="sodan-r1-card" href="https://dpromstk2000-lab.github.io/dpro-sodan-line/owner-demo.html?view=monitorings" target="_blank" rel="noopener"><strong>モニタリング</strong><small>予定・実施・完了</small></a><a class="sodan-r1-card" href="https://dpromstk2000-lab.github.io/dpro-sodan-line/owner-demo.html?view=documents" target="_blank" rel="noopener"><strong>書類・提出</strong><small>提出状況・期限</small></a><a class="sodan-r1-card" href="https://dpromstk2000-lab.github.io/dpro-sodan-line/owner-demo.html?view=lineLinks" target="_blank" rel="noopener"><strong>LINE連携申請</strong><small>承認状況（送信なし）</small></a><a class="sodan-r1-card" href="https://dpromstk2000-lab.github.io/dpro-sodan-line/owner-demo.html?view=manual" target="_blank" rel="noopener"><strong>電話・来所受付</strong><small>相談受付・案件化</small></a><a class="sodan-r1-card" href="https://dpromstk2000-lab.github.io/dpro-sodan-line/owner-demo.html?view=search" target="_blank" rel="noopener"><strong>横断検索</strong><small>架空の利用者・案件検索</small></a><a class="sodan-r1-card" href="https://dpromstk2000-lab.github.io/dpro-sodan-line/owner-demo.html?view=office" target="_blank" rel="noopener"><strong>事業所・担当者</strong><small>基本情報・担当者の参照（模擬）</small></a><a class="sodan-r1-card" href="https://dpromstk2000-lab.github.io/dpro-sodan-line/owner-demo.html?view=staff" target="_blank" rel="noopener"><strong>職員専用</strong><small>担当案件の参照（模擬）</small></a><a class="sodan-r1-card" href="https://dpromstk2000-lab.github.io/dpro-sodan-line/owner-demo.html?view=member" target="_blank" rel="noopener"><strong>本人・家族</strong><small>ポータル参照（模擬）</small></a><a class="sodan-r1-card" href="https://dpromstk2000-lab.github.io/dpro-sodan-line/owner-demo.html?view=check" target="_blank" rel="noopener"><strong>SYSTEM CHECK</strong><small>独立DEMOの検査</small></a><a class="sodan-r1-card" href="https://dpromstk2000-lab.github.io/dpro-sodan-line/owner-demo.html?view=guide" target="_blank" rel="noopener"><strong>操作ガイド</strong><small>業務の流れ・操作方法</small></a></div></div>'+'</div>'+s[end:]
+          # Replace only the hero's two preview data-src attributes (not existing public portal anchor).
+          hero=s[:s.index('id="live"')]; rest=s[s.index('id="live"'):]; target='data-src="'+base+'"'; assert hero.count(target)==2
+          hero=hero.replace(target,'data-src="'+url+'"');hero=hero.replace('data-title="DPRO 相談支援事業所 公開DEMO"','data-title="DPRO SODAN 管理DEMO R1"');s=hero+rest
+          assert s.count('</style>')==1;s=s.replace('</style>','/* SODAN_R1_BUSINESS_ENTRY */\n.sodan-r1-workbox{margin-top:18px;padding:18px;border:1px solid rgba(255,255,255,.22);border-radius:16px;background:rgba(255,255,255,.06);color:#fff}.sodan-r1-workbox h3{margin:0 0 8px;color:#fff}.sodan-r1-workbox p{margin:0 0 14px;color:#e0eee7;font-size:.9rem}.sodan-r1-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.sodan-r1-card{display:block;min-height:78px;border-radius:9px;padding:11px 12px;background:#fff;color:#153e35;text-decoration:none;border:1px solid #bed6cc}.sodan-r1-card strong,.sodan-r1-card small{display:block}.sodan-r1-card strong{font-size:16px}.sodan-r1-card small{font-size:13px;color:#506d61;margin-top:3px}.sodan-r1-card:hover,.sodan-r1-card:focus-visible{outline:3px solid #76c6aa;outline-offset:2px}@media(max-width:900px){.sodan-r1-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.sodan-r1-cards{grid-template-columns:1fr}}\n'+'</style>',1)
+          class Check(HTMLParser):
+              def __init__(self):super().__init__();self.ids=[];self.links=[];self.cards=[]
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  if 'id' in a:self.ids.append(a['id'])
+                  if tag=='a' and 'href' in a:
+                      self.links.append(a['href'])
+                      if a.get('class')=='sodan-r1-card':self.cards.append(a['href'])
+          def parse(s):
+              c=Check();c.feed(s);c.close();return c
+          before,after=parse(original),parse(s)
+          assert not Counter(before.links)-Counter(after.links), 'Existing link lost'
+          assert Counter(before.ids)==Counter(after.ids), 'Existing IDs changed'
+          assert after.cards==[url+'?view='+v for v in views]
+          assert len(set(after.cards))==16
+          for token in ('5,500円','3,300円','1,100円','../flyer-sodan.html','../flyer-sodan.pdf','https://dpro-shop.com/','https://lin.ee/YxJGXV6D'):
+              assert s.count(token)==original.count(token),token
+          assert s[s.index('</section>',s.index('id="live"')):]==original[end:]
+          p.write_text(s,encoding='utf-8');print('PASS: 16 business routes, published DEMO hash, existing IDs/links/pricing/materials preserved')
+          PYTHON
+          git add -- systems/sodan.html
+          git diff --cached --check
+          test "$(git diff --cached --name-only)" = "systems/sodan.html"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'SODAN R1 V7 product business entry'
+          git push origin HEAD:main
+      - name: Request GitHub Pages build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST repos/${{ github.repository }}/pages/builds
