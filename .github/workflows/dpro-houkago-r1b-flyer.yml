@@ -1,0 +1,150 @@
+name: DPRO HOUKAGO R1B A4 final check
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dpro-houkago-r1b-flyer.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: dpro-houkago-r1b-flyer
+  cancel-in-progress: false
+jobs:
+  flyer-qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Patch only HOUKAGO flyer and verify screen and PDF
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-noto-cjk
+          python3 -m venv /tmp/houkago-flyer-venv
+          source /tmp/houkago-flyer-venv/bin/activate
+          pip install qrcode pillow playwright pymupdf zxing-cpp
+          python -m playwright install --with-deps chromium
+          cat > /tmp/houkago-flyer-patch.py <<'PY_PATCH'
+          from pathlib import Path
+          import subprocess, re, base64, io, qrcode
+          H=Path('flyer-houkago.html'); P=Path('flyer-houkago.pdf')
+          EXPECTED={str(H):'44c1dd3ad88da2c5b6df87a8e0407af444ba10d4',str(P):'bd4ba808eed88606e261729af15f6958a346f88c'}
+          TARGETS=['https://lin.ee/YxJGXV6D','https://dpro-shop.com/','https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/demo-guide.html']
+          for name,sha in EXPECTED.items():
+              assert subprocess.check_output(['git','hash-object',name],text=True).strip()==sha, 'Concurrent target edit: '+name
+          old=H.read_text(encoding='utf-8'); s=old
+          
+          def once(a,b):
+              global s
+              assert s.count(a)==1, (a[:100],s.count(a))
+              s=s.replace(a,b,1)
+          # Full official URL on its own full-width row, without shrinking the QR.
+          once('<div class="official-url">dpro-shop.com</div></div><img alt="DPRO SHOP QR"', '</div><div class="official-url">https://dpro-shop.com/</div><img alt="DPRO SHOP QR"')
+          once('保護者・管理者PC・現場スタッフiPadの操作体験。','架空データで管理者・スタッフ・保護者等を体験。')
+          once('公開DEMO / 登録不要','登録不要 / 管理DEMO 1234')
+          css="""<style id="houkago-a4-final-qr-r1b">
+          .actions .action{grid-template-columns:minmax(0,1fr) 25.2mm!important;grid-template-rows:minmax(0,1fr)!important;gap:1mm!important;padding:1.7mm!important;min-width:0!important}
+          .actions .action .qr{width:25.2mm!important;height:25.2mm!important;grid-column:2;grid-row:1;justify-self:center;align-self:center;object-fit:contain!important;background:#fff!important}
+          .actions .action:nth-child(2){grid-template-rows:minmax(0,1fr) auto!important;border-color:#72bd9c!important;background:#f5fcf8!important}
+          .actions .action:nth-child(2)>.official-url{grid-column:1/-1;grid-row:2;display:block!important;width:100%!important;max-width:100%;text-align:center;font-size:3.45mm!important;line-height:1.25!important;letter-spacing:-.025em!important;white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;padding:1mm .5mm!important;border:.3mm solid #78ba9f!important;background:#e5f5eb!important;color:#0b5946!important}
+          .actions .action>div:first-child{min-width:0!important;grid-column:1;grid-row:1;align-self:center}
+          .actions .action h3{font-size:8.2pt!important;line-height:1.3!important}
+          .actions .action p{font-size:5.8pt!important;line-height:1.4!important}
+          .actions .action .url{font-size:6pt!important;line-height:1.35!important;word-break:normal!important;overflow-wrap:anywhere!important}
+          </style>"""
+          once('</head>',css+'\n</head>')
+          for label,url in zip(['LINE相談QR','DPRO SHOP QR','LIVE DEMO QR'],TARGETS):
+              q=qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,box_size=12,border=4);q.add_data(url);q.make(fit=True)
+              f=io.BytesIO();q.make_image(fill_color='black',back_color='white').save(f,format='PNG')
+              pat=r'(<img alt="'+re.escape(label)+r'" class="qr" src=")[^"]+("/>)'
+              s,n=re.subn(pat,lambda m:m[1]+'data:image/png;base64,'+base64.b64encode(f.getvalue()).decode()+m[2],s);assert n==1,label
+          assert re.findall(r'data:image/jpeg;base64,[A-Za-z0-9+/=]+',old)==re.findall(r'data:image/jpeg;base64,[A-Za-z0-9+/=]+',s)
+          for t in ['5,500円','3,300円','1,100円','class="feature"','window.print()']:
+              assert old.count(t)==s.count(t), t
+          assert s.count('class="feature"')==6
+          for u in TARGETS:assert f'href="{u}"' in s
+          H.write_text(s,encoding='utf-8');print('PASS: target baseline, full URL, six functions, prices, original photo, three regenerated QR images')
+          PY_PATCH
+          cat > /tmp/houkago-flyer-qa.py <<'PY_QA'
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          from PIL import Image
+          from collections import Counter
+          import io,fitz,zxingcpp
+          TARGETS=['https://lin.ee/YxJGXV6D','https://dpro-shop.com/','https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/demo-guide.html']
+          def codes(img):return Counter(x.text for x in zxingcpp.read_barcodes(img))
+          with sync_playwright() as p:
+              b=p.chromium.launch(args=['--no-sandbox']); page=b.new_page(viewport={'width':1200,'height':1600},device_scale_factor=2)
+              page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(('file:','data:')) else r.abort())
+              page.goto(Path('flyer-houkago.html').resolve().as_uri(),wait_until='load');page.evaluate('document.fonts.ready')
+              assert page.locator('.feature').count()==6
+              assert page.locator('.photo-slot img').evaluate('(e)=>e.complete && e.naturalWidth>0')
+              assert page.locator('.official-url').inner_text()=='https://dpro-shop.com/'
+              assert page.locator('.official-url').evaluate('(e)=>e.scrollWidth<=e.clientWidth+1')
+              assert page.locator('.toolbar .primary').is_visible()
+              assert page.locator('.actions').bounding_box()['y']+page.locator('.actions').bounding_box()['height']<=page.locator('.footer').bounding_box()['y']+1,'footer overlap'
+              for i,u in enumerate(TARGETS):
+                  card=page.locator('.actions .action').nth(i);assert card.get_attribute('href')==u
+                  qr=card.locator('img');assert qr.bounding_box()['width']>=94
+                  assert codes(Image.open(io.BytesIO(qr.screenshot())))==Counter([u]),('screen QR',u)
+                  assert card.evaluate('(e)=>e.scrollWidth<=e.clientWidth+2 && e.scrollHeight<=e.clientHeight+2'),('card overflow',u)
+                  assert card.locator('div').first.evaluate('(e)=>e.scrollWidth<=e.clientWidth+2 && e.scrollHeight<=e.clientHeight+2'),('copy overflow',u)
+              print('PASS: screen QR 3/3, full URL, photo, print button, footer and card bounds')
+              page.locator('.sheet').screenshot(path='/tmp/houkago-flyer-screen.png')
+              page.emulate_media(media='print');page.pdf(path='flyer-houkago.pdf',format='A4',prefer_css_page_size=True,print_background=True,display_header_footer=False)
+              d=fitz.open('flyer-houkago.pdf');assert len(d)==1,len(d);pdf=d[0]
+              assert abs(pdf.rect.width-595.28)<2 and abs(pdf.rect.height-841.89)<2
+              pix=pdf.get_pixmap(matrix=fitz.Matrix(4,4),alpha=False);im=Image.frombytes('RGB',(pix.width,pix.height),pix.samples);im.save('/tmp/houkago-flyer-print.png')
+              decoded=codes(im);assert all(decoded[u]>=1 for u in TARGETS),(decoded,TARGETS)
+              assert all(u in [x.get('uri') for x in pdf.get_links()] for u in TARGETS)
+              assert 'https://dpro-shop.com/' in pdf.get_text().replace(' ','').replace('\n','')
+              print('PASS: A4 portrait 1 page, rendered PDF QR 3/3, clickable links 3/3, full official URL');d.close();b.close()
+          PY_QA
+          cat > /tmp/houkago-flyer-links.py <<'PY_LINKS'
+          from urllib.request import urlopen,Request
+          from urllib.error import HTTPError
+          urls=['https://lin.ee/YxJGXV6D','https://dpro-shop.com/','https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/demo-guide.html']
+          for u in urls:
+              try:
+                  with urlopen(Request(u,headers={'User-Agent':'Mozilla/5.0 DPRO QA'}),timeout=15) as r:
+                      if u.endswith('/demo-guide.html'):
+                          assert b'owner-demo.html' in r.read(1000000),'published guide not aligned'
+                      print('LINK OK',r.status,u)
+              except Exception as e:print('LINK NOT VERIFIED',u,type(e).__name__,str(e)[:160])
+          PY_LINKS
+          python /tmp/houkago-flyer-patch.py
+          python /tmp/houkago-flyer-qa.py
+          python /tmp/houkago-flyer-links.py
+      - name: Commit checked flyer files only
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          for f in flyer-houkago.html flyer-houkago.pdf japanese-wrap-v1.css japanese-wrap-v1.js; do
+            test "$(git rev-parse HEAD:"$f")" = "$(git rev-parse origin/main:"$f")" || { echo "Concurrent edit: $f"; exit 1; }
+          done
+          git add -- flyer-houkago.html flyer-houkago.pdf
+          git diff --cached --check
+          test "$(git diff --cached --name-only | sort)" = "$(printf '%s\n' flyer-houkago.html flyer-houkago.pdf | sort)"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'HOUKAGO R1B: full official URL and verified A4 QR'
+          git rebase origin/main
+          git push origin HEAD:main
+      - name: Request Pages publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/pages/builds || echo 'Pages publication must be verified separately'
+      - name: Save rendering evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: houkago-r1b-a4-qa
+          path: |
+            /tmp/houkago-flyer-screen.png
+            /tmp/houkago-flyer-print.png
+          if-no-files-found: ignore
