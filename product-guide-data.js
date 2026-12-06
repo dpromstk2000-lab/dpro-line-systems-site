@@ -6518,27 +6518,39 @@ window.DPROProductGuide = {
     "pin": "",
     "cards": [
       {
+        "label": "案件一覧・進捗（管理画面内）",
+        "description": "案件一覧の位置へ移動。同じ管理画面内で選択",
+        "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/owner.html#cases",
+        "kind": "business"
+      },
+      {
+        "label": "現場カルテ（管理画面内）",
+        "description": "見積・写真ポイント・完了確認・季節アフター。案件を選択",
+        "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/owner.html#detail",
+        "kind": "business"
+      },
+      {
         "label": "写真相談受付",
-        "description": "相談フォームの操作",
-        "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/index.html",
+        "description": "架空の相談フォーム。実写真・本番送信なし",
+        "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/index.html#inquiry",
         "kind": "role"
       },
       {
         "label": "お客様マイページ",
-        "description": "見積・施工予定・写真・完了承認",
+        "description": "見積・施工予定・Before／After・完了確認",
         "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/customer.html",
         "kind": "role"
       },
       {
         "label": "現場スタッフ",
-        "description": "担当案件・施工後写真・進捗・完了提出",
+        "description": "担当案件・進捗・写真ポイント・完了提出の画面",
         "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/staff.html",
         "kind": "role"
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/demo-guide.html",
     "preparing": false,
-    "modeNote": "登録不要・ブラウザ内の架空データDEMO",
+    "modeNote": "登録不要・ブラウザ内の架空データDEMO。案件一覧・現場カルテは同じ画面内の位置移動です。",
     "authLabel": "登録・管理コード不要",
     "authNote": "公開DEMO案内に従い、架空情報だけで体験してください。",
     "support": [
