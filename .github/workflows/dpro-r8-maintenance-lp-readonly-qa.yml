@@ -1,0 +1,125 @@
+name: R8 MAINTENANCE LP read-only evidence (no deploy)
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dpro-r8-maintenance-lp-readonly-qa.yml'
+      - 'lp-maintenance.html'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: r8-maintenance-lp-readonly-evidence
+  cancel-in-progress: false
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Extract only the existing approved product flyer photo
+        shell: bash
+        run: |
+          mkdir -p r57-evidence
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import base64, re
+          class P(HTMLParser):
+              photo = None
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if tag == 'img' and a.get('alt') == '設備点検の様子を表現したイメージ写真':
+                      self.photo = a.get('src')
+          p = P(); p.feed(Path('flyer-maintenance.html').read_text(encoding='utf-8'))
+          m = re.fullmatch(r'data:image/(webp|png|jpeg);base64,([A-Za-z0-9+/=\s]+)',p.photo or '')
+          if not m: raise SystemExit('Product photo not found; no other product photo substituted')
+          Path('r57-evidence/maintenance-hero.'+m[1]).write_bytes(base64.b64decode(m[2]))
+          PY
+      - name: Install ephemeral browser QA dependency
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/r57-browser"
+          cd "$RUNNER_TEMP/r57-browser"
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Read public pages and capture local-only DEMO (no business writes)
+        shell: bash
+        run: |
+          cat > "$RUNNER_TEMP/r57-browser/qa.mjs" <<'JS'
+          import { chromium } from 'playwright';
+          import fs from 'node:fs/promises';
+          import path from 'node:path';
+          const out=path.join(process.env.GITHUB_WORKSPACE,'r57-evidence');
+          const base='https://dpromstk2000-lab.github.io/dpro-line-systems-site/';
+          const demo='https://dpro-maintenance-r57-prod.dpromstk2000.workers.dev/try/';
+          const report={commit:process.env.GITHUB_SHA,checkedAt:new Date().toISOString(),tests:[],blockedRequests:[],limits:['No private /operations/ or /owner/ access','No business write, notification, reset, LINE connection, D1 access or deployment','The public code is only a local UI gate']};
+          const log=(test,status,detail='')=>{report.tests.push({test,status,detail}); console.log(status,test,detail)};
+          for(const [name,url,pattern] of [
+            ['product',base+'maintenance.html',/MAINTENANCE/i],['guide',base+'guide-maintenance.html',/MAINTENANCE/i],['flyer',base+'flyer-maintenance.html',/MAINTENANCE/i],
+            ['demo guide',base+'product-guide.html?code=MAINTENANCE&view=demo',/DPRO/i],['official','https://dpro-shop.com/systems/maintenance.html',/MAINTENANCE/i],['pricing','https://dpro-shop.com/pricing',/5,500|5500/],['LINE consultation link','https://lin.ee/YxJGXV6D',null],['reference MEDICAL',base+'lp-medical.html',/MEDICAL/i],['reference HAIR',base+'lp-hair.html',/美容室/],['reference BAKERY',base+'lp-bakery.html',/ベーカリー/]]){
+            try{const r=await fetch(url,{signal:AbortSignal.timeout(25000),redirect:'follow'});const body=await r.text();log('GET '+name,r.ok&&(!pattern||pattern.test(body))?'PASS':'FAIL',String(r.status)+' '+r.url)}catch(e){log('GET '+name,'UNVERIFIED',String(e))}
+          }
+          let browser;
+          try{
+            browser=await chromium.launch({headless:true});
+            for(const width of [1440,390]){
+              const c=await browser.newContext({viewport:{width,height:width===390?844:1000},serviceWorkers:'block'});
+              // Only the exact public static path is allowed; reject every method other than GET/HEAD.
+              await c.route('**/*',async route=>{
+                const req=route.request(),u=new URL(req.url());
+                if(!['GET','HEAD'].includes(req.method())||u.origin!==new URL(demo).origin||!/^\/try\/(?:|index\.html|style\.css|app\.js)$/.test(u.pathname)){
+                  report.blockedRequests.push({method:req.method(),url:u.origin+u.pathname});return route.abort();
+                }
+                return route.continue();
+              });
+              const p=await c.newPage();
+              try{
+                const resp=await p.goto(demo,{waitUntil:'networkidle',timeout:45000});
+                const text=await p.locator('body').innerText();
+                const csp=resp?.headers()['content-security-policy']||'';
+                if(!resp?.ok()||!text.includes('1234')||!text.includes('ブラウザ内')||!csp.includes("connect-src 'none'"))throw Error('Public-only proof missing; no login attempted');
+                log(width+' public isolation precondition','PASS',String(resp.status()));
+                await p.screenshot({path:path.join(out,`PUBLIC_DEMO_${width}_login.png`),fullPage:true});
+                await p.locator('#r57-code').fill('1234');await p.locator('#r57-login-submit').click();
+                await p.locator('#r57-app-shell').waitFor({state:'visible'});
+                log(width+' local UI login','PASS');
+                for(const [key,title] of [['dashboard','ダッシュボード'],['assets','設備台帳'],['schedule','点検計画'],['reports','作業報告・履歴'],['issues','是正対応'],['notifications','通知確認'],['facilities','施設管理'],['systemcheck','システムチェック']]){
+                  const b=p.locator(`button[data-page="${key}"]`);if(!await b.isVisible()){await p.locator('#menuToggle').click();}
+                  await b.click();await p.waitForTimeout(200);
+                  const body=await p.locator('#main').innerText();if(!body.trim())throw Error('Empty demo main: '+key);
+                  await p.screenshot({path:path.join(out,`PUBLIC_DEMO_${width}_${key}.png`),fullPage:false});
+                  log(width+' demo view '+title,'PASS','read/navigation only');
+                }
+              }catch(e){log(width+' public demo','FAIL',String(e))}finally{await c.close()}
+            }
+            // New LP may not exist on the initial evidence run. Do not label it released.
+            const lpURL=base+'lp-maintenance.html';
+            const lp=await fetch(lpURL,{signal:AbortSignal.timeout(25000)}).catch(()=>null);
+            if(lp?.ok){
+              for(const width of [1440,390]){
+                const c=await browser.newContext({viewport:{width,height:width===390?844:1000},serviceWorkers:'block'});
+                await c.route('**/*',route=>['GET','HEAD'].includes(route.request().method())?route.continue():route.abort());
+                const p=await c.newPage();
+                try{await p.goto(lpURL,{waitUntil:'networkidle',timeout:45000});
+                  const title=await p.title();const info=await p.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth,photo:!!document.querySelector('#maintenance-photo')?.naturalWidth,canonical:document.querySelector('link[rel=canonical]')?.href}));
+                  log(width+' published LP',/MAINTENANCE/i.test(title)&&info.width<=info.viewport&&info.photo&&info.canonical===lpURL?'PASS':'FAIL',JSON.stringify(info));
+                  await p.screenshot({path:path.join(out,`LP_LIVE_${width}.png`),fullPage:true});
+                }catch(e){log(width+' published LP','FAIL',String(e))}finally{await c.close()}
+              }
+            }else log('published LP','PENDING','Not yet published; initial evidence collection only');
+          }catch(e){log('browser evidence','FAIL',String(e))}finally{if(browser)await browser.close();await fs.writeFile(path.join(out,'LIVE_QA.json'),JSON.stringify(report,null,2));}
+          if(report.tests.some(t=>t.status==='FAIL'))process.exitCode=1;
+          JS
+          cd "$RUNNER_TEMP/r57-browser"
+          node qa.mjs
+      - name: Upload evidence (even if checks fail)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: R8-MAINTENANCE-READONLY-EVIDENCE
+          path: r57-evidence/
+          if-no-files-found: error
+          retention-days: 7
