@@ -1,4 +1,4 @@
-/* DPRO navigation R4 | source-derived public demo entry and same-screen workflows */
+/* DPRO navigation R5 | existing product-page resources; public destinations not automatically tested */
 window.DPROProductGuide = {
   "HAIR": {
     "name": "美容室・理容室（多機能版）",
@@ -50,7 +50,42 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/demo-guide.html",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/guide-center.html",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "Guide Center｜オンライン操作ガイド"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/owner.html?tutorial=restart",
+        "label": "最初の操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "tutorial",
+        "originalLabel": "Tutorial Start｜最初の10分を開始"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/DPRO_TUTORIAL_HAIR_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "Quick Start PDF｜1ページで確認"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/DPRO_TUTORIAL_HAIR_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "Detailed Manual PDF｜詳しい操作を確認"
+      }
+    ],
+    "checkStatus": "既存のSYSTEM CHECKソースを確認済み。営業前準備・認証・実APIなどを含む管理用画面のため、一般の公開体験入口には追加していません。"
   },
   "NAIL": {
     "name": "ネイルサロン",
@@ -96,7 +131,34 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/liff-nail-reserve/demo-guide.html",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/liff-nail-reserve/guide-center.html",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "Guide Center First10の全体像と各ステップへの入口を確認"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/liff-nail-reserve/DPRO_TUTORIAL_NAIL_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "Quick Start PDF A4 1ページで開始方法とFirst10を確認"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/liff-nail-reserve/DPRO_TUTORIAL_NAIL_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "Detailed Manual PDF LIVE画面付きA4 6ページの詳細操作マニュアル"
+      }
+    ],
+    "checkStatus": "既存のSYSTEM CHECKソースを確認済み。営業前準備・認証・実APIなどを含む管理用画面のため、一般の公開体験入口には追加していません。"
   },
   "ESTHE": {
     "name": "エステ",
@@ -149,7 +211,42 @@ window.DPROProductGuide = {
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-esthe-relax-line-liff/demo-guide.html",
     "preparing": false,
-    "authNote": "公開用管理画面の入力欄に1234を設定してください。スタッフ等は各画面の案内に従ってください。"
+    "authNote": "公開用管理画面の入力欄に1234を設定してください。スタッフ等は各画面の案内に従ってください。",
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-esthe-relax-line-liff/guide-center.html",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "Guide Center｜操作ガイドを見る"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-esthe-relax-line-liff/tutorial-start.html",
+        "label": "最初の操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "tutorial",
+        "originalLabel": "Tutorial Start｜10ステップを開始"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-esthe-relax-line-liff/manuals/DPRO_TUTORIAL_ESTHE_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "Quick Start PDF｜1ページ版"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-esthe-relax-line-liff/manuals/DPRO_TUTORIAL_ESTHE_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "Detailed Manual PDF｜詳細版"
+      }
+    ],
+    "checkStatus": "既存のSYSTEM CHECKソースを確認済み。営業前準備・認証・実APIなどを含む管理用画面のため、一般の公開体験入口には追加していません。"
   },
   "SEITAI": {
     "name": "整体・整骨院",
@@ -203,7 +300,43 @@ window.DPROProductGuide = {
     "guide": "https://dpromstk2000-lab.github.io/dpro-seitai-line/demo-guide.html",
     "preparing": false,
     "authNote": "管理者画面は管理コード認証が必要です。公開資料ではコードを案内していないため、既存の案内に従ってください。",
-    "authLabel": "管理コード：既存の案内を確認"
+    "authLabel": "管理コード：既存の案内を確認",
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-seitai-line/guide-center.html",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "02 Guide Center First10の順序・対象画面と、現在の進行状態を確認。"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-seitai-line/index.html",
+        "label": "最初の操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "tutorial",
+        "originalLabel": "01 Tutorial Start First10をStep 1から開始。Start / Resume / Replay、マウス・タッチ・キーボードに対応。"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-seitai-line/DPRO_TUTORIAL_SEITAI_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "03 Quick Start PDF A4縦1ページ。開始方法、基本操作、安全な確認範囲を短く確認。"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-seitai-line/DPRO_TUTORIAL_SEITAI_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "04 Detailed Manual PDF First10、会員ページへの画面移動、Guide Center、ドラッグ・タッチ・キーボード操作を詳しく確認。"
+      }
+    ],
+    "checkStatus": "既存のSYSTEM CHECKソースを確認済み。営業前準備・認証・実APIなどを含む管理用画面のため、一般の公開体験入口には追加していません。",
+    "guideStatus": "既存の公開案内を維持します。公開用管理コードは未確認のため推測して表示しません。"
   },
   "DENTAL": {
     "name": "歯科",
@@ -253,7 +386,43 @@ window.DPROProductGuide = {
     "authNote": "患者・家族の公開体験は下のカードから開始できます。医院管理は既存の案内にある管理コード認証が必要です。本番用のコードは入力しないでください。",
     "authLabel": "医院管理：公開コード未確認",
     "modeNote": "患者側の公開DEMO／医院管理の直接入口はDEMO分離未確認のため追加しません。",
-    "checkNote": "QR受付・医院管理の入口は既存の公開DEMO案内で確認できます。管理画面のDEMO分離と公開コードが未確認のため、このページからの直接接続は追加しません。"
+    "checkNote": "QR受付・医院管理の入口は既存の公開DEMO案内で確認できます。管理画面のDEMO分離と公開コードが未確認のため、このページからの直接接続は追加しません。",
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/DEGITAL-QR/guide-center.html",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "02 Guide Center First10の順序、対象画面、現在の進行状態を確認。"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/DEGITAL-QR/tutorial.html",
+        "label": "最初の操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "tutorial",
+        "originalLabel": "01 Tutorial Start First10をSTEP 1から開始。Start / Resume / Replayに対応。"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/DEGITAL-QR/DPRO_TUTORIAL_DENTAL_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "03 Quick Start PDF A4縦1ページ。入口、基本操作、安全なデモ範囲を短く確認。"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/DEGITAL-QR/DPRO_TUTORIAL_DENTAL_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "04 Detailed Manual PDF First10全10ステップ、Resume、Guide Center、モバイル・キーボード操作を確認。"
+      }
+    ],
+    "checkStatus": "既存のSYSTEM CHECKソースを確認済み。営業前準備・認証・実APIなどを含む管理用画面のため、一般の公開体験入口には追加していません。",
+    "guideStatus": "既存の公開案内を維持します。公開用管理コードは未確認のため推測して表示しません。"
   },
   "MEDICAL": {
     "name": "DPRO MEDICAL",
@@ -341,7 +510,42 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-medical-standard/medical-public-demo.html",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-medical-standard/medical-public-demo.html#dpro-guide-launcher",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "ガイドセンター ↗"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-medical-standard/medical-public-demo.html#dpro-tutorial-launcher",
+        "label": "最初の操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "tutorial",
+        "originalLabel": "チュートリアルを開始 ↗"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-medical-standard/DPRO_TUTORIAL_MEDICAL_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "クイックスタートPDF ↗"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-medical-standard/DPRO_TUTORIAL_MEDICAL_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "詳細マニュアルPDF ↗"
+      }
+    ],
+    "checkStatus": "既存のSYSTEM CHECKソースを確認済み。営業前準備・認証・実APIなどを含む管理用画面のため、一般の公開体験入口には追加していません。"
   },
   "VET": {
     "name": "動物病院",
@@ -404,12 +608,40 @@ window.DPROProductGuide = {
       {
         "label": "システム確認",
         "description": "",
-        "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/integrated-system-check.html?clinic_code=dpro_vet_demo&demo=ready"
+        "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/integrated-system-check.html?clinic_code=dpro_vet_demo&demo=ready",
+        "kind": "check",
+        "source": "r4"
       },
       {
         "label": "10分ガイドを開く",
         "description": "",
-        "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/tutorial-first10.html?clinic_code=dpro_vet_demo&demo=ready&mode=replay"
+        "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/tutorial-first10.html?clinic_code=dpro_vet_demo&demo=ready&mode=replay",
+        "kind": "tutorial",
+        "source": "r4"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/tutorial-guide-center.html?clinic_code=dpro_vet_demo&demo=ready",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "操作ガイドを開く"
+      },
+      {
+        "url": "assets/pdfs/dpro-vet-tutorial-quick-start-v1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "Quick Start PDF"
+      },
+      {
+        "url": "assets/pdfs/dpro-vet-tutorial-detailed-manual-v1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "Detailed Manual PDF"
       }
     ]
   },
@@ -487,7 +719,42 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-cleaning-line-liff/demo-guide.html?v=cleaning-18",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-cleaning-line-liff/tutorial-guide.html?v=cleaning-tutorial-v1-1",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "Guide Center"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-cleaning-line-liff/demo-guide.html?v=cleaning-18&tutorial=start",
+        "label": "最初の操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "tutorial",
+        "originalLabel": "First10を開始"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-cleaning-line-liff/DPRO_TUTORIAL_CLEANING_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "Quick Start PDFを開く"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-cleaning-line-liff/DPRO_TUTORIAL_CLEANING_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "Detailed Manual PDFを開く"
+      }
+    ],
+    "checkStatus": "既存のSYSTEM CHECKソースを確認済み。営業前準備・認証・実APIなどを含む管理用画面のため、一般の公開体験入口には追加していません。"
   },
   "REPAIR": {
     "name": "修理受付",
@@ -563,7 +830,34 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-repair-line-liff/demo-guide.html",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-repair-line-liff/demo-guide.html",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "従来の操作ガイド"
+      },
+      {
+        "url": "assets/pdfs/dpro-repair-tutorial-quick-start-v1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "Quick PDF"
+      },
+      {
+        "url": "assets/pdfs/dpro-repair-tutorial-detailed-manual-v1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "詳細 PDF"
+      }
+    ],
+    "checkStatus": "既存のSYSTEM CHECKソースを確認済み。営業前準備・認証・実APIなどを含む管理用画面のため、一般の公開体験入口には追加していません。"
   },
   "TAKEOUT": {
     "name": "テイクアウト",
@@ -621,7 +915,48 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-takeout-line-liff/demo-guide.html",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-takeout-line-liff/guide-center.html",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "02 Guide Center First10の順序・対象画面と、現在の進行状態を確認。"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-takeout-line-liff/index.html?preview=1&tutorial=1",
+        "label": "最初の操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "tutorial",
+        "originalLabel": "01 Tutorial Start First10をSTEP 1から開始。Start / Resume / Replayに対応。"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-takeout-line-liff/DPRO_TUTORIAL_TAKEOUT_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "03 Quick Start PDF A4縦1ページ。入口、基本操作、安全なデモ範囲を短く確認。"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-takeout-line-liff/DPRO_TUTORIAL_TAKEOUT_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "04 Detailed Manual PDF First10、画面移動、Guide Center、スマホ・キーボード操作を詳しく確認。"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-takeout-line-liff/system-check.html?preview=1",
+        "label": "SYSTEM CHECK",
+        "description": "模擬チェック（実APIの稼働判定ではありません）",
+        "source": "system-check-source",
+        "kind": "check"
+      }
+    ]
   },
   "SALON": {
     "name": "美容サロン（予約簡易版）",
@@ -685,7 +1020,42 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/liff-salon-reserve/demo-guide.html",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/liff-salon-reserve/guide-center.html",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "02 Guide Center Customer → Staff → Owner iPad → Owner PCの10ステップと進行状態を確認。"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/liff-salon-reserve/tutorial.html",
+        "label": "最初の操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "tutorial",
+        "originalLabel": "01 Tutorial Start First10をSTEP 1から確認。Start / Resume / Replay、ドラッグ、キーボード操作に対応。"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/liff-salon-reserve/DPRO_TUTORIAL_SALON_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "03 Quick Start PDF A4縦1ページ。入口、基本操作、安全なデモ範囲を短く確認。"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/liff-salon-reserve/DPRO_TUTORIAL_SALON_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "04 Detailed Manual PDF First10、画面移動、Resume、Guide Center、スマホ・キーボード操作を詳しく確認。"
+      }
+    ],
+    "checkStatus": "既存のSYSTEM CHECKソースを確認済み。営業前準備・認証・実APIなどを含む管理用画面のため、一般の公開体験入口には追加していません。"
   },
   "BAKERY": {
     "name": "ベーカリー",
@@ -767,7 +1137,41 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/bakery-line-system/demo-guide.html",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/bakery-line-system/guide.html",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "オンラインGuide Center"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/bakery-line-system/DPRO_TUTORIAL_BAKERY_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "Quick Start PDF"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/bakery-line-system/DPRO_TUTORIAL_BAKERY_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "Detailed Manual PDF"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/bakery-line-system/owner-demo.html?view=system",
+        "label": "SYSTEM CHECK",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "check",
+        "originalLabel": "SYSTEM CHECK 架空データ・DEMO状態の確認"
+      }
+    ]
   },
   "CAKE": {
     "name": "ケーキ・洋菓子",
@@ -861,7 +1265,41 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-cake-line-liff/demo-guide.html",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-cake-line-liff/demo-guide.html#dproGuideCenter",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "Guide Centerを開く"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-cake-line-liff/DPRO_TUTORIAL_CAKE_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "Quick Start PDF"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-cake-line-liff/DPRO_TUTORIAL_CAKE_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "Detailed Manual PDF"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-cake-line-liff/owner-demo.html?view=system",
+        "label": "SYSTEM CHECK",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "check",
+        "originalLabel": "SYSTEM CHECK 架空DEMOの状態確認"
+      }
+    ]
   },
   "EYE": {
     "name": "まつげ・アイサロン",
@@ -961,7 +1399,41 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-eye-salon-line/demo-guide.html",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-eye-salon-line/dpro-guide-center.html?dpro_role=SALON_ADMIN_OPERATOR",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "Guide Centerを開く"
+      },
+      {
+        "url": "assets/pdfs/dpro-eye-tutorial-quick-start-v1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "Quick Start PDF"
+      },
+      {
+        "url": "assets/pdfs/dpro-eye-tutorial-detailed-manual-v1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "詳細マニュアルPDF"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-eye-salon-line/owner-demo.html?view=system",
+        "label": "SYSTEM CHECK",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "check",
+        "originalLabel": "SYSTEM CHECK 模擬環境・安全条件"
+      }
+    ]
   },
   "YOGA": {
     "name": "ヨガ",
@@ -1061,7 +1533,49 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/liff-yoga-reserve/demo-guide.html",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/liff-yoga-reserve/guide-center.html",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "Guide Center"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/liff-yoga-reserve/tutorial.html",
+        "label": "最初の操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "tutorial",
+        "originalLabel": "First10 Tutorial（Start / Resume / Replay）"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/liff-yoga-reserve/DPRO_TUTORIAL_YOGA_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "Quick Start PDF"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/liff-yoga-reserve/DPRO_TUTORIAL_YOGA_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "Detailed Manual PDF"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/liff-yoga-reserve/owner-demo.html?view=system",
+        "label": "SYSTEM CHECK",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "check",
+        "originalLabel": "SYSTEM CHECK 模擬DEMO内部の確認"
+      }
+    ]
   },
   "GYM": {
     "name": "パーソナルジム",
@@ -1179,7 +1693,41 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/liff-gym-demo/dashboard-demo.html?view=guide",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "操作ガイド"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/liff-gym-demo/DPRO_TUTORIAL_GYM_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "クイックスタートPDF"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/liff-gym-demo/DPRO_TUTORIAL_GYM_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "詳細操作マニュアルPDF"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/liff-gym-demo/dashboard-demo.html?view=system",
+        "label": "SYSTEM CHECK",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "check",
+        "originalLabel": "SYSTEM CHECK 模擬API・安全設定確認"
+      }
+    ]
   },
   "ESTATE": {
     "name": "不動産・賃貸",
@@ -1279,7 +1827,41 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-estate-line-liff/owner-demo.html?view=guide",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "操作ガイド 操作手順"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-estate-line-liff/DPRO_TUTORIAL_ESTATE_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "PRINT / QUICK Quick Start PDF A4 1ページでFirst10の要点とQRを確認できます。"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-estate-line-liff/DPRO_TUTORIAL_ESTATE_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "PRINT / DETAIL Detailed Manual PDF 現在LIVEの画面を使った全10ステップの詳細マニュアルです。"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-estate-line-liff/owner-demo.html?view=system",
+        "label": "SYSTEM CHECK",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "check",
+        "originalLabel": "SYSTEM CHECK 架空DEMOの確認"
+      }
+    ]
   },
   "BUYBACK": {
     "name": "買取・査定",
@@ -1379,7 +1961,41 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-buyback-line/demo-guide.html",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-buyback-line/owner-demo.html?view=guide",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "操作ガイド 初めての方向け"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-buyback-line/DPRO_TUTORIAL_BUYBACK_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "Quick Start PDF"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-buyback-line/DPRO_TUTORIAL_BUYBACK_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "Detailed Manual PDF"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-buyback-line/owner-demo.html?view=system",
+        "label": "SYSTEM CHECK",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "check",
+        "originalLabel": "SYSTEM CHECK 模擬環境・安全条件"
+      }
+    ]
   },
   "PHOTO": {
     "name": "写真館",
@@ -1497,7 +2113,41 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-photo-studio-line/demo-guide.html",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-photo-studio-line/demo-guide.html?demo=1",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "Guide Center"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-photo-studio-line/DPRO_TUTORIAL_PHOTO_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "Quick Start PDFを開く"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-photo-studio-line/DPRO_TUTORIAL_PHOTO_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "Detailed Manual PDFを開く"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-photo-studio-line/owner-demo.html?view=system",
+        "label": "SYSTEM CHECK",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "check",
+        "originalLabel": "SYSTEM CHECK 独立DEMOの確認"
+      }
+    ]
   },
   "REFORM": {
     "name": "リフォーム・工務店",
@@ -1615,7 +2265,41 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-reform-line-liff/owner-demo.html?view=guide",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "操作ガイド 公開DEMOの操作手順"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-reform-line-liff/manuals/reform-quick-start.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "PDFを開く"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-reform-line-liff/manuals/reform-detailed-manual.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "PDFを開く"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-reform-line-liff/owner-demo.html?view=system",
+        "label": "SYSTEM CHECK",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "check",
+        "originalLabel": "SYSTEM CHECK 模擬APIと安全条件"
+      }
+    ]
   },
   "TAX": {
     "name": "税理士・会計",
@@ -1733,7 +2417,41 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpro-shop.com/systems/tax-demo/v371-public.html?view=guide",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "操作ガイド 初回操作の案内"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-tax-accounting-line-liff/DPRO_TUTORIAL_TAX_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "Quick Start PDF A4縦1ページの初回操作ガイド"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-tax-accounting-line-liff/DPRO_TUTORIAL_TAX_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "Detailed Manual PDF A4縦6ページの保存版マニュアル"
+      },
+      {
+        "url": "https://dpro-shop.com/systems/tax-demo/v371-public.html?view=system",
+        "label": "SYSTEM CHECK",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "check",
+        "originalLabel": "SYSTEM CHECK 架空環境・安全性の確認"
+      }
+    ]
   },
   "SCHOOL": {
     "name": "学習塾",
@@ -1833,7 +2551,41 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-school-line/demo-guide.html",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-school-line/owner-demo.html?view=guide",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "操作ガイド 使い方"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-school-line/DPRO_TUTORIAL_SCHOOL_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "既存本体 Quick Start PDF（参考）"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-school-line/DPRO_TUTORIAL_SCHOOL_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "既存本体 詳細マニュアル PDF（参考）"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-school-line/owner-demo.html?view=system",
+        "label": "SYSTEM CHECK",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "check",
+        "originalLabel": "SYSTEM CHECK 安全条件"
+      }
+    ]
   },
   "FUNERAL": {
     "name": "葬儀・法要",
@@ -1957,7 +2709,41 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-funeral-line/owner-demo.html?view=guide",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "操作ガイド 独立DEMOの操作手順"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-funeral-line/manuals/DPRO_TUTORIAL_FUNERAL_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "Quick Start PDF"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-funeral-line/manuals/DPRO_TUTORIAL_FUNERAL_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "詳細マニュアル PDF"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-funeral-line/owner-demo.html?view=system",
+        "label": "SYSTEM CHECK",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "check",
+        "originalLabel": "SYSTEM CHECK 模擬API・本番分離"
+      }
+    ]
   },
   "STAY": {
     "name": "宿泊施設",
@@ -2081,7 +2867,41 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-stay-line/demo-guide.html",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-stay-line/owner-demo.html?role=guide",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "操作ガイド 主要操作の流れ"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-stay-line/DPRO_TUTORIAL_STAY_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "Quick Start PDF"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-stay-line/DPRO_TUTORIAL_STAY_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "Detailed Manual PDF"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-stay-line/owner-demo.html?role=system",
+        "label": "SYSTEM CHECK",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "check",
+        "originalLabel": "SYSTEM CHECK 独立DEMOの確認"
+      }
+    ]
   },
   "CAR": {
     "name": "中古車買取・販売",
@@ -2229,7 +3049,41 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-used-car-line-liff/owner-demo.html?view=guide",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "操作ガイド 初回操作の案内"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-used-car-line-liff/DPRO_TUTORIAL_CAR_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "クイックスタートPDF"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-used-car-line-liff/DPRO_TUTORIAL_CAR_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "詳細マニュアルPDF"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-used-car-line-liff/owner-demo.html?view=system",
+        "label": "SYSTEM CHECK",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "check",
+        "originalLabel": "SYSTEM CHECK 模擬環境の確認"
+      }
+    ]
   },
   "DAYCARE": {
     "name": "デイサービス",
@@ -2335,7 +3189,41 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-dayservice-line/demo-guide.html",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-dayservice-line/owner-demo.html?view=guide",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "操作ガイド 使い方"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-dayservice-line/DPRO_TUTORIAL_DAYCARE_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "既存本体 Quick Start PDF（参考）"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-dayservice-line/DPRO_TUTORIAL_DAYCARE_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "既存本体 詳細マニュアル PDF（参考）"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-dayservice-line/owner-demo.html?view=system",
+        "label": "SYSTEM CHECK",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "check",
+        "originalLabel": "SYSTEM CHECK 安全条件"
+      }
+    ]
   },
   "CARETAXI": {
     "name": "介護タクシー",
@@ -2429,7 +3317,41 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-caretaxi-line/demo-guide.html",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-caretaxi-line/owner-demo.html?screen=guide",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "操作ガイド 業務の流れ"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-caretaxi-line/manuals/DPRO_TUTORIAL_CARETAXI_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "10分 Quick Start A4縦PDF。まず全体の流れを確認したい方向け。"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-caretaxi-line/manuals/DPRO_TUTORIAL_CARETAXI_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "詳細操作マニュアル A4縦PDF。役割別の操作・安全確認・FAQを保存版として掲載。"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-caretaxi-line/owner-demo.html?screen=system",
+        "label": "SYSTEM CHECK",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "check",
+        "originalLabel": "SYSTEM CHECK 模擬環境確認"
+      }
+    ]
   },
   "HAISHOKU": {
     "name": "高齢者配食",
@@ -2493,7 +3415,41 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-senior-meal-delivery-line/owner-demo.html",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "操作ガイド（DEMO内の左メニュー）"
+      },
+      {
+        "url": "DPRO_TUTORIAL_HAISHOKU_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "クイックスタートPDF"
+      },
+      {
+        "url": "DPRO_TUTORIAL_HAISHOKU_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "詳細操作マニュアルPDF"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-senior-meal-delivery-line/owner-demo.html?role=check",
+        "label": "SYSTEM CHECK",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "check",
+        "originalLabel": "SYSTEM CHECK 模擬安全確認"
+      }
+    ]
   },
   "HOUSEKEEP": {
     "name": "家事代行",
@@ -2587,7 +3543,42 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-housekeep-line-liff/demo-guide.html",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-housekeep-line-liff/demo-guide.html#guideCenter",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "Guide Centerを開く"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-housekeep-line-liff/demo-guide.html#guideStart",
+        "label": "最初の操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "tutorial",
+        "originalLabel": "操作チュートリアルを開始"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-housekeep-line-liff/DPRO_TUTORIAL_HOUSEKEEP_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "クイックスタートPDF"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-housekeep-line-liff/DPRO_TUTORIAL_HOUSEKEEP_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "詳細マニュアルPDF"
+      }
+    ],
+    "checkStatus": "既存のSYSTEM CHECKソースを確認済み。営業前準備・認証・実APIなどを含む管理用画面のため、一般の公開体験入口には追加していません。"
   },
   "DISPOSAL": {
     "name": "不用品回収",
@@ -2693,7 +3684,34 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-disposal-line-liff/owner-demo.html",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "操作ガイド（DEMO内）"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-disposal-line-liff/docs/DPRO_TUTORIAL_DISPOSAL_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "Quick Start PDF"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-disposal-line-liff/docs/DPRO_TUTORIAL_DISPOSAL_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "Detailed Manual PDF"
+      }
+    ],
+    "checkStatus": "既存のSYSTEM CHECKソースを確認済み。営業前準備・認証・実APIなどを含む管理用画面のため、一般の公開体験入口には追加していません。"
   },
   "GYOSEI": {
     "name": "行政書士",
@@ -2805,7 +3823,41 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-gyosei-permit-line/demo-guide.html",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-gyosei-permit-line/owner-demo.html?screen=guide",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "操作ガイド 操作の流れ"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-gyosei-permit-line/manuals/DPRO_TUTORIAL_GYOSEI_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "Quick Start PDF"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-gyosei-permit-line/manuals/DPRO_TUTORIAL_GYOSEI_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "Detailed Manual PDF"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-gyosei-permit-line/owner-demo.html?screen=system",
+        "label": "SYSTEM CHECK",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "check",
+        "originalLabel": "SYSTEM CHECK 模擬環境確認"
+      }
+    ]
   },
   "SHIHO": {
     "name": "司法書士・相続登記",
@@ -2887,7 +3939,42 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-shiho-inheritance-line-liff/owner.html?demo=1",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-shiho-inheritance-line-liff/guide-center.html?demo=1",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "Guide Centerを開く"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-shiho-inheritance-line-liff/demo-guide.html?demo=1&tutorial=start",
+        "label": "最初の操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "tutorial",
+        "originalLabel": "First10を開始"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-shiho-inheritance-line-liff/SHIHO_R5_QUICK_START.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "Quick Start PDFを開く"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-shiho-inheritance-line-liff/SHIHO_R5_DETAILED_MANUAL.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "詳細操作マニュアルPDFを開く"
+      }
+    ],
+    "checkStatus": "既存のSYSTEM CHECKソースを確認済み。営業前準備・認証・実APIなどを含む管理用画面のため、一般の公開体験入口には追加していません。"
   },
   "CHOSASHI": {
     "name": "土地家屋調査士",
@@ -2981,7 +4068,41 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-chosashi-line-liff/demo-guide.html",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-chosashi-line-liff/guide-center.html",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "Guide Centerを開く"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-chosashi-line-liff/CHOSASHI_R5_QUICK_START.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "Quick Start PDFを開く"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-chosashi-line-liff/CHOSASHI_R5_DETAILED_MANUAL.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "詳細操作マニュアルPDFを開く"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-chosashi-line-liff/owner-demo.html?screen=system",
+        "label": "SYSTEM CHECK",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "check",
+        "originalLabel": "SYSTEM CHECK"
+      }
+    ]
   },
   "COSMETICS": {
     "name": "化粧品・コスメ販売",
@@ -3075,7 +4196,41 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-cosmetics-line-liff/demo-guide.html",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-cosmetics-line-liff/guide-center.html",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "Guide Center を開く"
+      },
+      {
+        "url": "DPRO_TUTORIAL_COSMETICS_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "クイックスタート PDF を開く"
+      },
+      {
+        "url": "DPRO_TUTORIAL_COSMETICS_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "詳細操作マニュアル PDF を開く"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-cosmetics-line-liff/owner-demo.html?section=check",
+        "label": "SYSTEM CHECK",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "check",
+        "originalLabel": "SYSTEM CHECK DEMO環境確認"
+      }
+    ]
   },
   "FLOWER": {
     "name": "花屋・フラワーショップ",
@@ -3181,7 +4336,41 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-flower-line-liff/demo-guide.html",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-flower-line-liff/owner-demo.html?screen=guide",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "操作ガイド"
+      },
+      {
+        "url": "DPRO_TUTORIAL_FLOWER_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "クイックスタート PDF を開く"
+      },
+      {
+        "url": "DPRO_TUTORIAL_FLOWER_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "詳細操作マニュアル PDF を開く"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-flower-line-liff/owner-demo.html?screen=system",
+        "label": "SYSTEM CHECK",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "check",
+        "originalLabel": "SYSTEM CHECK"
+      }
+    ]
   },
   "HOMENURSING": {
     "name": "訪問看護",
@@ -3293,7 +4482,25 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-home-nursing-line/demo-guide.html",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-home-nursing-line/owner-demo.html?role=owner&section=guide",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "操作ガイド 体験の流れ"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-home-nursing-line/owner-demo.html?role=owner&section=check",
+        "label": "SYSTEM CHECK",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "check",
+        "originalLabel": "SYSTEM CHECK 独立DEMO確認"
+      }
+    ]
   },
   "CAREPLAN": {
     "name": "居宅介護支援・ケアマネ",
@@ -3340,7 +4547,42 @@ window.DPROProductGuide = {
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-careplan-line/demo-guide.html",
     "preparing": false,
-    "authNote": "各画面の「DEMOを体験する」からログインしてください。"
+    "authNote": "各画面の「DEMOを体験する」からログインしてください。",
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-careplan-line/guide-center.html",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "Guide Center"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-careplan-line/tutorial.html?mode=replay",
+        "label": "最初の操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "tutorial",
+        "originalLabel": "First10を開始"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-careplan-line/DPRO_TUTORIAL_CAREPLAN_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "Quick Start PDFを開く"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-careplan-line/DPRO_TUTORIAL_CAREPLAN_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "詳細マニュアルPDFを開く"
+      }
+    ],
+    "checkStatus": "既存のSYSTEM CHECKソースを確認済み。営業前準備・認証・実APIなどを含む管理用画面のため、一般の公開体験入口には追加していません。"
   },
   "WELFARE": {
     "name": "福祉用具レンタル・販売",
@@ -3464,7 +4706,41 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-welfare-equipment-line/demo-guide.html",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-welfare-equipment-line/guide-center.html#start",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "Guide Centerを開く"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-welfare-equipment-line/manuals/DPRO_TUTORIAL_WELFARE_EQUIPMENT_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "10分 Quick Start A4縦PDF。まず全体の流れを確認したい方向け。"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-welfare-equipment-line/manuals/DPRO_TUTORIAL_WELFARE_EQUIPMENT_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "詳細操作マニュアル A4縦PDF。役割別の操作・安全確認・FAQを保存版として掲載。"
+      },
+      {
+        "url": "systems/welfare-equipment-demo.html?role=owner&view=check",
+        "label": "SYSTEM CHECK",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "check",
+        "originalLabel": "SYSTEM CHECK DEMOの安全範囲"
+      }
+    ]
   },
   "YAKINIKU": {
     "name": "焼肉店",
@@ -3522,7 +4798,49 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/demo-guide.html",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/guide-center.html",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "Guide Centerを開く"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/demo-guide.html?demo=1&tutorial=start",
+        "label": "最初の操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "tutorial",
+        "originalLabel": "First10を開始"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/DPRO_YAKINIKU_TUTORIAL_QUICK_START_R5_V1.0_20260827.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "Quick Start PDFを開く"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/DPRO_YAKINIKU_TUTORIAL_DETAILED_MANUAL_R5_V1.0_20260827.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "詳細操作マニュアルPDFを開く"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/system-check.html?demo=1",
+        "label": "SYSTEM CHECK",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "check",
+        "originalLabel": "SYSTEM CHECK 接続・設定の読み取り確認 管理コード 1234・運用テストは実行不要"
+      }
+    ]
   },
   "HOUKAGO": {
     "name": "放課後等デイサービス",
@@ -3573,7 +4891,34 @@ window.DPROProductGuide = {
       }
     ],
     "authNote": "「1234で体験する」を押し、画面上部で役割を切り替えてください。",
-    "modeNote": "同一タブ内の模擬操作DEMO（写真登録は対象外）"
+    "modeNote": "同一タブ内の模擬操作DEMO（写真登録は対象外）",
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/guide-center.html",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "Guide Center"
+      },
+      {
+        "url": "DPRO_TUTORIAL_HOUKAGO_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "クイックスタート PDF"
+      },
+      {
+        "url": "DPRO_TUTORIAL_HOUKAGO_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "詳細操作マニュアル PDF"
+      }
+    ],
+    "checkStatus": "既存のSYSTEM CHECKソースを確認済み。営業前準備・認証・実APIなどを含む管理用画面のため、一般の公開体験入口には追加していません。"
   },
   "GAKUDO": {
     "name": "学童保育・放課後児童クラブ",
@@ -3619,7 +4964,34 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-gakudo-line/demo-guide.html",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-gakudo-line/",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "操作ガイドを開く"
+      },
+      {
+        "url": "DPRO_TUTORIAL_GAKUDO_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "Quick Start PDF"
+      },
+      {
+        "url": "DPRO_TUTORIAL_GAKUDO_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "Detailed Manual PDF"
+      }
+    ],
+    "checkStatus": "既存のSYSTEM CHECKソースを確認済み。営業前準備・認証・実APIなどを含む管理用画面のため、一般の公開体験入口には追加していません。"
   },
   "PETSALON": {
     "name": "ペットサロン",
@@ -3731,7 +5103,33 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-pet-salon-liff/demo-guide.html",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-pet-salon-liff/DPRO_TUTORIAL_PETSALON_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "Quick Start PDFを開く ↗"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-pet-salon-liff/DPRO_TUTORIAL_PETSALON_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "Detailed Manual PDFを開く ↗"
+      },
+      {
+        "url": "systems/pet-salon-demo.html?role=owner&view=check",
+        "label": "SYSTEM CHECK",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "check",
+        "originalLabel": "SYSTEM CHECK 体験環境の説明"
+      }
+    ]
   },
   "BTYPE": {
     "name": "就労継続支援B型",
@@ -3791,7 +5189,42 @@ window.DPROProductGuide = {
     "guide": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/demo-guide.html",
     "preparing": false,
     "authNote": "上段は既存の管理DEMOです。役割別入口は従来の公開ガイドに掲載された別画面です。画面内のデモログイン案内に従ってください。",
-    "modeNote": "模擬管理DEMOと既存の役割別デモ入口。画面間のデータ同期は未確認です。"
+    "modeNote": "模擬管理DEMOと既存の役割別デモ入口。画面間のデータ同期は未確認です。",
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/tutorial.html#guideCenter",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "Guide Center 10項目のガイドを一覧で確認"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/tutorial.html",
+        "label": "最初の操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "tutorial",
+        "originalLabel": "Tutorial Start First10をSTEP 1から開始"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/DPRO_TUTORIAL_BTYPE_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "Quick Start PDF A4縦・1ページの簡易操作ガイド"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/DPRO_TUTORIAL_BTYPE_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "Detailed Manual PDF First10・安全操作を詳しく確認"
+      }
+    ],
+    "checkStatus": "既存のSYSTEM CHECKソースを確認済み。営業前準備・認証・実APIなどを含む管理用画面のため、一般の公開体験入口には追加していません。"
   },
   "KSH": {
     "name": "車検・整備工場",
@@ -3838,7 +5271,34 @@ window.DPROProductGuide = {
     ],
     "guide": "https://dpromstk2000-lab.github.io/line-shaken-liff/demo-guide.html",
     "preparing": false,
-    "authNote": "製品紹介用の画面です。管理系は更新を抑止する体験モードです。"
+    "authNote": "製品紹介用の画面です。管理系は更新を抑止する体験モードです。",
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1#dpro-tutorial-guide-center-entry",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "Guide Centerを開く"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/DPRO_TUTORIAL_KSH_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "Quick Start PDF"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/DPRO_TUTORIAL_KSH_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "Detailed Manual PDF"
+      }
+    ],
+    "checkStatus": "既存のSYSTEM CHECKソースを確認済み。営業前準備・認証・実APIなどを含む管理用画面のため、一般の公開体験入口には追加していません。"
   },
   "GREEN": {
     "name": "観葉植物レンタル・グリーンレンタル",
@@ -3896,7 +5356,41 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-green-rental-line/guide-center.html",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "Guide Centerを開く"
+      },
+      {
+        "url": "assets/pdfs/dpro-green-rental-tutorial-quick-start-v1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "Quick Start｜最初の10分"
+      },
+      {
+        "url": "assets/pdfs/dpro-green-rental-tutorial-detailed-manual-v1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "Detailed Manual｜詳しい操作"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-green-rental-line/system-check.html?demo=1",
+        "label": "SYSTEM CHECK",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "check",
+        "originalLabel": "System Check ↗"
+      }
+    ]
   },
   "HOMECARE": {
     "name": "訪問介護",
@@ -3966,7 +5460,34 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-homecare-family-line/demo-guide.html",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-homecare-family-line/guide-center.html",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "操作ガイド 役割別ガイド・First10"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-homecare-family-line/DPRO_TUTORIAL_HOMECARE_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "10分スタートガイド PDF"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-homecare-family-line/DPRO_TUTORIAL_HOMECARE_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "操作マニュアル PDF"
+      }
+    ],
+    "checkStatus": "既存のSYSTEM CHECKソースを確認済み。営業前準備・認証・実APIなどを含む管理用画面のため、一般の公開体験入口には追加していません。"
   },
   "IZAKAYA": {
     "name": "居酒屋",
@@ -4036,7 +5557,49 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "https://izakaya-liff-demo.pages.dev/demo-guide.html",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://izakaya-liff-demo.pages.dev/guide.html",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "Guide Center"
+      },
+      {
+        "url": "https://izakaya-liff-demo.pages.dev/tutorial.html",
+        "label": "最初の操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "tutorial",
+        "originalLabel": "Tutorial Start"
+      },
+      {
+        "url": "https://izakaya-liff-demo.pages.dev/DPRO_TUTORIAL_IZAKAYA_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "Quick Start PDF"
+      },
+      {
+        "url": "https://izakaya-liff-demo.pages.dev/DPRO_TUTORIAL_IZAKAYA_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "Detailed Manual PDF"
+      },
+      {
+        "url": "https://izakaya-liff-demo.pages.dev/izakaya-owner-demo-r2.html?view=check",
+        "label": "SYSTEM CHECK",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "check",
+        "originalLabel": "SYSTEM CHECK 独立DEMOの動作確認"
+      }
+    ]
   },
   "CONSULT": {
     "name": "社労士・顧問先対応",
@@ -4148,7 +5711,34 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-consult-line/demo-guide.html",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-consult-line/product-ready-demo/guide-center.html",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "Guide Center"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-consult-line/product-ready-demo/manuals/DPRO_TUTORIAL_CONSULT_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "Quick Start PDF"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-consult-line/product-ready-demo/manuals/DPRO_TUTORIAL_CONSULT_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "Detailed Manual PDF"
+      }
+    ],
+    "checkStatus": "既存のSYSTEM CHECKソースを確認済み。営業前準備・認証・実APIなどを含む管理用画面のため、一般の公開体験入口には追加していません。"
   },
   "SODAN": {
     "name": "相談支援事業所",
@@ -4260,7 +5850,41 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-sodan-line/demo-guide.html",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-sodan-line/guide-center.html",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "Guide Centerを開く"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-sodan-line/DPRO_TUTORIAL_SODAN_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": ""
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-sodan-line/DPRO_TUTORIAL_SODAN_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": ""
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-sodan-line/owner-demo.html?view=check",
+        "label": "SYSTEM CHECK",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "check",
+        "originalLabel": "SYSTEM CHECK 独立DEMOの検査"
+      }
+    ]
   },
   "SHUTTLE": {
     "name": "福祉施設送迎",
@@ -4360,7 +5984,41 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-welfare-shuttle-line/demo-guide.html",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-welfare-shuttle-line/shuttle-owner-demo.html?role=owner&section=guide",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "操作ガイド 操作手順と制限"
+      },
+      {
+        "url": "DPRO_TUTORIAL_WELFARE_SHUTTLE_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "操作ガイド（Quick Start）"
+      },
+      {
+        "url": "DPRO_TUTORIAL_WELFARE_SHUTTLE_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "詳細操作マニュアル"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-welfare-shuttle-line/shuttle-owner-demo.html?role=owner&section=system",
+        "label": "SYSTEM CHECK",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "check",
+        "originalLabel": "SYSTEM CHECK 模擬環境の確認"
+      }
+    ]
   },
   "SALESNAVI": {
     "name": "営業支援・外回り営業",
@@ -4388,9 +6046,44 @@ window.DPROProductGuide = {
     "cards": [],
     "guide": "",
     "preparing": false,
-    "authNote": "既存の公開DEMO案内を開いてください。管理者・スタッフへの直接入口と公開認証は確認できていないため、未確認のURLやコードは追加していません。",
+    "authNote": "既存の公開DEMO入口を維持しています。接続先・管理者の直接入口・公開用認証は未確認です。本番の認証情報は入力しないでください。",
     "authLabel": "ログイン案内：確認中",
-    "modeNote": "公開DEMO接続・操作の再確認が必要です。"
+    "modeNote": "公開先の取得ができなかったため、実際の操作・資料の接続は未確認です。",
+    "support": [
+      {
+        "url": "https://dpro-salesnavi-demo.pages.dev/demo-guide#guideCenter",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "ガイドセンター ↗"
+      },
+      {
+        "url": "https://dpro-salesnavi-demo.pages.dev/#dpro-salesnavi-tutorial-launcher",
+        "label": "最初の操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "tutorial",
+        "originalLabel": "チュートリアルを開始 ↗"
+      },
+      {
+        "url": "https://dpro-salesnavi-demo.pages.dev/DPRO_TUTORIAL_SALESNAVI_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "クイックスタートPDF ↗"
+      },
+      {
+        "url": "https://dpro-salesnavi-demo.pages.dev/DPRO_TUTORIAL_SALESNAVI_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "詳細マニュアルPDF ↗"
+      }
+    ],
+    "guideStatus": "既存製品紹介に記載された資料のみ案内します。公開先への接続は未確認です。"
   },
   "VISIT_AHAKI": {
     "name": "訪問マッサージ・鍼灸",
@@ -4508,7 +6201,41 @@ window.DPROProductGuide = {
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-visit-ahaki/demo.html",
-    "preparing": false
+    "preparing": false,
+    "support": [
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-visit-ahaki/guide.html",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "Guide Center"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-visit-ahaki/DPRO_VISIT_AHAKI_QUICK_START_V1.0_20260902.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "操作ガイド（Quick Start）"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-visit-ahaki/DPRO_VISIT_AHAKI_DETAILED_MANUAL_V1.0_20260902.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "詳細操作マニュアル"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-visit-ahaki/owner-demo.html?role=owner&section=check",
+        "label": "SYSTEM CHECK",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "check",
+        "originalLabel": "SYSTEM CHECK 独立DEMOの構成確認"
+      }
+    ]
   },
   "LANDSCAPE_EXTERIOR": {
     "name": "造園・外構",
@@ -4562,12 +6289,32 @@ window.DPROProductGuide = {
       {
         "label": "操作ガイド",
         "description": "既存のガイドセンター",
-        "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/guide-center.html"
+        "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/guide-center.html",
+        "kind": "guide",
+        "source": "r4"
       },
       {
         "label": "SYSTEM CHECK",
         "description": "公開DEMOの確認画面",
-        "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/system-check.html"
+        "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/system-check.html",
+        "kind": "check",
+        "source": "r4"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/DPRO_LANDSCAPE_EXTERIOR_QUICK_START_MASTER_V1.2.2_20260905.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "Quick Start PDF 短時間で運用イメージを確認 ↗"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/DPRO_LANDSCAPE_EXTERIOR_DETAILED_MANUAL_MASTER_V1.2.2_20260905.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "Detailed Manual PDF 保存版の詳細マニュアル ↗"
       }
     ]
   },
@@ -4629,12 +6376,32 @@ window.DPROProductGuide = {
       {
         "label": "操作ガイド",
         "description": "既存のガイドセンター",
-        "url": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/guide-center.html?demo=1"
+        "url": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/guide-center.html?demo=1",
+        "kind": "guide",
+        "source": "r4"
       },
       {
         "label": "SYSTEM CHECK",
         "description": "DEMOモードの確認",
-        "url": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/system-check.html?demo=1"
+        "url": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/system-check.html?demo=1",
+        "kind": "check",
+        "source": "r4"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/DPRO_PEST_ENV_QUICK_START_FINAL_V1.1_G8.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "操作ガイド（Quick Start）"
+      },
+      {
+        "url": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/DPRO_PEST_ENV_DETAILED_MANUAL_FINAL_V1.1_G8.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "詳細操作マニュアル"
       }
     ]
   },
@@ -4683,7 +6450,26 @@ window.DPROProductGuide = {
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-clinic-shuttle-line/",
     "preparing": false,
-    "authNote": "管理画面は1234。運転員・家族画面は公開デモポータルの専用ID・PIN案内に従ってください。"
+    "authNote": "管理画面は1234。運転員・家族画面は公開デモポータルの専用ID・PIN案内に従ってください。",
+    "support": [
+      {
+        "url": "DPRO_TUTORIAL_CLINIC_SHUTTLE_QUICK_START_V1.0.pdf",
+        "label": "Quick Start（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "quick",
+        "originalLabel": "Quick Start"
+      },
+      {
+        "url": "DPRO_TUTORIAL_CLINIC_SHUTTLE_DETAILED_MANUAL_V1.0.pdf",
+        "label": "詳細操作マニュアル（PDF）",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "manual",
+        "originalLabel": "詳細操作マニュアル"
+      }
+    ],
+    "checkStatus": "既存のSYSTEM CHECKソースを確認済み。営業前準備・認証・実APIなどを含む管理用画面のため、一般の公開体験入口には追加していません。"
   },
   "MAINTENANCE": {
     "name": "設備保守・定期点検",
@@ -4739,7 +6525,18 @@ window.DPROProductGuide = {
         "description": "左メニュー「通知確認」（実通知なし）"
       }
     ],
-    "checkNote": "公開DEMOの左メニュー「システムチェック」。本番稼働判定ではありません。"
+    "checkNote": "公開DEMOの左メニュー「システムチェック」。本番稼働判定ではありません。",
+    "support": [
+      {
+        "url": "guide-maintenance.html",
+        "label": "操作ガイド",
+        "description": "既存製品紹介に掲載されている資料・画面",
+        "source": "product-page",
+        "kind": "guide",
+        "originalLabel": "操作ガイド"
+      }
+    ],
+    "checkPath": "管理DEMOの左メニュー「システムチェック」から確認できます。公開体験版の確認であり、本番の稼働判定ではありません。"
   },
   "ORDER": {
     "name": "卸売受発注・担当者別管理",
@@ -4787,7 +6584,8 @@ window.DPROProductGuide = {
         "description": "画面切替から出荷担当を選択し、出荷・分納"
       }
     ],
-    "checkNote": "模擬画面の確認に限定します。本番の権限・LINE・DBの検証は別工程です。"
+    "checkNote": "模擬画面の確認に限定します。本番の権限・LINE・DBの検証は別工程です。",
+    "support": []
   },
   "CONSTRUCTION": {
     "name": "専門工事・現場管理",
@@ -4843,6 +6641,7 @@ window.DPROProductGuide = {
         "description": "左メニュー「LINE受付体験」（架空データ）"
       }
     ],
-    "checkNote": "左メニュー「デモの説明」で制限を確認できます。実システムの稼働判定ではありません。"
+    "checkNote": "左メニュー「デモの説明」で制限を確認できます。実システムの稼働判定ではありません。",
+    "support": []
   }
 };
