@@ -572,6 +572,60 @@ window.DPROProductGuide = {
     "pin": "1234",
     "cards": [
       {
+        "label": "ダッシュボード",
+        "description": "架空の本日の運用状況・件数",
+        "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/owner-demo.html?view=dashboard",
+        "kind": "business"
+      },
+      {
+        "label": "本日共通受付（模擬）",
+        "description": "WEB・LINE・電話・窓口の架空受付を確認",
+        "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/owner-demo.html?view=board",
+        "kind": "business"
+      },
+      {
+        "label": "日時予約管理（模擬）",
+        "description": "架空予約の時刻変更・取消",
+        "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/owner-demo.html?view=appointments",
+        "kind": "business"
+      },
+      {
+        "label": "飼い主・ペット検索（模擬）",
+        "description": "架空データの検索・確認。登録編集は対象外",
+        "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/owner-demo.html?view=patients",
+        "kind": "business"
+      },
+      {
+        "label": "院内進行（模擬）",
+        "description": "受付・診察・会計待ち・完了の状態操作",
+        "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/owner-demo.html?view=workflow",
+        "kind": "business"
+      },
+      {
+        "label": "病院共通設定（模擬）",
+        "description": "受付状態・診療時間などのメモリ内保存",
+        "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/owner-demo.html?view=settings",
+        "kind": "business"
+      },
+      {
+        "label": "HP・LINE連携（表示例）",
+        "description": "架空設定の表示例。実際の送信・反映なし",
+        "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/owner-demo.html?view=line",
+        "kind": "business"
+      },
+      {
+        "label": "その他の管理機能（説明のみ）",
+        "description": "週間予約・受付iPad・移行・SYSTEM CHECK等の説明",
+        "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/owner-demo.html?view=modules",
+        "kind": "description"
+      },
+      {
+        "label": "管理DEMO操作ガイド",
+        "description": "模擬操作の流れ・制限を確認",
+        "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/owner-demo.html?view=guide",
+        "kind": "business"
+      },
+      {
         "label": "ペット診察券",
         "description": "",
         "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/member.html?clinic_code=dpro_vet_demo&demo=ready",
