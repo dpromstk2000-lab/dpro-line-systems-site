@@ -1,0 +1,2485 @@
+name: DPRO R9 Central Stage 2 - guarded maintenance and order integration
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: dpro-r9-central-stage2
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check all 20 baseline sources and stage two candidate pages without writing repository
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/r9-evidence /tmp/r9-browser
+          cat > /tmp/r9-manifest.json <<'R9_MANIFEST'
+          [
+            {
+              "group": "A",
+              "code": "HAIR",
+              "path": "systems/hair-salon.html",
+              "blob": "1c50e215fb72d41bba0eb021e897262b21ebf59d",
+              "old": {
+                "primary": {
+                  "url": "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/owner.html",
+                  "label": "管理DEMOを開く",
+                  "owner": true
+                },
+                "pin": "1234",
+                "cards_urls": [
+                  "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/index.html",
+                  "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/member.html",
+                  "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/owner-ipad.html",
+                  "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/staff.html"
+                ]
+              },
+              "new": {
+                "primary": {
+                  "url": "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/owner-demo-r9.html",
+                  "label": "管理DEMOを開く（模擬）",
+                  "owner": true
+                },
+                "pin": "1234",
+                "authNote": "模擬DEMOコード：1234。メール登録不要。画面内の架空データのみ。実際の管理画面・役割認証・API・DB・LINE通知・実予約・決済・実写真アップロードとは独立。同一タブ内だけ反映し、再読み込み・ログアウトで初期化されます。",
+                "authLabel": "模擬DEMOコード（既存認証とは別）",
+                "cards": [
+                  {
+                    "label": "オーナー管理",
+                    "description": "本日の予約・対応状況／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/owner-demo-r9.html?view=dashboard",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "予約カレンダー",
+                    "description": "日・週・月の予約を確認／閲覧・画面切替（予約操作は別画面）",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/owner-demo-r9.html?view=calendar",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "予約・施術進行",
+                    "description": "来店から施術完了まで／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/owner-demo-r9.html?view=reservations",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "電話・店頭予約",
+                    "description": "予約登録・日程変更／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/owner-demo-r9.html?view=booking",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "顧客管理・360°美容カルテ",
+                    "description": "顧客履歴・施術記録／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/owner-demo-r9.html?view=customers",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "カラー・薬剤履歴",
+                    "description": "配合・施術履歴・次回提案／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/owner-demo-r9.html?view=formula",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "カルテ写真（見本）",
+                    "description": "施術前後の見本・写真履歴／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/owner-demo-r9.html?view=photos",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "再来店フォロー",
+                    "description": "期限到来・対応済み／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/owner-demo-r9.html?view=followups",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "スタッフ・メニュー管理",
+                    "description": "担当者・施術メニュー／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/owner-demo-r9.html?view=staff",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "店舗設定・営業時間",
+                    "description": "店舗・営業日・受付条件／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/owner-demo-r9.html?view=settings",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "簡易集計",
+                    "description": "予約・対応件数の見本／閲覧・説明",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/owner-demo-r9.html?view=analytics",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "顧客CSV取込（説明のみ）",
+                    "description": "実ファイル取込は不可／説明のみ",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/owner-demo-r9.html?view=migration",
+                    "kind": "description"
+                  },
+                  {
+                    "label": "店内iPad相当（模擬）",
+                    "description": "来店受付・予約ボード／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/owner-demo-r9.html?view=ipad",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "スタッフ施術相当（模擬）",
+                    "description": "担当予約・施術カルテ／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/owner-demo-r9.html?view=staffrole",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "お客様用 LINE予約（模擬）",
+                    "description": "メニュー・担当・30分枠／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/owner-demo-r9.html?view=customer",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "お客様用 予約確認・再予約（模擬）",
+                    "description": "予約・来店履歴・変更／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/owner-demo-r9.html?view=member",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "SYSTEM CHECK（模擬環境）",
+                    "description": "通信遮断・体験範囲／説明のみ",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/owner-demo-r9.html?view=system",
+                    "kind": "description"
+                  },
+                  {
+                    "label": "操作ガイド",
+                    "description": "体験の進め方／閲覧・説明",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/owner-demo-r9.html?view=guide",
+                    "kind": "business"
+                  }
+                ]
+              },
+              "count": 18,
+              "gate": "HOLD_OTHER_PHASE"
+            },
+            {
+              "group": "A",
+              "code": "NAIL",
+              "path": "systems/nail.html",
+              "blob": "dbc9048e9b5b0a0225c9cef4fcbc1cb3cc0c3a69",
+              "old": {
+                "primary": {
+                  "url": "https://dpromstk2000-lab.github.io/liff-nail-reserve/owner.html",
+                  "label": "管理DEMOを開く",
+                  "owner": true
+                },
+                "pin": "1234",
+                "cards_urls": [
+                  "https://dpromstk2000-lab.github.io/liff-nail-reserve/index.html",
+                  "https://dpromstk2000-lab.github.io/liff-nail-reserve/member.html",
+                  "https://dpromstk2000-lab.github.io/liff-nail-reserve/owner-ipad.html"
+                ]
+              },
+              "new": {
+                "primary": {
+                  "url": "https://dpromstk2000-lab.github.io/liff-nail-reserve/owner-demo-r9.html",
+                  "label": "管理DEMOを開く（模擬）",
+                  "owner": true
+                },
+                "pin": "1234",
+                "authNote": "模擬DEMOコード：1234。メール登録不要。画面内の架空データのみ。実際の管理画面・役割認証・API・DB・LINE通知・実予約・決済・実写真アップロードとは独立。同一タブ内だけ反映し、再読み込み・ログアウトで初期化されます。",
+                "authLabel": "模擬DEMOコード（既存認証とは別）",
+                "cards": [
+                  {
+                    "label": "オーナー管理",
+                    "description": "本日の予約・対応状況／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/liff-nail-reserve/owner-demo-r9.html?view=dashboard",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "予約カレンダー",
+                    "description": "日・週・月の予約を確認／閲覧・画面切替（予約操作は別画面）",
+                    "url": "https://dpromstk2000-lab.github.io/liff-nail-reserve/owner-demo-r9.html?view=calendar",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "予約・施術進行",
+                    "description": "来店から施術完了まで／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/liff-nail-reserve/owner-demo-r9.html?view=reservations",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "電話・店頭・Instagram予約",
+                    "description": "30分単位の予約受付／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/liff-nail-reserve/owner-demo-r9.html?view=booking",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "顧客管理・ネイルカルテ",
+                    "description": "予約履歴・爪の形・ジェル／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/liff-nail-reserve/owner-demo-r9.html?view=customers",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "施術カルテ一覧",
+                    "description": "前回施術・カルテ記録／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/liff-nail-reserve/owner-demo-r9.html?view=treatments",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "デザインカタログ",
+                    "description": "デザイン・公開状態／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/liff-nail-reserve/owner-demo-r9.html?view=designs",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "施術写真（見本）",
+                    "description": "架空イラストのみ／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/liff-nail-reserve/owner-demo-r9.html?view=photos",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "再来店フォロー",
+                    "description": "期限到来・対応済み／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/liff-nail-reserve/owner-demo-r9.html?view=followups",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "スタッフ・メニュー管理",
+                    "description": "担当者・施術メニュー／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/liff-nail-reserve/owner-demo-r9.html?view=staff",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "店舗設定・営業時間",
+                    "description": "店舗・営業日・受付条件／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/liff-nail-reserve/owner-demo-r9.html?view=settings",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "店頭iPad相当（模擬）",
+                    "description": "施術進行・カルテ・写真／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/liff-nail-reserve/owner-demo-r9.html?view=ipad",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "お客様用 LINE予約（模擬）",
+                    "description": "メニュー・担当・30分枠／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/liff-nail-reserve/owner-demo-r9.html?view=customer",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "お客様用 予約確認・再予約（模擬）",
+                    "description": "予約・来店履歴・変更／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/liff-nail-reserve/owner-demo-r9.html?view=member",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "SYSTEM CHECK（模擬環境）",
+                    "description": "通信遮断・体験範囲／説明のみ",
+                    "url": "https://dpromstk2000-lab.github.io/liff-nail-reserve/owner-demo-r9.html?view=system",
+                    "kind": "description"
+                  },
+                  {
+                    "label": "操作ガイド",
+                    "description": "体験の進め方／閲覧・説明",
+                    "url": "https://dpromstk2000-lab.github.io/liff-nail-reserve/owner-demo-r9.html?view=guide",
+                    "kind": "business"
+                  }
+                ]
+              },
+              "count": 16,
+              "gate": "HOLD_OTHER_PHASE"
+            },
+            {
+              "group": "A",
+              "code": "ESTHE",
+              "path": "systems/esthe.html",
+              "blob": "075b66606acdc1f1a78ae4aaafac21db5efd7229",
+              "old": {
+                "primary": {
+                  "url": "https://dpromstk2000-lab.github.io/dpro-esthe-relax-line-liff/owner.html",
+                  "label": "管理DEMOを開く",
+                  "owner": true
+                },
+                "pin": "1234",
+                "cards_urls": [
+                  "https://dpromstk2000-lab.github.io/dpro-esthe-relax-line-liff/index-brush.html?v=esthe-next-10b",
+                  "https://dpromstk2000-lab.github.io/dpro-esthe-relax-line-liff/member.html",
+                  "https://dpromstk2000-lab.github.io/dpro-esthe-relax-line-liff/staff.html",
+                  "https://dpromstk2000-lab.github.io/dpro-esthe-relax-line-liff/owner-ipad.html"
+                ]
+              },
+              "new": {
+                "primary": {
+                  "url": "https://dpromstk2000-lab.github.io/dpro-esthe-relax-line-liff/owner-demo-r9.html",
+                  "label": "管理DEMOを開く（模擬）",
+                  "owner": true
+                },
+                "pin": "1234",
+                "authNote": "模擬DEMOコード：1234。メール登録不要。画面内の架空データのみ。実際の管理画面・役割認証・API・DB・LINE通知・実予約・決済・実写真アップロードとは独立。同一タブ内だけ反映し、再読み込み・ログアウトで初期化されます。",
+                "authLabel": "模擬DEMOコード（既存認証とは別）",
+                "cards": [
+                  {
+                    "label": "オーナー管理",
+                    "description": "本日の予約・対応状況／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-esthe-relax-line-liff/owner-demo-r9.html?view=dashboard",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "予約カレンダー",
+                    "description": "日・週・月の予約を確認／閲覧・画面切替（予約操作は別画面）",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-esthe-relax-line-liff/owner-demo-r9.html?view=calendar",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "予約・施術進行",
+                    "description": "来店から施術完了まで／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-esthe-relax-line-liff/owner-demo-r9.html?view=reservations",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "顧客管理・顧客カルテ",
+                    "description": "来店履歴・施術後メモ／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-esthe-relax-line-liff/owner-demo-r9.html?view=customers",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "事前カウンセリング・同意",
+                    "description": "最新内容・施術前確認／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-esthe-relax-line-liff/owner-demo-r9.html?view=consultation",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "回数券管理",
+                    "description": "残回数・利用確認／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-esthe-relax-line-liff/owner-demo-r9.html?view=tickets",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "再来店フォロー",
+                    "description": "期限到来・対応済み／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-esthe-relax-line-liff/owner-demo-r9.html?view=followups",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "フォロー文面（見本）",
+                    "description": "個別文面確認・送信なし／説明のみ",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-esthe-relax-line-liff/owner-demo-r9.html?view=templates",
+                    "kind": "description"
+                  },
+                  {
+                    "label": "スタッフ・メニュー管理",
+                    "description": "メニュー・スタッフ・設備の確認／閲覧・説明",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-esthe-relax-line-liff/owner-demo-r9.html?view=staff",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "店舗設定・営業時間",
+                    "description": "店舗基本情報・曜日別営業時間の確認／閲覧・説明",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-esthe-relax-line-liff/owner-demo-r9.html?view=settings",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "店舗iPad相当（模擬）",
+                    "description": "今日の予約・施術進捗／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-esthe-relax-line-liff/owner-demo-r9.html?view=ipad",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "スタッフ施術相当（模擬）",
+                    "description": "本日の担当・施術状況／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-esthe-relax-line-liff/owner-demo-r9.html?view=staffrole",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "お客様用 予約・事前カウンセリング（模擬）",
+                    "description": "メニュー・日時・確認／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-esthe-relax-line-liff/owner-demo-r9.html?view=customer",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "お客様用 予約確認・再予約（模擬）",
+                    "description": "予約・来店履歴・変更／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-esthe-relax-line-liff/owner-demo-r9.html?view=member",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "SYSTEM CHECK（模擬環境）",
+                    "description": "通信遮断・体験範囲／説明のみ",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-esthe-relax-line-liff/owner-demo-r9.html?view=system",
+                    "kind": "description"
+                  },
+                  {
+                    "label": "操作ガイド",
+                    "description": "体験の進め方／閲覧・説明",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-esthe-relax-line-liff/owner-demo-r9.html?view=guide",
+                    "kind": "business"
+                  }
+                ]
+              },
+              "count": 16,
+              "gate": "HOLD_OTHER_PHASE"
+            },
+            {
+              "group": "A",
+              "code": "SEITAI",
+              "path": "systems/osteopathic.html",
+              "blob": "a5f17b9031dde6c6cff2e9aa19d8e72d61241929",
+              "old": {
+                "primary": {
+                  "url": "https://dpromstk2000-lab.github.io/dpro-seitai-line/owner.html",
+                  "label": "管理DEMOを開く",
+                  "owner": true
+                },
+                "pin": "",
+                "cards_urls": [
+                  "https://dpromstk2000-lab.github.io/dpro-seitai-line/index.html",
+                  "https://dpromstk2000-lab.github.io/dpro-seitai-line/owner-ipad.html",
+                  "https://dpromstk2000-lab.github.io/dpro-seitai-line/staff.html",
+                  "https://dpromstk2000-lab.github.io/dpro-seitai-line/member.html"
+                ]
+              },
+              "new": {
+                "primary": {
+                  "url": "https://dpromstk2000-lab.github.io/dpro-seitai-line/owner-demo-r9.html",
+                  "label": "管理DEMOを開く（模擬）",
+                  "owner": true
+                },
+                "pin": "1234",
+                "authNote": "模擬DEMOコード：1234。メール登録不要。画面内の架空データのみ。実際の管理画面・役割認証・API・DB・LINE通知・実予約・決済・実写真アップロードとは独立。同一タブ内だけ反映し、再読み込み・ログアウトで初期化されます。",
+                "authLabel": "模擬DEMOコード（既存認証とは別）",
+                "cards": [
+                  {
+                    "label": "オーナー管理",
+                    "description": "本日の予約・対応状況／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-seitai-line/owner-demo-r9.html?view=dashboard",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "予約カレンダー",
+                    "description": "日・週・月の予約を確認／閲覧・画面切替（予約操作は別画面）",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-seitai-line/owner-demo-r9.html?view=calendar",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "予約・来院管理",
+                    "description": "来院・施術・完了／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-seitai-line/owner-demo-r9.html?view=reservations",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "電話・店頭予約",
+                    "description": "予約登録・日程変更／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-seitai-line/owner-demo-r9.html?view=booking",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "患者履歴",
+                    "description": "来院・予約・次回来院目安／閲覧・説明",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-seitai-line/owner-demo-r9.html?view=customers",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "回数券注意・残回数",
+                    "description": "回数券残数の確認（閲覧）／閲覧・説明",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-seitai-line/owner-demo-r9.html?view=tickets",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "再来院フォロー",
+                    "description": "期限・対応済み／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-seitai-line/owner-demo-r9.html?view=followups",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "スタッフ・メニュー管理",
+                    "description": "担当者・施術メニュー／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-seitai-line/owner-demo-r9.html?view=staff",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "店舗設定・営業日",
+                    "description": "基本情報・営業時間／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-seitai-line/owner-demo-r9.html?view=settings",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "受付iPad相当（模擬）",
+                    "description": "来院受付・優先リスト／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-seitai-line/owner-demo-r9.html?view=ipad",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "スタッフスマホ相当（模擬）",
+                    "description": "担当患者・施術開始・完了／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-seitai-line/owner-demo-r9.html?view=staffrole",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "患者用 来院予約（模擬）",
+                    "description": "メニュー・日時・30分枠／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-seitai-line/owner-demo-r9.html?view=customer",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "患者用 会員ホーム（模擬）",
+                    "description": "予約・履歴・回数券／模擬操作",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-seitai-line/owner-demo-r9.html?view=member",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "SYSTEM CHECK（模擬環境）",
+                    "description": "通信遮断・体験範囲／説明のみ",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-seitai-line/owner-demo-r9.html?view=system",
+                    "kind": "description"
+                  },
+                  {
+                    "label": "操作ガイド",
+                    "description": "体験の進め方／閲覧・説明",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-seitai-line/owner-demo-r9.html?view=guide",
+                    "kind": "business"
+                  }
+                ]
+              },
+              "count": 15,
+              "gate": "HOLD_OTHER_PHASE"
+            },
+            {
+              "group": "B",
+              "code": "DENTAL",
+              "path": "systems/dental.html",
+              "blob": "3050bddb3ce219ce00687e5a8aa3bb04c2c06272",
+              "old": {
+                "cards": [
+                  {
+                    "label": "患者・家族診察券 DEMO",
+                    "description": "",
+                    "url": "https://dpromstk2000-lab.github.io/DEGITAL-QR/hybrid.html?t=demo-dental-patient-001",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "診療予約 DEMO",
+                    "description": "",
+                    "url": "https://dpromstk2000-lab.github.io/DEGITAL-QR/reservation.html?t=demo-dental-patient-001",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "当日急患 DEMO",
+                    "description": "",
+                    "url": "https://dpromstk2000-lab.github.io/DEGITAL-QR/urgent.html?t=demo-dental-patient-001",
+                    "kind": "business"
+                  }
+                ]
+              },
+              "new": {
+                "cards": [
+                  {
+                    "label": "患者・家族診察券 DEMO",
+                    "description": "既存公開DEMO：患者・家族の診察券",
+                    "url": "https://dpromstk2000-lab.github.io/DEGITAL-QR/hybrid.html?t=demo-dental-patient-001",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "診療予約 DEMO",
+                    "description": "既存公開DEMO：日時指定予約の画面",
+                    "url": "https://dpromstk2000-lab.github.io/DEGITAL-QR/reservation.html?t=demo-dental-patient-001",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "当日急患 DEMO",
+                    "description": "既存公開DEMO：当日急患の受付画面",
+                    "url": "https://dpromstk2000-lab.github.io/DEGITAL-QR/urgent.html?t=demo-dental-patient-001",
+                    "kind": "business"
+                  }
+                ]
+              },
+              "count": 3,
+              "gate": "HOLD_OTHER_PHASE"
+            },
+            {
+              "group": "B",
+              "code": "VET",
+              "path": "systems/pet-care.html",
+              "blob": "88cb4afe1a1c0e37c1d327a2ec9ea578c55d5c97",
+              "old": {
+                "cards": [
+                  {
+                    "label": "ペット診察券",
+                    "description": "",
+                    "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/member.html?clinic_code=dpro_vet_demo&demo=ready",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "順番受付",
+                    "description": "",
+                    "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/waiting.html?clinic_code=dpro_vet_demo&demo=ready",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "共通受付を見る",
+                    "description": "",
+                    "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/today-board.html?clinic_code=dpro_vet_demo&demo=ready&v=vet-today-board-1",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "病院共通設定",
+                    "description": "",
+                    "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/integrated-settings.html?clinic_code=dpro_vet_demo&demo=ready",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "病院ホームページ",
+                    "description": "ホームページから受付の導線を確認",
+                    "url": "https://dpromstk2000-lab.github.io/DPRO-PET-CARE-HP-DEMO/",
+                    "kind": "business"
+                  }
+                ]
+              },
+              "new": {
+                "cards": [
+                  {
+                    "label": "ダッシュボード",
+                    "description": "架空の本日の運用状況・件数",
+                    "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/owner-demo.html?view=dashboard",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "本日共通受付（模擬）",
+                    "description": "WEB・LINE・電話・窓口の架空受付を確認",
+                    "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/owner-demo.html?view=board",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "日時予約管理（模擬）",
+                    "description": "架空予約の時刻変更・取消",
+                    "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/owner-demo.html?view=appointments",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "飼い主・ペット検索（模擬）",
+                    "description": "架空データの検索・確認。登録編集は対象外",
+                    "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/owner-demo.html?view=patients",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "院内進行（模擬）",
+                    "description": "受付・診察・会計待ち・完了の状態操作",
+                    "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/owner-demo.html?view=workflow",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "病院共通設定（模擬）",
+                    "description": "受付状態・診療時間などのメモリ内保存",
+                    "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/owner-demo.html?view=settings",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "HP・LINE連携（表示例）",
+                    "description": "架空設定の表示例。実際の送信・反映なし",
+                    "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/owner-demo.html?view=line",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "その他の管理機能（説明のみ）",
+                    "description": "週間予約・受付iPad・移行・SYSTEM CHECK等の説明",
+                    "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/owner-demo.html?view=modules",
+                    "kind": "description"
+                  },
+                  {
+                    "label": "管理DEMO操作ガイド",
+                    "description": "模擬操作の流れ・制限を確認",
+                    "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/owner-demo.html?view=guide",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "ペット診察券",
+                    "description": "",
+                    "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/member.html?clinic_code=dpro_vet_demo&demo=ready",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "順番受付",
+                    "description": "",
+                    "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/waiting.html?clinic_code=dpro_vet_demo&demo=ready",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "共通受付を見る",
+                    "description": "",
+                    "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/today-board.html?clinic_code=dpro_vet_demo&demo=ready&v=vet-today-board-1",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "病院共通設定",
+                    "description": "",
+                    "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/integrated-settings.html?clinic_code=dpro_vet_demo&demo=ready",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "病院ホームページ",
+                    "description": "ホームページから受付の導線を確認",
+                    "url": "https://dpromstk2000-lab.github.io/DPRO-PET-CARE-HP-DEMO/",
+                    "kind": "business"
+                  }
+                ]
+              },
+              "count": 14,
+              "gate": "HOLD_OTHER_PHASE"
+            },
+            {
+              "group": "B",
+              "code": "CAREPLAN",
+              "path": "systems/careplan.html",
+              "blob": "a717b7d02548eca6944601aac090286282ddbc57",
+              "old": {
+                "cards": [
+                  {
+                    "label": "利用者・家族ポータル",
+                    "description": "予定・書類・連絡",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-careplan-line/member.html",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "ケアマネ実務",
+                    "description": "訪問・タスク・モニタリング",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-careplan-line/staff.html",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "管理者iPad",
+                    "description": "承認・期限・担当状況",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-careplan-line/owner-ipad.html",
+                    "kind": "role"
+                  }
+                ]
+              },
+              "new": {
+                "cards": [
+                  {
+                    "label": "事業所ダッシュボード",
+                    "description": "担当状況・認定期限・最近の相談・会議",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-careplan-line/owner.html?view=dashboard",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "管理カレンダー",
+                    "description": "予定・期限を日／週／月の表示で確認",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-careplan-line/owner.html?view=calendar",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "新規相談・紹介受付",
+                    "description": "相談一覧・紹介受付の確認",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-careplan-line/owner.html?view=intakes",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "利用者台帳",
+                    "description": "認定・ケアプラン進捗・担当者会議・家族・記録は利用者詳細から",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-careplan-line/owner.html?view=clients",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "本人・家族LINE連携承認",
+                    "description": "申請一覧の確認。実際の承認・送信はしない",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-careplan-line/owner.html?view=links",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "提出記録の確認",
+                    "description": "モニタリングなどの提出記録を確認",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-careplan-line/owner.html?view=monitoring",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "提出書類の確認",
+                    "description": "提出書類の受領・確認画面。実書類は扱わない",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-careplan-line/owner.html?view=documents",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "期限アラート・通知管理",
+                    "description": "期限・通知待ちの確認。送信操作は禁止",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-careplan-line/owner.html?view=notifications",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "事業所設定・職員",
+                    "description": "公開DEMOでは参照専用",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-careplan-line/owner.html?view=settings",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "API・データベース確認",
+                    "description": "システムの状態確認（既存GET処理）",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-careplan-line/owner.html?view=system",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "利用者・家族ポータル",
+                    "description": "予定・書類・連絡",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-careplan-line/member.html",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "ケアマネ実務",
+                    "description": "訪問・タスク・モニタリング",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-careplan-line/staff.html",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "管理者iPad",
+                    "description": "承認・期限・担当状況",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-careplan-line/owner-ipad.html",
+                    "kind": "role"
+                  }
+                ]
+              },
+              "count": 13,
+              "gate": "HOLD_OTHER_PHASE"
+            },
+            {
+              "group": "B",
+              "code": "CLINIC_SHUTTLE",
+              "path": "systems/clinic-shuttle.html",
+              "blob": "80305264d99e6eee4b9c1c974f594b334ac576ee",
+              "old": {
+                "cards": [
+                  {
+                    "label": "管理iPad",
+                    "description": "iPad画面を開く",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-clinic-shuttle-line/owner-ipad.html",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "運転員画面",
+                    "description": "送迎スタッフ向け",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-clinic-shuttle-line/staff.html",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "家族画面",
+                    "description": "家族向けの利用画面",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-clinic-shuttle-line/member.html",
+                    "kind": "role"
+                  }
+                ]
+              },
+              "new": {
+                "cards": [
+                  {
+                    "label": "当日運行・配車",
+                    "description": "当日の送迎便、乗降、進行状況",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-clinic-shuttle-line/owner.html?demo=1&view=today",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "送迎患者",
+                    "description": "送迎患者・支援区分・連絡先の確認",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-clinic-shuttle-line/owner.html?demo=1&view=riders",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "家族・LINE連携",
+                    "description": "患者と家族の関係・連携状況",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-clinic-shuttle-line/owner.html?demo=1&view=families",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "定期送迎予定",
+                    "description": "曜日別予定・乗降場所",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-clinic-shuttle-line/owner.html?demo=1&view=schedules",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "予約管理・帰宅便",
+                    "description": "電話代理受付・往復・帰り便待ちの管理画面",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-clinic-shuttle-line/owner.html?demo=1&view=reservations",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "車両・スタッフ",
+                    "description": "車両・運転員・スタッフの確認",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-clinic-shuttle-line/owner.html?demo=1&view=resources",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "変更依頼",
+                    "description": "欠席・時間変更・乗降場所の依頼確認",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-clinic-shuttle-line/owner.html?demo=1&view=changes",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "CONTACT HUB",
+                    "description": "WEB・LINE・電話の問い合わせ確認",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-clinic-shuttle-line/owner.html?demo=1&view=contacts",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "診療所設定",
+                    "description": "運行時間・変更受付・通知設定の確認",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-clinic-shuttle-line/owner.html?demo=1&view=settings",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "管理iPad",
+                    "description": "iPad画面を開く",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-clinic-shuttle-line/owner-ipad.html",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "運転員画面",
+                    "description": "送迎スタッフ向け",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-clinic-shuttle-line/staff.html",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "家族画面",
+                    "description": "家族向けの利用画面",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-clinic-shuttle-line/member.html",
+                    "kind": "role"
+                  }
+                ]
+              },
+              "count": 12,
+              "gate": "HOLD_OTHER_PHASE"
+            },
+            {
+              "group": "C",
+              "code": "HOUKAGO",
+              "path": "systems/houkago-dayservice.html",
+              "blob": "01d7540ea17051dd803dd88e7738b2b03079ca02",
+              "old": {
+                "cards": [],
+                "authNote": "「1234で体験する」を押し、画面上部で役割を切り替えてください。",
+                "modeNote": "同一タブ内の模擬操作DEMO（写真登録は対象外）",
+                "steps": [
+                  {
+                    "label": "施設管理者PC",
+                    "description": "画面上部「施設管理者PC」→ 利用予定・支援計画期限"
+                  },
+                  {
+                    "label": "現場スタッフ：日常確認",
+                    "description": "画面上部「現場スタッフ」→ 日常確認・5領域活動記録"
+                  },
+                  {
+                    "label": "現場スタッフ：送迎",
+                    "description": "同じ現場スタッフ画面 → 送迎管理・乗車・引渡し"
+                  },
+                  {
+                    "label": "保護者",
+                    "description": "画面上部「保護者」→ 利用予定・欠席・遅刻・送迎変更"
+                  },
+                  {
+                    "label": "公開支援プログラム",
+                    "description": "画面上部「公開支援プログラム」を選択"
+                  }
+                ]
+              },
+              "new": {
+                "cards": [
+                  {
+                    "label": "施設管理者PC",
+                    "description": "架空の利用状況・未対応・期限",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=owner&view=dashboard",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "利用予定カレンダー",
+                    "description": "日・週・月の予定確認",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=owner&view=calendar",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "利用予定・日常確認",
+                    "description": "利用予定・日常確認を操作",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=owner&view=schedules",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "保護者連絡",
+                    "description": "架空の欠席・送迎変更等の対応",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=owner&view=requests",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "送迎管理",
+                    "description": "乗車・出発・引渡しの模擬確認",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=owner&view=transport",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "5領域活動記録",
+                    "description": "架空の活動記録・共有",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=owner&view=activity",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "児童・保護者台帳",
+                    "description": "児童・保護者の架空台帳",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=owner&view=children",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "支援計画期限",
+                    "description": "期限・確認状態の管理",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=owner&view=plans",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "タスク・期限",
+                    "description": "未完了・期限超過の確認",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=owner&view=tasks",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "事故・ヒヤリ",
+                    "description": "架空の安全記録の確認",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=owner&view=incidents",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "施設設定",
+                    "description": "施設情報・定員・提供時間",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=owner&view=settings",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "職員管理",
+                    "description": "架空の職員情報の確認",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=owner&view=staff",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "職員：日常確認",
+                    "description": "現場スタッフの日常確認",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=staff&view=schedules",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "職員：送迎",
+                    "description": "乗車・出発・引渡し",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=staff&view=transport",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "職員：5領域活動記録",
+                    "description": "現場スタッフの活動記録",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=staff&view=activity",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "保護者マイページ",
+                    "description": "利用予定・欠席・送迎変更・共有記録",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=family&view=family",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "公開支援プログラム",
+                    "description": "5領域の架空公開情報",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=public&view=support",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "SYSTEM CHECK（模擬）",
+                    "description": "タブ内DEMOの状態。本番接続検査ではない",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=owner&view=system",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "操作ガイド",
+                    "description": "画面内の模擬操作案内",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=owner&view=guide",
+                    "kind": "business"
+                  }
+                ],
+                "authNote": "1234を入力するか「1234で体験する」を押してください。選択した業務画面が開きます。",
+                "modeNote": "タブ内の架空データで操作を体験します。同じタブ内で役割を切り替えると連動します。再読み込み後もタブ内の模擬データを保持します。本番API・LINE・写真登録には接続しません。",
+                "steps": []
+              },
+              "count": 19,
+              "gate": "HOLD_OTHER_PHASE"
+            },
+            {
+              "group": "C",
+              "code": "GAKUDO",
+              "path": "systems/gakudo.html",
+              "blob": "cc1b09ec0fb60aba8bbfb84b52be3a769d7dbcba",
+              "old": {},
+              "new": {},
+              "count": 3,
+              "gate": "HOLD_OTHER_PHASE"
+            },
+            {
+              "group": "C",
+              "code": "BTYPE",
+              "path": "systems/btype.html",
+              "blob": "46a8c766dc4e6c4859065320a6f82285d7d5822c",
+              "old": {
+                "cards": [
+                  {
+                    "label": "管理PC（既存DEMO画面）",
+                    "description": "利用者・作業・支援・工賃・設定",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner.html?demo=1",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "利用相談・見学・体験",
+                    "description": "公開相談受付の案内",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/index.html?demo=1",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "利用者・家族ポータル",
+                    "description": "画面内のDEMOボタンから開始",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/member.html?demo=1",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "受付iPad",
+                    "description": "出欠・送迎",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-ipad.html?demo=1",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "スタッフ",
+                    "description": "作業実績・支援記録・送迎",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/staff.html?demo=1",
+                    "kind": "role"
+                  }
+                ],
+                "authNote": "上段は既存の管理DEMOです。役割別入口は従来の公開ガイドに掲載された別画面です。画面内のデモログイン案内に従ってください。",
+                "modeNote": "模擬管理DEMOと既存の役割別デモ入口。画面間のデータ同期は未確認です。"
+              },
+              "new": {
+                "cards": [
+                  {
+                    "label": "管理者ダッシュボード",
+                    "description": "架空の業務状況・確認事項",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-demo.html?role=owner&view=dashboard",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "通所カレンダー",
+                    "description": "日・週・月の通所予定",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-demo.html?role=owner&view=calendar",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "利用者管理",
+                    "description": "架空の利用者一覧。正式な受給者証管理ではない",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-demo.html?role=owner&view=users",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "職員管理",
+                    "description": "架空の職員一覧",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-demo.html?role=owner&view=staff",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "利用相談・見学・体験",
+                    "description": "相談から利用開始への模擬進行",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-demo.html?role=owner&view=inquiries",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "出欠・送迎",
+                    "description": "架空の通所・退所確認",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-demo.html?role=owner&view=operations",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "作業・支援記録",
+                    "description": "作業数量・支援内容の模擬記録",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-demo.html?role=owner&view=work",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "個別支援計画",
+                    "description": "架空の計画確認状況",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-demo.html?role=owner&view=plans",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "工賃管理（模擬）",
+                    "description": "工賃確定・支払状態の模擬操作。実支払なし",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-demo.html?role=owner&view=wages",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "事故・安全",
+                    "description": "架空の安全記録",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-demo.html?role=owner&view=incidents",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "申し送り",
+                    "description": "架空の申し送り確認",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-demo.html?role=owner&view=handover",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "お知らせ",
+                    "description": "DEMO内のお知らせ。外部送信なし",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-demo.html?role=owner&view=notices",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "事業所設定",
+                    "description": "架空の事業所名を変更",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-demo.html?role=owner&view=settings",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "職員：出欠・送迎",
+                    "description": "職員役割の当日業務",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-demo.html?role=staff&view=operations",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "職員：作業・支援記録",
+                    "description": "職員役割の記録入力",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-demo.html?role=staff&view=work",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "利用者：利用予定・欠席連絡",
+                    "description": "架空の本人予定・欠席連絡",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-demo.html?role=member&view=member",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "利用者：工賃確認",
+                    "description": "架空の工賃確認",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-demo.html?role=member&view=wages",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "操作ガイド / SYSTEM CHECK（模擬）",
+                    "description": "画面内の操作案内・模擬状態確認",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-demo.html?role=owner&view=guide",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "管理PC（既存DEMO画面）",
+                    "description": "利用者・作業・支援・工賃・設定",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner.html?demo=1",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "利用相談・見学・体験",
+                    "description": "公開相談受付の案内",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/index.html?demo=1",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "利用者・家族ポータル",
+                    "description": "画面内のDEMOボタンから開始",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/member.html?demo=1",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "受付iPad",
+                    "description": "出欠・送迎",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-ipad.html?demo=1",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "スタッフ",
+                    "description": "作業実績・支援記録・送迎",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/staff.html?demo=1",
+                    "kind": "role"
+                  }
+                ],
+                "authNote": "1234を入力して「体験を開始」を押してください。選択した業務画面が開きます。既存の別画面では各画面の認証案内に従ってください。",
+                "modeNote": "架空データ専用の独立DEMOです。同一タブで役割切替できます。再読み込み・ログアウトで初期化されます。本番API・LINE・実際の工賃支払には接続しません。既存の別画面DEMOとの同期は未確認です。"
+              },
+              "count": 23,
+              "gate": "HOLD_OTHER_PHASE"
+            },
+            {
+              "group": "C",
+              "code": "YAKINIKU",
+              "path": "systems/yakiniku.html",
+              "blob": "8c640fd5d6a552d31669a2165a89b384e0cac9ab",
+              "old": {
+                "cards": [
+                  {
+                    "label": "お客様向け受付",
+                    "description": "日時予約・順番受付・待ち状況 予約・受付のプレビュー",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/index.html?demo=1",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "スタッフiPad",
+                    "description": "呼び出し・着席・卓回転 管理コード 1234",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/owner-ipad.html?demo=1",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "店頭受付",
+                    "description": "電話予約・来店受付の確認 スタッフコード ST002 ／ PIN 2468",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/reception.html?demo=1",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "待合モニター",
+                    "description": "呼び出し番号・順番状況 閲覧用",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/display.html?demo=1",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "お客様マイページ",
+                    "description": "予約・順番受付状況の確認 DEMO会員",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/member.html?demo=1",
+                    "kind": "role"
+                  }
+                ],
+                "authNote": null,
+                "modeNote": null
+              },
+              "new": {
+                "cards": [
+                  {
+                    "label": "営業ダッシュボード",
+                    "description": "本日の営業状況・予約・順番（閲覧専用）",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/owner.html?demo=1&view=dashboard",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "予約・カレンダー",
+                    "description": "日・週・月の予約件数・予約一覧（閲覧専用）",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/owner.html?demo=1&view=reservations",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "順番受付",
+                    "description": "待ち状況・取消履歴の閲覧（閲覧専用）",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/owner.html?demo=1&view=queue",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "テーブル・卓回転",
+                    "description": "空席・使用中・会計・清掃状況（閲覧専用）",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/owner.html?demo=1&view=tables",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "顧客検索画面",
+                    "description": "検索画面の確認。実在情報は入力しない（閲覧専用）",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/owner.html?demo=1&view=customers",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "営業分析",
+                    "description": "予約・待ち時間・卓回転の集計（閲覧専用）",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/owner.html?demo=1&view=analytics",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "店舗基本情報",
+                    "description": "店舗情報の閲覧（閲覧専用）",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/owner.html?demo=1&view=settings&section=shop",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "予約・順番設定",
+                    "description": "受付条件・営業運用設定の閲覧（閲覧専用）",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/owner.html?demo=1&view=settings&section=operation",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "営業時間",
+                    "description": "営業時間帯の閲覧（閲覧専用）",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/owner.html?demo=1&view=settings&section=hours",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "テーブル設定",
+                    "description": "席種・人数・連結設定の閲覧（閲覧専用）",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/owner.html?demo=1&view=settings&section=tables",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "コース・料金設定",
+                    "description": "登録済みコースの閲覧（閲覧専用）",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/owner.html?demo=1&view=settings&section=courses",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "スタッフ設定",
+                    "description": "スタッフ設定画面の閲覧（閲覧専用）",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/owner.html?demo=1&view=settings&section=staff",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "臨時営業・休業",
+                    "description": "特別営業日の閲覧（閲覧専用）",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/owner.html?demo=1&view=settings&section=special",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "お客様向け受付",
+                    "description": "日時予約・順番受付・待ち状況 予約・受付のプレビュー",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/index.html?demo=1",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "スタッフiPad",
+                    "description": "呼び出し・着席・卓回転 管理コード 1234",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/owner-ipad.html?demo=1",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "店頭受付",
+                    "description": "電話予約・来店受付の確認 スタッフコード ST002 ／ PIN 2468",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/reception.html?demo=1",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "待合モニター",
+                    "description": "呼び出し番号・順番状況 閲覧用",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/display.html?demo=1",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "お客様マイページ",
+                    "description": "予約・順番受付状況の確認 DEMO会員",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/member.html?demo=1",
+                    "kind": "role"
+                  }
+                ],
+                "authNote": "公開DEMOの管理コード1234で接続後、指定業務画面を開きます。既存の役割別入口は各画面の認証案内をご確認ください。",
+                "modeNote": "閲覧・プレビュー専用。登録・変更・取消・通知・初期化は行いません。"
+              },
+              "count": 18,
+              "gate": "HOLD_OTHER_PHASE"
+            },
+            {
+              "group": "D",
+              "code": "KSH",
+              "path": "systems/car-service.html",
+              "blob": "6d4249bb45fcb6340f507de30288baec62c6b559",
+              "old": {
+                "cards": [
+                  {
+                    "label": "お客様受付・車両情報",
+                    "description": "受付相談・希望内容",
+                    "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/index-product-demo.html",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "マイカーページ",
+                    "description": "見積確認・承認・整備履歴",
+                    "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/member.html?demo=1",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "受付iPad",
+                    "description": "整備進捗・現場対応",
+                    "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/owner-ipad.html?embed_demo=1",
+                    "kind": "role"
+                  }
+                ],
+                "authNote": "製品紹介用の画面です。管理系は更新を抑止する体験モードです。"
+              },
+              "new": {
+                "cards": [
+                  {
+                    "label": "今日やること",
+                    "description": "本日の受付・入庫・整備の状況",
+                    "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1&r9=today",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "相談一覧",
+                    "description": "受付・相談内容の確認",
+                    "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1&r9=inquiries",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "入庫予定・カレンダー",
+                    "description": "予約・入庫予定・整備進捗の確認",
+                    "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1&r9=reservations",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "営業候補",
+                    "description": "営業候補・次回案内の確認",
+                    "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1&r9=opportunities",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "チャット候補",
+                    "description": "車検・オイル交換・見積のフォロー候補（送信なし）",
+                    "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1&r9=followups",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "オーナー確認",
+                    "description": "完了売上・月次集計の確認",
+                    "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1&r9=ownerSales",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "顧客・車両",
+                    "description": "顧客・車両の台帳",
+                    "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1&r9=customers",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "店舗設定",
+                    "description": "店舗・営業日・臨時休業の閲覧",
+                    "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1&r9=settings",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "HP・予約設定",
+                    "description": "公開サービス・お知らせ・受付設定の閲覧",
+                    "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1&r9=website",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "お客様受付・車両情報",
+                    "description": "既存受付画面・架空情報のみ。実予約・実送信なし",
+                    "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/index-product-demo.html",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "マイカーページ",
+                    "description": "既存マイカーページ・表示例。見積の実承認や本番履歴ではない",
+                    "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/member.html?demo=1",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "受付iPad",
+                    "description": "既存受付iPad・整備進捗の閲覧用DEMO",
+                    "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/owner-ipad.html?embed_demo=1",
+                    "kind": "role"
+                  }
+                ],
+                "authNote": "閲覧専用の公開DEMOは自動開始します。架空データで、実際の予約・設定変更・LINE送信は行いません。各カードは別タブで開きます。"
+              },
+              "count": 12,
+              "gate": "HOLD_OTHER_PHASE"
+            },
+            {
+              "group": "D",
+              "code": "MAINTENANCE",
+              "path": "maintenance.html",
+              "blob": "23932555a1dbdf4009f08685834984b4415ea200",
+              "old": {
+                "cards": [],
+                "authNote": "1234でダッシュボードに入り、左メニューから業務を選びます。",
+                "steps": [
+                  {
+                    "label": "設備台帳",
+                    "description": "左メニュー「設備台帳」"
+                  },
+                  {
+                    "label": "点検計画",
+                    "description": "左メニュー「点検計画」"
+                  },
+                  {
+                    "label": "作業報告・履歴",
+                    "description": "左メニュー「作業報告・履歴」"
+                  },
+                  {
+                    "label": "是正対応",
+                    "description": "左メニュー「是正対応」"
+                  },
+                  {
+                    "label": "施設管理",
+                    "description": "左メニュー「施設管理」"
+                  },
+                  {
+                    "label": "通知確認",
+                    "description": "左メニュー「通知確認」（実通知なし）"
+                  }
+                ]
+              },
+              "new": {
+                "cards": [
+                  {
+                    "label": "ダッシュボード",
+                    "description": "未完了・期限超過・点検・是正の状況",
+                    "url": "https://dpro-maintenance-r57-prod.dpromstk2000.workers.dev/try/?r9=dashboard",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "設備台帳",
+                    "description": "施設別設備・点検周期・検索・詳細",
+                    "url": "https://dpro-maintenance-r57-prod.dpromstk2000.workers.dev/try/?r9=assets",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "点検計画",
+                    "description": "月間予定・点検期限・担当者・訪問日時",
+                    "url": "https://dpro-maintenance-r57-prod.dpromstk2000.workers.dev/try/?r9=schedule",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "作業報告・履歴",
+                    "description": "点検結果・判定・報告・履歴",
+                    "url": "https://dpro-maintenance-r57-prod.dpromstk2000.workers.dev/try/?r9=reports",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "是正対応",
+                    "description": "NG指摘・期限・担当・対応履歴",
+                    "url": "https://dpro-maintenance-r57-prod.dpromstk2000.workers.dev/try/?r9=issues",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "通知確認",
+                    "description": "期限・点検・是正の通知文面（送信なし）",
+                    "url": "https://dpro-maintenance-r57-prod.dpromstk2000.workers.dev/try/?r9=notifications",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "施設管理",
+                    "description": "施設情報の登録・編集（端末内）",
+                    "url": "https://dpro-maintenance-r57-prod.dpromstk2000.workers.dev/try/?r9=facilities",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "SYSTEM CHECK",
+                    "description": "公開DEMOの状態確認（本番稼働判定ではない）",
+                    "url": "https://dpro-maintenance-r57-prod.dpromstk2000.workers.dev/try/?r9=systemcheck",
+                    "kind": "business"
+                  }
+                ],
+                "authNote": "共通コード1234を入力すると選択した業務画面を表示します。架空データはこのブラウザに保存されます。本番D1・LINE・メール・SMSへの接続はありません。各カードは別タブで開きます。",
+                "steps": []
+              },
+              "count": 8,
+              "gate": "STAGE1_CANDIDATE",
+              "fragment": "<div class=\"r9-central-entry\" id=\"r9-central-maintenance\"><h3>体験したい業務を選ぶ</h3><p>共通コード1234を入力すると選択した業務画面を表示します。架空データはこのブラウザに保存されます。本番D1・LINE・メール・SMSへの接続はありません。各カードは別タブで開きます。 SYSTEM CHECKは模擬DEMOの動作確認で、本番稼働判定ではありません。</p><div class=\"r9-central-grid\"><a class=\"r9-central-card\" href=\"https://dpro-maintenance-r57-prod.dpromstk2000.workers.dev/try/?r9=dashboard\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>ダッシュボード</strong><small>未完了・期限超過・点検・是正の状況</small></a><a class=\"r9-central-card\" href=\"https://dpro-maintenance-r57-prod.dpromstk2000.workers.dev/try/?r9=assets\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>設備台帳</strong><small>施設別設備・点検周期・検索・詳細</small></a><a class=\"r9-central-card\" href=\"https://dpro-maintenance-r57-prod.dpromstk2000.workers.dev/try/?r9=schedule\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>点検計画</strong><small>月間予定・点検期限・担当者・訪問日時</small></a><a class=\"r9-central-card\" href=\"https://dpro-maintenance-r57-prod.dpromstk2000.workers.dev/try/?r9=reports\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>作業報告・履歴</strong><small>点検結果・判定・報告・履歴</small></a><a class=\"r9-central-card\" href=\"https://dpro-maintenance-r57-prod.dpromstk2000.workers.dev/try/?r9=issues\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>是正対応</strong><small>NG指摘・期限・担当・対応履歴</small></a><a class=\"r9-central-card\" href=\"https://dpro-maintenance-r57-prod.dpromstk2000.workers.dev/try/?r9=notifications\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>通知確認</strong><small>期限・点検・是正の通知文面（送信なし）</small></a><a class=\"r9-central-card\" href=\"https://dpro-maintenance-r57-prod.dpromstk2000.workers.dev/try/?r9=facilities\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>施設管理</strong><small>施設情報の登録・編集（端末内）</small></a><a class=\"r9-central-card\" href=\"https://dpro-maintenance-r57-prod.dpromstk2000.workers.dev/try/?r9=systemcheck\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>SYSTEM CHECK</strong><small>公開DEMOの状態確認（本番稼働判定ではない）</small></a></div></div>"
+            },
+            {
+              "group": "D",
+              "code": "ORDER",
+              "path": "order.html",
+              "blob": "6501aea15b14e77256a803658eef75db732c931b",
+              "old": {
+                "cards": [],
+                "authNote": "1234で卸売管理者から開始します。画面上部の「画面切替」で担当を変更してください。",
+                "steps": [
+                  {
+                    "label": "卸売管理者",
+                    "description": "ログイン直後の管理画面。会社・取引先・商品・単価・在庫"
+                  },
+                  {
+                    "label": "購入者",
+                    "description": "画面切替から購入者を選択し、架空発注"
+                  },
+                  {
+                    "label": "営業担当",
+                    "description": "画面切替から営業担当を選択し、受注・承認"
+                  },
+                  {
+                    "label": "出荷担当",
+                    "description": "画面切替から出荷担当を選択し、出荷・分納"
+                  }
+                ]
+              },
+              "new": {
+                "cards": [
+                  {
+                    "label": "卸売管理者",
+                    "description": "今日の状況・承認待ち・出荷対応",
+                    "url": "https://dpro-shop.com/order/demo.html?r9=admin",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "購入者A｜新規発注",
+                    "description": "架空の購入者による商品選択・発注",
+                    "url": "https://dpro-shop.com/order/demo.html?r9=buyer-order",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "購入者B｜注文一覧",
+                    "description": "架空の購入者Bの注文状況",
+                    "url": "https://dpro-shop.com/order/demo.html?r9=buyer-history",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "購入者A｜商品・単価",
+                    "description": "購入者別の契約単価",
+                    "url": "https://dpro-shop.com/order/demo.html?r9=buyer-catalog",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "営業担当｜受注・承認",
+                    "description": "承認待ち・受注状況",
+                    "url": "https://dpro-shop.com/order/demo.html?r9=sales",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "出荷担当｜出荷・分納",
+                    "description": "未出荷数・分納・出荷処理",
+                    "url": "https://dpro-shop.com/order/demo.html?r9=ship",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "管理者｜注文一覧",
+                    "description": "取引先別注文・状態の確認",
+                    "url": "https://dpro-shop.com/order/demo.html?r9=orders",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "管理者｜商品・単価",
+                    "description": "商品一覧・単価の確認",
+                    "url": "https://dpro-shop.com/order/demo.html?r9=catalog",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "管理台帳",
+                    "description": "商品・在庫・契約単価の設定",
+                    "url": "https://dpro-shop.com/order/demo.html?r9=settings",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "取引先・顧客管理",
+                    "description": "架空の取引先登録・検索",
+                    "url": "https://dpro-shop.com/order/demo.html?r9=customers",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "会社・営業所設定",
+                    "description": "会社情報・配送条件・発注締切",
+                    "url": "https://dpro-shop.com/order/demo.html?r9=company",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "LINE連携（模擬）",
+                    "description": "初回登録・通知設定（実送信なし）",
+                    "url": "https://dpro-shop.com/order/demo.html?r9=line",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "スタッフ・権限（模擬）",
+                    "description": "担当画面・役割確認。本番権限変更なし",
+                    "url": "https://dpro-shop.com/order/demo.html?r9=staff",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "導入・顧客への案内",
+                    "description": "既存画面内の導入・体験案内",
+                    "url": "https://dpro-shop.com/order/demo.html?r9=guide",
+                    "kind": "business"
+                  }
+                ],
+                "authNote": "共通コード1234を入力すると選択した担当・業務画面を表示します。架空の発注・承認・出荷は同じタブ内で共有し、再読み込みで初期化されます。本番DB・実発注・LINE送信なし。 通常ブラウザでの外部通信の完全遮断は未確認。",
+                "steps": []
+              },
+              "count": 14,
+              "gate": "STAGE1_CANDIDATE",
+              "fragment": "<div class=\"r9-central-entry\" id=\"r9-central-order\"><h3>体験したい業務を選ぶ</h3><p>共通コード1234を入力すると選択した担当・業務画面を表示します。架空の発注・承認・出荷は同じタブ内で共有し、再読み込みで初期化されます。本番DB・実発注・LINE送信なし。 通常ブラウザでの外部通信の完全遮断は未確認。</p><div class=\"r9-central-grid\"><a class=\"r9-central-card\" href=\"https://dpro-shop.com/order/demo.html?r9=admin\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>卸売管理者</strong><small>今日の状況・承認待ち・出荷対応</small></a><a class=\"r9-central-card\" href=\"https://dpro-shop.com/order/demo.html?r9=buyer-order\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>購入者A｜新規発注</strong><small>架空の購入者による商品選択・発注</small></a><a class=\"r9-central-card\" href=\"https://dpro-shop.com/order/demo.html?r9=buyer-history\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>購入者B｜注文一覧</strong><small>架空の購入者Bの注文状況</small></a><a class=\"r9-central-card\" href=\"https://dpro-shop.com/order/demo.html?r9=buyer-catalog\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>購入者A｜商品・単価</strong><small>購入者別の契約単価</small></a><a class=\"r9-central-card\" href=\"https://dpro-shop.com/order/demo.html?r9=sales\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>営業担当｜受注・承認</strong><small>承認待ち・受注状況</small></a><a class=\"r9-central-card\" href=\"https://dpro-shop.com/order/demo.html?r9=ship\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>出荷担当｜出荷・分納</strong><small>未出荷数・分納・出荷処理</small></a><a class=\"r9-central-card\" href=\"https://dpro-shop.com/order/demo.html?r9=orders\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>管理者｜注文一覧</strong><small>取引先別注文・状態の確認</small></a><a class=\"r9-central-card\" href=\"https://dpro-shop.com/order/demo.html?r9=catalog\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>管理者｜商品・単価</strong><small>商品一覧・単価の確認</small></a><a class=\"r9-central-card\" href=\"https://dpro-shop.com/order/demo.html?r9=settings\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>管理台帳</strong><small>商品・在庫・契約単価の設定</small></a><a class=\"r9-central-card\" href=\"https://dpro-shop.com/order/demo.html?r9=customers\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>取引先・顧客管理</strong><small>架空の取引先登録・検索</small></a><a class=\"r9-central-card\" href=\"https://dpro-shop.com/order/demo.html?r9=company\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>会社・営業所設定</strong><small>会社情報・配送条件・発注締切</small></a><a class=\"r9-central-card\" href=\"https://dpro-shop.com/order/demo.html?r9=line\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>LINE連携（模擬）</strong><small>初回登録・通知設定（実送信なし）</small></a><a class=\"r9-central-card\" href=\"https://dpro-shop.com/order/demo.html?r9=staff\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>スタッフ・権限（模擬）</strong><small>担当画面・役割確認。本番権限変更なし</small></a><a class=\"r9-central-card\" href=\"https://dpro-shop.com/order/demo.html?r9=guide\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>導入・顧客への案内</strong><small>既存画面内の導入・体験案内</small></a></div></div>"
+            },
+            {
+              "group": "D",
+              "code": "SALESNAVI",
+              "path": "systems/salesnavi.html",
+              "blob": "e162fa7e81abd30eff53633605afa1b87c150246",
+              "old": {
+                "cards": [],
+                "primary": {
+                  "url": "https://dpro-salesnavi-demo.pages.dev/demo-guide.html",
+                  "label": "公開DEMO・体験案内を開く",
+                  "owner": false
+                },
+                "pin": "",
+                "authNote": "既存の公開DEMO入口を維持しています。接続先・管理者の直接入口・公開用認証は未確認です。本番の認証情報は入力しないでください。",
+                "authLabel": "ログイン案内：確認中",
+                "modeNote": "公開先の取得ができなかったため、実際の操作・資料の接続は未確認です。"
+              },
+              "new": {
+                "cards": [
+                  {
+                    "label": "管理ホーム",
+                    "description": "会社・営業状況の概要",
+                    "url": "https://dpro-salesnavi-demo.pages.dev/?r9=owner-dashboard",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "会社・拠点",
+                    "description": "会社情報・拠点設定",
+                    "url": "https://dpro-salesnavi-demo.pages.dev/?r9=owner-company",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "商品・検索設定",
+                    "description": "商品マスター・検索条件",
+                    "url": "https://dpro-salesnavi-demo.pages.dev/?r9=owner-products",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "結果・ステージ・再訪設定",
+                    "description": "営業結果・段階・フォロールール",
+                    "url": "https://dpro-salesnavi-demo.pages.dev/?r9=owner-sales",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "スタッフ・権限",
+                    "description": "担当者と役割設定（閲覧確認）",
+                    "url": "https://dpro-salesnavi-demo.pages.dev/?r9=owner-users",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "ルート・機能設定",
+                    "description": "移動条件・機能設定（Google実通信は停止中）",
+                    "url": "https://dpro-salesnavi-demo.pages.dev/?r9=owner-route",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "分析・CSV",
+                    "description": "営業分析・CSV画面（機能有効時）",
+                    "url": "https://dpro-salesnavi-demo.pages.dev/?r9=owner-analytics",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "スマホ営業ホーム",
+                    "description": "本日の営業・再訪状況",
+                    "url": "https://dpro-salesnavi-demo.pages.dev/?r9=staff-home",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "営業先一覧・検索",
+                    "description": "登録済み架空営業先の検索（Google実検索停止中）",
+                    "url": "https://dpro-salesnavi-demo.pages.dev/?r9=staff-prospects",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "今日の営業・訪問ルート",
+                    "description": "今日の営業先・手動訪問順・結果記録（自動計算停止中）",
+                    "url": "https://dpro-salesnavi-demo.pages.dev/?r9=staff-queue",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "再訪・フォロー",
+                    "description": "予定・期限超過の確認",
+                    "url": "https://dpro-salesnavi-demo.pages.dev/?r9=staff-followups",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "営業履歴",
+                    "description": "営業結果・次回予定の確認",
+                    "url": "https://dpro-salesnavi-demo.pages.dev/?r9=staff-history",
+                    "kind": "business"
+                  }
+                ],
+                "primary": {
+                  "url": "https://dpro-salesnavi-demo.pages.dev/?r9=owner-dashboard",
+                  "label": "管理DEMOを開く",
+                  "owner": true
+                },
+                "pin": "",
+                "authLabel": "既存DEMO専用ログイン（管理者／スタッフ）",
+                "authNote": "既存DEMO専用管理者／スタッフ認証を使用します。画面のDEMO入力ボタンからログインしてください。架空営業先の検索・訪問順・営業記録を閲覧できます。Google実検索・自動ルート計算・共有初期化・スタッフ認証変更は停止中。実情報入力・実連絡は禁止。",
+                "modeNote": "共有架空DEMO・読み取りQA済み。Google実通信・共有初期化禁止。管理画面は埋め込まず別タブで表示。",
+                "guide": "https://dpro-salesnavi-demo.pages.dev/demo-guide.html"
+              },
+              "count": 12,
+              "gate": "HOLD_OTHER_PHASE"
+            },
+            {
+              "group": "E",
+              "code": "CONSTRUCTION",
+              "path": "systems/construction.html",
+              "blob": "40daf2110c0fd13c054c2d0ccb1be798ba3da9e3",
+              "old": {
+                "cards": [],
+                "authNote": "1234でホームに入り、左メニューから業務を選びます。"
+              },
+              "new": {
+                "cards": [
+                  {
+                    "label": "オーナー管理",
+                    "description": "現場数・進捗・未完了是正の状況",
+                    "url": "demo-construction.html?view=home",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "現場一覧・進捗",
+                    "description": "架空現場の登録・工期表示・進捗変更",
+                    "url": "demo-construction.html?view=sites",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "検査・是正",
+                    "description": "検査記録・要是正・完了確認",
+                    "url": "demo-construction.html?view=checks",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "顧客管理",
+                    "description": "元請・施主台帳の登録・編集",
+                    "url": "demo-construction.html?view=customers",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "会社・営業所設定",
+                    "description": "会社情報・営業時間・休業日",
+                    "url": "demo-construction.html?view=office",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "LINE公式連携（説明）",
+                    "description": "未接続状況・送信しない通知文プレビュー",
+                    "url": "demo-construction.html?view=line",
+                    "kind": "description"
+                  },
+                  {
+                    "label": "LINE受付体験（模擬）",
+                    "description": "架空の相談入力・同じタブの入力引継ぎ",
+                    "url": "demo-construction.html?view=inquiry",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "デモの仕様・安全条件（説明）",
+                    "description": "模擬DEMOの制限。実APIのSYSTEM CHECKではありません",
+                    "url": "demo-construction.html?view=about",
+                    "kind": "description"
+                  }
+                ],
+                "authNote": "体験コード1234。カードから開くと入力後に指定画面を表示します。左メニューで他の業務を選べます。"
+              },
+              "count": 8,
+              "gate": "HOLD_OTHER_PHASE"
+            },
+            {
+              "group": "E",
+              "code": "GREEN",
+              "path": "systems/green-rental.html",
+              "blob": "5c4f0148b33819186f540780095780aa748c60db",
+              "old": {
+                "cards": [
+                  {
+                    "label": "巡回カレンダー",
+                    "description": "",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-green-rental-line/owner.html?demo=1&view=visits",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "植物・鉢台帳",
+                    "description": "",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-green-rental-line/owner.html?demo=1&view=assets",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "スタッフ巡回",
+                    "description": "",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-green-rental-line/staff.html?demo=1",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "お客様マイページ",
+                    "description": "",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-green-rental-line/member.html?demo=1",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "ブログCMS",
+                    "description": "",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-green-rental-line/owner.html?demo=1&view=blog",
+                    "kind": "business"
+                  }
+                ]
+              },
+              "new": {
+                "cards": [
+                  {
+                    "label": "巡回カレンダー",
+                    "description": "巡回予定の日・週・月表示",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-green-rental-line/owner.html?demo=1&view=visits",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "植物・鉢台帳",
+                    "description": "植物・鉢の台帳画面",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-green-rental-line/owner.html?demo=1&view=assets",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "スタッフ巡回",
+                    "description": "担当巡回の役割画面",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-green-rental-line/staff.html?demo=1",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "お客様マイページ",
+                    "description": "利用内容・設置植物・訪問予定の役割画面",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-green-rental-line/member.html?demo=1",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "ブログCMS",
+                    "description": "公開DEMOのブログ・コラム画面",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-green-rental-line/owner.html?demo=1&view=blog",
+                    "kind": "business"
+                  }
+                ],
+                "modeNote": "公開DEMOはAPI接続型です。閲覧中心で利用し、共有データの変更・実写真・LINE送信は行わないでください。"
+              },
+              "count": 5,
+              "gate": "HOLD_OTHER_PHASE"
+            },
+            {
+              "group": "E",
+              "code": "LANDSCAPE_EXTERIOR",
+              "path": "systems/landscape-exterior.html",
+              "blob": "b791aab0dbc67ce0ea69e8b535c47cf9e2e61dcc",
+              "old": {
+                "cards": [
+                  {
+                    "label": "写真相談受付",
+                    "description": "相談フォームの操作",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/index.html",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "お客様マイページ",
+                    "description": "見積・施工予定・写真・完了承認",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/customer.html",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "現場スタッフ",
+                    "description": "担当案件・施工後写真・進捗・完了提出",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/staff.html",
+                    "kind": "role"
+                  }
+                ],
+                "modeNote": "登録不要・ブラウザ内の架空データDEMO"
+              },
+              "new": {
+                "cards": [
+                  {
+                    "label": "案件一覧・進捗（管理画面内）",
+                    "description": "案件一覧の位置へ移動。同じ管理画面内で選択",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/owner.html#cases",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "現場カルテ（管理画面内）",
+                    "description": "見積・写真ポイント・完了確認・季節アフター。案件を選択",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/owner.html#detail",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "写真相談受付",
+                    "description": "架空の相談フォーム。実写真・本番送信なし",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/index.html#inquiry",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "お客様マイページ",
+                    "description": "見積・施工予定・Before／After・完了確認",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/customer.html",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "現場スタッフ",
+                    "description": "担当案件・進捗・写真ポイント・完了提出の画面",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/staff.html",
+                    "kind": "role"
+                  }
+                ],
+                "modeNote": "登録不要・ブラウザ内の架空データDEMO。案件一覧・現場カルテは同じ画面内の位置移動です。"
+              },
+              "count": 5,
+              "gate": "HOLD_OTHER_PHASE"
+            },
+            {
+              "group": "E",
+              "code": "DPRO_PEST_ENV",
+              "path": "systems/pest-env.html",
+              "blob": "56308c11ba2270b5eb9c8cb5ce20c2d2a3a47dc9",
+              "old": {
+                "cards": [
+                  {
+                    "label": "WEB相談受付",
+                    "description": "症状・場所・相談フォーム",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/inquiry.html?demo=1",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "お客様マイページ",
+                    "description": "本人案件・相談履歴・次回予定",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/customer.html?demo=1",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "現場スタッフ",
+                    "description": "担当案件・現調・施工・安全確認",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/staff.html?demo=1",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "現場iPad",
+                    "description": "物件・区画・トラップ地点",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/owner-ipad.html?demo=1",
+                    "kind": "role"
+                  }
+                ],
+                "modeNote": "ブラウザ内の架空データDEMO（DEMO時のAPI通信ブロックをソースで確認）"
+              },
+              "new": {
+                "cards": [
+                  {
+                    "label": "案件ボード（管理画面内）",
+                    "description": "案件・状態・担当・次回表示。同じ画面内の指定位置へ",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/owner.html?demo=1&view=cases",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "現場カルテ（管理画面内）",
+                    "description": "Evidence Chain・Next Action・状態変更。同じ画面内の指定位置へ",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/owner.html?demo=1&view=detail",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "報告承認（管理画面内）",
+                    "description": "確認待ち報告の模擬承認。同じ画面内の指定位置へ",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/owner.html?demo=1&view=reports",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "WEB相談受付（模擬）",
+                    "description": "相談フォームと受付完了表示。実送信・案件登録なし",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/inquiry.html?demo=1",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "お客様マイページ",
+                    "description": "架空案件・相談メモ・次回予定・Evidence",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/customer.html?demo=1",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "現場スタッフ",
+                    "description": "担当案件・所見メモ・下書き・薬剤・安全確認・報告作成（模擬）",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/staff.html?demo=1",
+                    "kind": "role"
+                  },
+                  {
+                    "label": "現場iPad（閲覧・説明）",
+                    "description": "物件・区画・トラップ捕獲数。図面PIN編集は説明のみ",
+                    "url": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/owner-ipad.html?demo=1",
+                    "kind": "role"
+                  }
+                ],
+                "modeNote": "ブラウザ内の架空データDEMO（DEMO時のAPI通信ブロックをソースで確認）。管理3カードは同じ画面内の位置移動。図面PIN編集は説明のみ。"
+              },
+              "count": 7,
+              "gate": "HOLD_OTHER_PHASE"
+            }
+          ]
+          R9_MANIFEST
+          cat > /tmp/r9-style.txt <<'R9_STYLE'
+          <style id="r9-central-entry-css">.r9-central-entry{box-sizing:border-box;margin:1.2rem 0 0;padding:clamp(.75rem,2vw,1rem);border:1px solid #49655b;border-radius:1rem;background:#193b30;color:#fff;text-align:left;min-width:0}.r9-central-entry h3{color:#fff!important;font-size:1.25rem;margin:0 0 .7rem}.r9-central-entry p{color:#e4eee7!important;font-size:.9rem;line-height:1.75}.r9-central-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem}.r9-central-entry a.r9-central-card{box-sizing:border-box;display:flex;flex-direction:column;gap:.4rem;padding:.85rem;border:1px solid #d5e8db;border-radius:.8rem;min-height:80px;background:#fff!important;color:#16392b!important;text-decoration:none!important;overflow-wrap:anywhere;min-width:0;line-height:1.5}.r9-central-card strong{color:#16392b!important;font-size:16px}.r9-central-card small{color:#395a4d!important;font-size:13px}.r9-central-card:focus-visible,.r9-central-card:hover{outline:3px solid #75e8b4;outline-offset:2px}@media(max-width:1100px){.r9-central-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:740px){.r9-central-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:360px){.r9-central-grid{grid-template-columns:1fr}}</style>
+          R9_STYLE
+          cat > /tmp/r9-static.json <<'R9_STATIC'
+          [
+            {
+              "code": "MAINTENANCE",
+              "origin": "https://dpro-maintenance-r57-prod.dpromstk2000.workers.dev",
+              "files": [
+                [
+                  "/try/",
+                  "ef6d884000a12fedcbb2d383ca9c3487b05664fab8ce7c1f8d9c94e9de82e317",
+                  "text/html; charset=utf-8"
+                ],
+                [
+                  "/try/app.js",
+                  "4ee6523ed0e2416c24a3dd59922001e59d123f3cff1d61fb1fb80715fb9c7992",
+                  "application/javascript; charset=utf-8"
+                ],
+                [
+                  "/try/style.css",
+                  "51703bab6d3253c4fd42a11a8f8909de1ef30e74c8629a34901a777315391fe7",
+                  "text/css; charset=utf-8"
+                ]
+              ],
+              "routes": [
+                [
+                  "dashboard",
+                  "",
+                  "dashboard",
+                  "設備保守の全体状況"
+                ],
+                [
+                  "assets",
+                  "",
+                  "assets",
+                  "設備台帳"
+                ],
+                [
+                  "schedule",
+                  "",
+                  "schedule",
+                  "点検計画"
+                ],
+                [
+                  "reports",
+                  "",
+                  "reports",
+                  "作業報告・履歴"
+                ],
+                [
+                  "issues",
+                  "",
+                  "issues",
+                  "是正対応"
+                ],
+                [
+                  "notifications",
+                  "",
+                  "notifications",
+                  "通知確認"
+                ],
+                [
+                  "facilities",
+                  "",
+                  "facilities",
+                  "施設管理"
+                ],
+                [
+                  "systemcheck",
+                  "",
+                  "systemcheck",
+                  "デモ動作チェック"
+                ]
+              ]
+            },
+            {
+              "code": "ORDER",
+              "origin": "https://dpro-shop.com",
+              "files": [
+                [
+                  "/order/demo.html",
+                  "d61f68dd8c5eafbf5b9888cd7cdbbdf5f47c394681a526c4fc14e4f6ba622f32",
+                  "text/html; charset=utf-8"
+                ],
+                [
+                  "/order/demo.js",
+                  "a300490d9aa78603b4cdef48dca5eac23ca62395c8714d8745dd77e828b4b397",
+                  "application/javascript; charset=utf-8"
+                ]
+              ],
+              "routes": [
+                [
+                  "admin",
+                  "seller_admin",
+                  "dashboard",
+                  "今日の状況"
+                ],
+                [
+                  "buyer-order",
+                  "buyer_a",
+                  "new",
+                  "新規発注"
+                ],
+                [
+                  "buyer-history",
+                  "buyer_b",
+                  "orders",
+                  "注文一覧"
+                ],
+                [
+                  "buyer-catalog",
+                  "buyer_a",
+                  "catalog",
+                  "商品・契約単価"
+                ],
+                [
+                  "sales",
+                  "seller_sales",
+                  "orders",
+                  "注文一覧"
+                ],
+                [
+                  "ship",
+                  "seller_shipper",
+                  "shipping",
+                  "出荷・分納"
+                ],
+                [
+                  "orders",
+                  "seller_admin",
+                  "orders",
+                  "注文一覧"
+                ],
+                [
+                  "catalog",
+                  "seller_admin",
+                  "catalog",
+                  "商品・契約単価"
+                ],
+                [
+                  "settings",
+                  "seller_admin",
+                  "settings",
+                  "管理台帳（DEMO）"
+                ],
+                [
+                  "customers",
+                  "seller_admin",
+                  "customers",
+                  "取引先・顧客管理"
+                ],
+                [
+                  "company",
+                  "seller_admin",
+                  "company",
+                  "会社・営業所設定"
+                ],
+                [
+                  "line",
+                  "seller_admin",
+                  "line",
+                  "公式LINE連携"
+                ],
+                [
+                  "staff",
+                  "seller_admin",
+                  "staff",
+                  "スタッフ・権限"
+                ],
+                [
+                  "guide",
+                  "seller_admin",
+                  "guide",
+                  "導入・顧客への案内"
+                ]
+              ]
+            }
+          ]
+          R9_STATIC
+          cat > /tmp/r9-audit.py <<'R9_PYCODE'
+          import json, hashlib, pathlib, re, copy, subprocess
+          P=pathlib.Path.cwd(); out=pathlib.Path('/tmp/r9-evidence'); out.mkdir(exist_ok=True)
+          rows=json.loads(pathlib.Path('/tmp/r9-manifest.json').read_text()); css=pathlib.Path('/tmp/r9-style.txt').read_text()
+          def blob(b):return hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()
+          shared=P/'product-guide-data.js'; raw=shared.read_bytes(); assert blob(raw)=='901e71c278f5f090866fc29b0ed04e6f34cfb767', 'shared data changed: rebase required'
+          s=raw.decode(); start=s.index('{');end=s.rindex('}')+1; data=json.loads(s[start:end]);assert len(data)==58
+          report=[]
+          for r in rows:
+           code=r['code']; obj=data[code]; assert blob((P/r['path']).read_bytes())==r['blob'], 'product conflict '+code
+           for k,v in r['old'].items():
+            actual=[c['url'] for c in obj.get('cards',[])] if k=='cards_urls' else obj.get(k)
+            assert actual==v, f'old value conflict {code}.{k}'
+           report.append({'code':code,'candidate_cards':r['count'],'source':'PASS','publication':r['gate']})
+          print('PASS 20 product files and shared catalog baseline / expected values')
+          (out/'SOURCE_AUDIT.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          # Prepare only two products in artifact directory, not in checkout.
+          candidate=out/'candidate';candidate.mkdir(exist_ok=True);new=copy.deepcopy(data)
+          for r in rows:
+           if r['gate']!='STAGE1_CANDIDATE':continue
+           p=P/r['path']; html=p.read_text();assert html.count('</head>')==1
+           pattern=r'<section\b[^>]*\bid="demo"[^>]*>'
+           matches=list(re.finditer(pattern,html));assert len(matches)==1
+           endsec=html.index('</section>',matches[0].end()); wrapper='shell' if r['code']=='MAINTENANCE' else 'wrap'
+           if r['code']=='ORDER':
+            assert html[endsec-6:endsec]=='</div>'; pos=endsec-6; html=html[:pos]+r['fragment']+html[pos:]
+           else:html=html[:endsec]+'<div class="'+wrapper+'">'+r['fragment']+'</div>'+html[endsec:]
+           html=html.replace('</head>',css+'</head>',1); (candidate/r['path']).write_text(html)
+           for k,v in r['new'].items():new[r['code']][k]=v
+           assert html.count('class="r9-central-card"')==r['count']
+          assert [k for k in data if data[k]!=new[k]]==[k for k in data if k in ('MAINTENANCE','ORDER')]
+          for code in data:
+           for k in ('lp','flyer','official','primary','pin','preparing','support','detail'):
+            assert data[code].get(k)==new[code].get(k),f'protected field {code}.{k}'
+          (candidate/'product-guide-data.js').write_text(s[:start]+json.dumps(new,ensure_ascii=False,indent=2)+s[end:])
+          subprocess.run(['node','--check',str(candidate/'product-guide-data.js')],check=True)
+          print('PASS candidate-only 2 products / 22 links; no checkout writes')
+
+          R9_PYCODE
+          cat > /tmp/r9-browser/qa.cjs <<'R9_JSCODE'
+          const {chromium}=require('playwright');const fs=require('fs');const path=require('path');const crypto=require('crypto');const assert=require('assert/strict');
+          const OUT='/tmp/r9-evidence', ROOT=process.cwd()==='/tmp/r9-browser'?process.env.GITHUB_WORKSPACE:process.cwd();
+          const manifest=JSON.parse(fs.readFileSync('/tmp/r9-manifest.json'));const sets=JSON.parse(fs.readFileSync('/tmp/r9-static.json'));const report={groups:{},tests:[],nativeTransport:[],scope:'GET-only native document probes; exact public source replay in isolated browser; local candidate UI; independent publication gates. No business writes.'};
+          const sha=b=>crypto.createHash('sha256').update(b).digest('hex');const save=()=>fs.writeFileSync(OUT+'/STAGE2_QA.json',JSON.stringify(report,null,2));
+          function analyticsOnly(actual,reference){
+           const a=actual.toString('utf8'), b=reference.toString('utf8');
+           if(!Buffer.from(a).equals(actual)||!Buffer.from(b).equals(reference))return false;
+           const hits=[...a.matchAll(/<script\b([^>]*)>\s*<\/script\s*>/gi)].filter(m=>/static\.cloudflareinsights\.com\/beacon\.min\.js/.test(m[1]));
+           if(hits.length!==1)return false;
+           const m=hits[0], attrs=m[1], entries=[...attrs.matchAll(/\s+([\w-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'))?/g)];
+           if(entries.map(x=>x[0]).join('').trim()!==attrs.trim())return false;
+           const values={};for(const e of entries){const k=e[1].toLowerCase();if(Object.hasOwn(values,k)||!['defer','async','src','integrity','data-cf-beacon','crossorigin'].includes(k))return false;values[k]=e[2]??e[3]??true;}
+           try{const u=new URL(values.src);if(u.protocol!=='https:'||u.hostname!=='static.cloudflareinsights.com'||u.port||u.username||u.password||u.search||u.hash||!/^\/beacon\.min\.js(?:\/[a-z0-9]+)?$/i.test(u.pathname))return false;if(typeof values['data-cf-beacon']!=='string'||!JSON.parse(values['data-cf-beacon']))return false;}catch{return false}
+           if(values.crossorigin!==undefined&&values.crossorigin!=='anonymous')return false;
+           if(values.integrity!==undefined&&!/^sha(?:256|384|512)-[A-Za-z0-9+/=]+$/.test(values.integrity))return false;
+           if(!/^\s*<\/body\s*>\s*<\/html\s*>\s*$/i.test(a.slice(m.index+m[0].length)))return false;
+           const before=a.slice(0,m.index), after=a.slice(m.index+m[0].length);return [before+after,before.replace(/\r?\n$/,'')+after,before+after.replace(/^\r?\n/,'')].includes(b);
+          }
+          async function check(code,name,fn){try{await fn();report.tests.push({code,name,pass:true});console.log('PASS '+code+' '+name);return true}catch(e){report.tests.push({code,name,pass:false,error:String(e.message).slice(0,400)});console.log('HOLD '+code+' '+name+' '+String(e.message).slice(0,250));return false}finally{save()}}
+          const BASE='https://dpromstk2000-lab.github.io/dpro-line-systems-site/';
+          const extType=p=>({'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.jpeg':'image/jpeg','.json':'application/json'}[path.extname(p)]||'application/octet-stream');
+          async function ui(browser,g,row,width,portal){const ctx=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});try{await ctx.route('**/*',async r=>{const req=r.request(),u=new URL(req.url());if(req.method()!=='GET'||!u.href.startsWith(BASE))return r.abort();const rel=decodeURIComponent(u.pathname.slice(new URL(BASE).pathname.length));const disk=path.resolve(ROOT,rel);if(!disk.startsWith(path.resolve(ROOT)+path.sep))return r.abort();let f=path.join(OUT,'candidate',rel);if(!fs.existsSync(f))f=disk;if(!fs.existsSync(f)||!fs.statSync(f).isFile())return r.abort();return r.fulfill({status:200,contentType:extType(f),body:fs.readFileSync(f)});});const p=await ctx.newPage();await p.goto(BASE+(portal?'product-guide.html?code='+g.code+'&view=demo':row.path),{waitUntil:'domcontentloaded'});const block=p.locator(portal?'#experience':'.r9-central-entry');await block.waitFor({timeout:10000});if(!portal){assert.equal(await block.locator('.r9-central-card').count(),row.count);assert.match(await block.innerText(),/体験したい業務を選ぶ/);}for(const c of row.new.cards){const a=block.locator('a').filter({hasText:c.label});const hrefs=await a.evaluateAll(els=>els.map(e=>e.href));assert.ok(hrefs.includes(c.url),c.label+' link missing');const link=block.locator('a[href='+JSON.stringify(c.url)+']');assert.equal(await link.count(),1);assert.ok(await link.isVisible());assert.equal(await link.getAttribute('target'),'_blank');}assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'page horizontal overflow');await block.scrollIntoViewIfNeeded();await p.screenshot({path:OUT+'/'+g.code+'-'+width+(portal?'-portal':'-detail')+'.png'});}finally{await ctx.close()}}
+          (async()=>{const browser=await chromium.launch();try{for(const g of sets){const row=manifest.find(r=>r.code===g.code);const payload=new Map();let ok=true;for(const [p,expected,type] of g.files){const good=await check(g.code,'public SHA '+p,async()=>{const r=await fetch(g.origin+p,{redirect:'follow',signal:AbortSignal.timeout(20000)});const b=Buffer.from(await r.arrayBuffer());assert.equal(r.status,200);assert.equal(new URL(r.url).origin,g.origin);assert.equal(sha(b),expected);payload.set(p,{b,type});if(g.code==='ORDER'&&p==='/order/demo.html')payload.set('/order/demo',{b,type});});ok=good&&ok}if(!ok){report.groups[g.code]={status:'HOLD_PUBLIC_SOURCE'};save();continue;}
+           for(const [key] of g.routes){const c=row.new.cards.find(c=>new URL(c.url).searchParams.get('r9')===key);const good=await check(g.code,'native link '+key,async()=>{const ctx=await browser.newContext({javaScriptEnabled:false,serviceWorkers:'block'});try{await ctx.route('**/*',r=>{const req=r.request(),u=new URL(req.url());return req.method()==='GET'&&req.resourceType()==='document'&&u.origin===g.origin&&payload.has(u.pathname)&&u.searchParams.get('r9')===key?r.continue():r.abort()});const p=await ctx.newPage();const r=await p.goto(c.url,{waitUntil:'domcontentloaded',timeout:20000});assert.equal(r.status(),200);const final=new URL(p.url());assert.equal(final.origin,g.origin);assert.ok(payload.has(final.pathname));assert.equal(final.searchParams.get('r9'),key);const b=await r.body(),ref=payload.get(g.files[0][0]).b;const exact=sha(b)===sha(ref), analytics=g.code==='ORDER'&&!exact&&analyticsOnly(b,ref);report.nativeTransport.push({code:g.code,key,actual:sha(b),expected:sha(ref),status:exact?'EXACT':analytics?'ANALYTICS_ONLY':'HOLD_UNKNOWN_DIFF'});assert.ok(exact||analytics,'unexpected native document difference');}finally{await ctx.close()}});ok=good&&ok;}
+           for(const width of [1440,390])for(const [key,role,view,title] of g.routes){const good=await check(g.code,width+' '+key,async()=>{const ctx=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block',permissions:[]});const blocked=[];try{await ctx.route('**/*',async r=>{const req=r.request(),u=new URL(req.url());if(req.method()==='GET'&&u.origin===g.origin&&payload.has(u.pathname)){const v=payload.get(u.pathname);return r.fulfill({status:200,contentType:v.type,body:v.b})}if(u.pathname!='/favicon.ico')blocked.push({method:req.method(),origin:u.origin,path:u.pathname});return r.abort()});const p=await ctx.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));const u=row.new.cards.find(c=>new URL(c.url).searchParams.get('r9')===key).url;await p.goto(u,{waitUntil:'domcontentloaded',timeout:15000});if(g.code==='MAINTENANCE'){await p.locator('#r57-code').fill('1234');await p.locator('#r57-login-submit').click();await p.locator('#main h1').waitFor({timeout:5000});assert.equal(await p.locator('#menu .nav.active').getAttribute('data-page'),view)}else{await p.locator('[name=code]').fill('1234');await p.locator('#loginForm button').click();await p.locator('#roleSelect').waitFor({timeout:5000});assert.equal(await p.locator('#roleSelect').inputValue(),role);assert.equal(await p.locator('#menu button.active').getAttribute('data-page'),view)}assert.equal(await p.locator('#main h1').innerText(),title);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));assert.deepEqual(errors,[]);assert.deepEqual(blocked,[]);}finally{await ctx.close()}});ok=good&&ok}
+           for(const width of [1440,390])for(const portal of [false,true]){const good=await check(g.code,width+(portal?' portal':' detail')+' cards UI',()=>ui(browser,g,row,width,portal));ok=good&&ok}report.groups[g.code]={status:ok?'PASS_READY_TO_INTEGRATE':'HOLD',cards:row.count,analyticsOnly:report.nativeTransport.filter(x=>x.code===g.code&&x.status==='ANALYTICS_ONLY').length};save();console.log(g.code+' '+report.groups[g.code].status);
+           }}finally{await browser.close();save()}console.log(JSON.stringify(report.groups));if(!Object.values(report.groups).some(g=>g.status==='PASS_READY_TO_INTEGRATE'))process.exitCode=1;})().catch(e=>{console.error(e);save();process.exitCode=1});
+          R9_JSCODE
+          python /tmp/r9-audit.py
+          node --check /tmp/r9-browser/qa.cjs
+      - name: Install isolated browser runner
+        working-directory: /tmp/r9-browser
+        run: |
+          printf '{"name":"r9-central-qa","private":true,"version":"1.0.0"}' > package.json
+          npm install --no-save --package-lock=false playwright@1.55.0
+          npx playwright install --with-deps chromium
+      - name: Native link checks, isolated direct-route QA, candidate UI
+        working-directory: /tmp/r9-browser
+        run: node qa.cjs
+      - name: Commit only products passing independent publication gates
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY_R9_COMMIT'
+          import json, pathlib, hashlib, shutil, subprocess
+          P=pathlib.Path('.'); E=pathlib.Path('/tmp/r9-evidence'); C=E/'candidate'
+          rows=json.loads(pathlib.Path('/tmp/r9-manifest.json').read_text()); q=json.loads((E/'STAGE2_QA.json').read_text());
+          assert set(q['groups'])=={'MAINTENANCE','ORDER'}
+          passed=[r for r in rows if q['groups'].get(r['code'],{}).get('status')=='PASS_READY_TO_INTEGRATE']; assert passed
+          blob=lambda b:hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()
+          shared=P/'product-guide-data.js'; raw=shared.read_bytes(); assert blob(raw)=='901e71c278f5f090866fc29b0ed04e6f34cfb767'
+          s=raw.decode(); start=s.index('{'); end=s.rindex('}')+1; orig=json.loads(s[start:end]); new=json.loads(json.dumps(orig)); assert len(new)==58
+          for r in passed:
+           p=P/r['path']; assert blob(p.read_bytes())==r['blob']; shutil.copyfile(C/r['path'],p)
+           for k,v in r['new'].items():new[r['code']][k]=v
+          assert {k for k in orig if orig[k]!=new[k]}=={r['code'] for r in passed}
+          for code in orig:
+           for k in ('lp','flyer','official','primary','pin','preparing','support','detail'):assert orig[code].get(k)==new[code].get(k)
+          shared.write_text(s[:start]+json.dumps(new,ensure_ascii=False,indent=2)+s[end:]); subprocess.run(['node','--check',str(shared)],check=True)
+          portal=P/'product-guide.html'; assert blob(portal.read_bytes())=='d0b4677837e52a902812b421592a3a084a741514'; t=portal.read_text(); old='product-guide-data.js?v=20261206-r8-central'; assert t.count(old)==1; portal.write_text(t.replace(old,'product-guide-data.js?v=20261206-r9-stage2',1))
+          expected=sorted([r['path'] for r in passed]+['product-guide-data.js','product-guide.html']); actual=sorted(subprocess.check_output(['git','diff','--name-only'],text=True).splitlines()); assert expected==actual,(expected,actual)
+          (E/'INTEGRATION.json').write_text(json.dumps({'selected':[r['code'] for r in passed],'held':[c for c in q['groups'] if c not in [r['code'] for r in passed]],'files':expected,'scope':'marketing pages and catalog only; no Worker, DB, auth or LINE change'},ensure_ascii=False,indent=2))
+          for p in expected:subprocess.run(['git','add','--',p],check=True)
+          PY_R9_COMMIT
+          git diff --cached --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'DPRO R9: integrate validated maintenance and order experience cards'
+          git push origin HEAD:main
+          git rev-parse HEAD | tee /tmp/r9-evidence/commit.txt
+          cat /tmp/r9-evidence/INTEGRATION.json
+      - name: Preserve stage 2 evidence and held candidates
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DPRO_R9_STAGE2_INTEGRATION_EVIDENCE
+          path: /tmp/r9-evidence/
+          if-no-files-found: warn
+          retention-days: 30
