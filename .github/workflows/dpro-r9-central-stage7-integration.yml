@@ -1,0 +1,695 @@
+name: DPRO R9 Central Stage 7 - order replay and existing-link layout gates
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: dpro-r9-central-stage7
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare guarded candidates
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/r9-evidence /tmp/r9-browser
+          cat > /tmp/r9-stage7.json <<'R9_MANIFEST'
+          {
+            "order": {
+              "group": "D",
+              "code": "ORDER",
+              "path": "order.html",
+              "blob": "6501aea15b14e77256a803658eef75db732c931b",
+              "old": {
+                "cards": [],
+                "authNote": "1234で卸売管理者から開始します。画面上部の「画面切替」で担当を変更してください。",
+                "steps": [
+                  {
+                    "label": "卸売管理者",
+                    "description": "ログイン直後の管理画面。会社・取引先・商品・単価・在庫"
+                  },
+                  {
+                    "label": "購入者",
+                    "description": "画面切替から購入者を選択し、架空発注"
+                  },
+                  {
+                    "label": "営業担当",
+                    "description": "画面切替から営業担当を選択し、受注・承認"
+                  },
+                  {
+                    "label": "出荷担当",
+                    "description": "画面切替から出荷担当を選択し、出荷・分納"
+                  }
+                ]
+              },
+              "new": {
+                "cards": [
+                  {
+                    "label": "卸売管理者",
+                    "description": "今日の状況・承認待ち・出荷対応",
+                    "url": "https://dpro-shop.com/order/demo.html?r9=admin",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "購入者A｜新規発注",
+                    "description": "架空の購入者による商品選択・発注",
+                    "url": "https://dpro-shop.com/order/demo.html?r9=buyer-order",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "購入者B｜注文一覧",
+                    "description": "架空の購入者Bの注文状況",
+                    "url": "https://dpro-shop.com/order/demo.html?r9=buyer-history",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "購入者A｜商品・単価",
+                    "description": "購入者別の契約単価",
+                    "url": "https://dpro-shop.com/order/demo.html?r9=buyer-catalog",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "営業担当｜受注・承認",
+                    "description": "承認待ち・受注状況",
+                    "url": "https://dpro-shop.com/order/demo.html?r9=sales",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "出荷担当｜出荷・分納",
+                    "description": "未出荷数・分納・出荷処理",
+                    "url": "https://dpro-shop.com/order/demo.html?r9=ship",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "管理者｜注文一覧",
+                    "description": "取引先別注文・状態の確認",
+                    "url": "https://dpro-shop.com/order/demo.html?r9=orders",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "管理者｜商品・単価",
+                    "description": "商品一覧・単価の確認",
+                    "url": "https://dpro-shop.com/order/demo.html?r9=catalog",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "管理台帳",
+                    "description": "商品・在庫・契約単価の設定",
+                    "url": "https://dpro-shop.com/order/demo.html?r9=settings",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "取引先・顧客管理",
+                    "description": "架空の取引先登録・検索",
+                    "url": "https://dpro-shop.com/order/demo.html?r9=customers",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "会社・営業所設定",
+                    "description": "会社情報・配送条件・発注締切",
+                    "url": "https://dpro-shop.com/order/demo.html?r9=company",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "LINE連携（模擬）",
+                    "description": "初回登録・通知設定（実送信なし）",
+                    "url": "https://dpro-shop.com/order/demo.html?r9=line",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "スタッフ・権限（模擬）",
+                    "description": "担当画面・役割確認。本番権限変更なし",
+                    "url": "https://dpro-shop.com/order/demo.html?r9=staff",
+                    "kind": "business"
+                  },
+                  {
+                    "label": "導入・顧客への案内",
+                    "description": "既存画面内の導入・体験案内",
+                    "url": "https://dpro-shop.com/order/demo.html?r9=guide",
+                    "kind": "business"
+                  }
+                ],
+                "authNote": "共通コード1234を入力すると選択した担当・業務画面を表示します。架空の発注・承認・出荷は同じタブ内で共有し、再読み込みで初期化されます。本番DB・実発注・LINE送信なし。 通常ブラウザでの外部通信の完全遮断は未確認。",
+                "steps": []
+              },
+              "count": 14,
+              "gate": "CANDIDATE",
+              "fragment": "<div class=\"r9-central-entry\" id=\"r9-central-order\"><h3>体験したい業務を選ぶ</h3><p>共通コード1234を入力すると選択した担当・業務画面を表示します。架空の発注・承認・出荷は同じタブ内で共有し、再読み込みで初期化されます。本番DB・実発注・LINE送信なし。 通常ブラウザでの外部通信の完全遮断は未確認。</p><div class=\"r9-central-grid\"><a class=\"r9-central-card\" href=\"https://dpro-shop.com/order/demo.html?r9=admin\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>卸売管理者</strong><small>今日の状況・承認待ち・出荷対応</small></a><a class=\"r9-central-card\" href=\"https://dpro-shop.com/order/demo.html?r9=buyer-order\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>購入者A｜新規発注</strong><small>架空の購入者による商品選択・発注</small></a><a class=\"r9-central-card\" href=\"https://dpro-shop.com/order/demo.html?r9=buyer-history\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>購入者B｜注文一覧</strong><small>架空の購入者Bの注文状況</small></a><a class=\"r9-central-card\" href=\"https://dpro-shop.com/order/demo.html?r9=buyer-catalog\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>購入者A｜商品・単価</strong><small>購入者別の契約単価</small></a><a class=\"r9-central-card\" href=\"https://dpro-shop.com/order/demo.html?r9=sales\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>営業担当｜受注・承認</strong><small>承認待ち・受注状況</small></a><a class=\"r9-central-card\" href=\"https://dpro-shop.com/order/demo.html?r9=ship\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>出荷担当｜出荷・分納</strong><small>未出荷数・分納・出荷処理</small></a><a class=\"r9-central-card\" href=\"https://dpro-shop.com/order/demo.html?r9=orders\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>管理者｜注文一覧</strong><small>取引先別注文・状態の確認</small></a><a class=\"r9-central-card\" href=\"https://dpro-shop.com/order/demo.html?r9=catalog\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>管理者｜商品・単価</strong><small>商品一覧・単価の確認</small></a><a class=\"r9-central-card\" href=\"https://dpro-shop.com/order/demo.html?r9=settings\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>管理台帳</strong><small>商品・在庫・契約単価の設定</small></a><a class=\"r9-central-card\" href=\"https://dpro-shop.com/order/demo.html?r9=customers\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>取引先・顧客管理</strong><small>架空の取引先登録・検索</small></a><a class=\"r9-central-card\" href=\"https://dpro-shop.com/order/demo.html?r9=company\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>会社・営業所設定</strong><small>会社情報・配送条件・発注締切</small></a><a class=\"r9-central-card\" href=\"https://dpro-shop.com/order/demo.html?r9=line\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>LINE連携（模擬）</strong><small>初回登録・通知設定（実送信なし）</small></a><a class=\"r9-central-card\" href=\"https://dpro-shop.com/order/demo.html?r9=staff\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>スタッフ・権限（模擬）</strong><small>担当画面・役割確認。本番権限変更なし</small></a><a class=\"r9-central-card\" href=\"https://dpro-shop.com/order/demo.html?r9=guide\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>導入・顧客への案内</strong><small>既存画面内の導入・体験案内</small></a></div></div>"
+            },
+            "order_static": {
+              "code": "ORDER",
+              "origin": "https://dpro-shop.com",
+              "files": [
+                [
+                  "/order/demo.html",
+                  "d61f68dd8c5eafbf5b9888cd7cdbbdf5f47c394681a526c4fc14e4f6ba622f32",
+                  "text/html; charset=utf-8"
+                ],
+                [
+                  "/order/demo.js",
+                  "a300490d9aa78603b4cdef48dca5eac23ca62395c8714d8745dd77e828b4b397",
+                  "application/javascript; charset=utf-8"
+                ]
+              ],
+              "routes": [
+                [
+                  "admin",
+                  "seller_admin",
+                  "dashboard",
+                  "今日の状況"
+                ],
+                [
+                  "buyer-order",
+                  "buyer_a",
+                  "new",
+                  "新規発注"
+                ],
+                [
+                  "buyer-history",
+                  "buyer_b",
+                  "orders",
+                  "注文一覧"
+                ],
+                [
+                  "buyer-catalog",
+                  "buyer_a",
+                  "catalog",
+                  "商品・契約単価"
+                ],
+                [
+                  "sales",
+                  "seller_sales",
+                  "orders",
+                  "注文一覧"
+                ],
+                [
+                  "ship",
+                  "seller_shipper",
+                  "shipping",
+                  "出荷・分納"
+                ],
+                [
+                  "orders",
+                  "seller_admin",
+                  "orders",
+                  "注文一覧"
+                ],
+                [
+                  "catalog",
+                  "seller_admin",
+                  "catalog",
+                  "商品・契約単価"
+                ],
+                [
+                  "settings",
+                  "seller_admin",
+                  "settings",
+                  "管理台帳（DEMO）"
+                ],
+                [
+                  "customers",
+                  "seller_admin",
+                  "customers",
+                  "取引先・顧客管理"
+                ],
+                [
+                  "company",
+                  "seller_admin",
+                  "company",
+                  "会社・営業所設定"
+                ],
+                [
+                  "line",
+                  "seller_admin",
+                  "line",
+                  "公式LINE連携"
+                ],
+                [
+                  "staff",
+                  "seller_admin",
+                  "staff",
+                  "スタッフ・権限"
+                ],
+                [
+                  "guide",
+                  "seller_admin",
+                  "guide",
+                  "導入・顧客への案内"
+                ]
+              ]
+            },
+            "style": "<style id=\"r9-central-entry-css\">.r9-central-entry{box-sizing:border-box;margin:1.2rem 0 0;padding:clamp(.75rem,2vw,1rem);border:1px solid #49655b;border-radius:1rem;background:#193b30;color:#fff;text-align:left;min-width:0}.r9-central-entry h3{color:#fff!important;font-size:1.25rem;margin:0 0 .7rem}.r9-central-entry p{color:#e4eee7!important;font-size:.9rem;line-height:1.75}.r9-central-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem}.r9-central-entry a.r9-central-card{box-sizing:border-box;display:flex;flex-direction:column;gap:.4rem;padding:.85rem;border:1px solid #d5e8db;border-radius:.8rem;min-height:80px;background:#fff!important;color:#16392b!important;text-decoration:none!important;overflow-wrap:anywhere;min-width:0;line-height:1.5}.r9-central-card strong{color:#16392b!important;font-size:16px}.r9-central-card small{color:#395a4d!important;font-size:13px}.r9-central-card:focus-visible,.r9-central-card:hover{outline:3px solid #75e8b4;outline-offset:2px}@media(max-width:1100px){.r9-central-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:740px){.r9-central-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:360px){.r9-central-grid{grid-template-columns:1fr}}</style>",
+            "published": [
+              {
+                "code": "LANDSCAPE_EXTERIOR",
+                "path": "systems/landscape-exterior.html",
+                "blob": "eb8bf95976713c0d80663d4587dc04805bb53322",
+                "old": {
+                  "cards": [
+                    {
+                      "label": "写真相談受付",
+                      "description": "相談フォームの操作",
+                      "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/index.html",
+                      "kind": "role"
+                    },
+                    {
+                      "label": "お客様マイページ",
+                      "description": "見積・施工予定・写真・完了承認",
+                      "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/customer.html",
+                      "kind": "role"
+                    },
+                    {
+                      "label": "現場スタッフ",
+                      "description": "担当案件・施工後写真・進捗・完了提出",
+                      "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/staff.html",
+                      "kind": "role"
+                    }
+                  ],
+                  "modeNote": "登録不要・ブラウザ内の架空データDEMO"
+                },
+                "new": {
+                  "cards": [
+                    {
+                      "label": "案件一覧・進捗（管理画面内）",
+                      "description": "案件一覧の位置へ移動。同じ管理画面内で選択",
+                      "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/owner.html#cases",
+                      "kind": "business"
+                    },
+                    {
+                      "label": "現場カルテ（管理画面内）",
+                      "description": "見積・写真ポイント・完了確認・季節アフター。案件を選択",
+                      "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/owner.html#detail",
+                      "kind": "business"
+                    },
+                    {
+                      "label": "写真相談受付",
+                      "description": "架空の相談フォーム。実写真・本番送信なし",
+                      "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/index.html#inquiry",
+                      "kind": "role"
+                    },
+                    {
+                      "label": "お客様マイページ",
+                      "description": "見積・施工予定・Before／After・完了確認",
+                      "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/customer.html",
+                      "kind": "role"
+                    },
+                    {
+                      "label": "現場スタッフ",
+                      "description": "担当案件・進捗・写真ポイント・完了提出の画面",
+                      "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/staff.html",
+                      "kind": "role"
+                    }
+                  ],
+                  "modeNote": "登録不要・ブラウザ内の架空データDEMO。案件一覧・現場カルテは同じ画面内の位置移動です。"
+                },
+                "ops": [
+                  {
+                    "op": "replace",
+                    "old": "</head>",
+                    "new": "<style id=\"r9e-entry-css\">.r9e-entry{box-sizing:border-box;margin:1.2rem 0 0;padding:clamp(.75rem,2vw,1rem);border:1px solid rgba(255,255,255,.26);border-radius:1rem;background:#1a3b2e;color:#fff;text-align:left;min-width:0;max-width:100%}.r9e-entry h3{margin:0 0 .7rem!important;color:#fff!important;font-size:clamp(18px,2vw,22px);line-height:1.45}.r9e-entry p{color:#e4eee7!important;line-height:1.75;margin:.5rem 0 1rem;font-size:14px}.r9e-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem}.r9e-entry .r9e-card{box-sizing:border-box;display:flex;flex-direction:column;gap:.4rem;padding:.85rem;border:1px solid #d5e8db;border-radius:.8rem;min-height:80px;background:#fff!important;color:#16392b!important;text-decoration:none!important;overflow-wrap:anywhere;min-width:0;line-height:1.5}.r9e-card strong{color:#16392b!important;font-size:16px;font-weight:700}.r9e-card small{color:#395a4d!important;font-size:13px;line-height:1.5}.r9e-card:focus-visible,.r9e-card:hover{outline:3px solid #75e8b4;outline-offset:2px}.r9e-resource{color:#e4eee7!important;text-decoration:underline!important}.r9e-resource:focus-visible{outline:3px solid #75e8b4;outline-offset:2px}@media(max-width:1100px){.r9e-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:740px){.r9e-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:360px){.r9e-grid{grid-template-columns:minmax(0,1fr)}}</style></head>",
+                    "count": 1
+                  },
+                  {
+                    "op": "replace",
+                    "old": "<section id=\"landscape-role-demo-r1\" style=\"padding:32px 20px;background:#eef8f3;color:#163e31\"><div style=\"max-width:1150px;margin:auto\"><h2>役割別の実画面を体験</h2><p>登録不要。ブラウザ内の架空データで操作できます。</p><div style=\"display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px\"><a style=\"display:block;background:white;padding:18px;border:1px solid #b9d9ca;border-radius:12px;color:#125b46;font-weight:bold;text-decoration:none\" href=\"https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/index.html\" target=\"_blank\" rel=\"noopener\">写真相談受付 ↗</a><a style=\"display:block;background:white;padding:18px;border:1px solid #b9d9ca;border-radius:12px;color:#125b46;font-weight:bold;text-decoration:none\" href=\"https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/customer.html\" target=\"_blank\" rel=\"noopener\">お客様マイページ ↗</a><a style=\"display:block;background:white;padding:18px;border:1px solid #b9d9ca;border-radius:12px;color:#125b46;font-weight:bold;text-decoration:none\" href=\"https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/staff.html\" target=\"_blank\" rel=\"noopener\">現場スタッフ ↗</a><a style=\"display:block;background:white;padding:18px;border:1px solid #b9d9ca;border-radius:12px;color:#125b46;font-weight:bold;text-decoration:none\" href=\"https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/owner.html\" target=\"_blank\" rel=\"noopener\">管理者PC ↗</a><a style=\"display:block;background:white;padding:18px;border:1px solid #b9d9ca;border-radius:12px;color:#125b46;font-weight:bold;text-decoration:none\" href=\"https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/a4-flyer.html\" target=\"_blank\" rel=\"noopener\">A4チラシ・印刷 ↗</a></div></div></section>",
+                    "new": "",
+                    "count": 1
+                  },
+                  {
+                    "op": "replace",
+                    "old": "<a class=\"btn btn--light\" href=\"https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/demo-guide.html\" target=\"_blank\" rel=\"noopener\">LIVE DEMOを開く ↗</a>",
+                    "new": "<a class=\"btn btn--light\" href=\"https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/owner.html\" target=\"_blank\" rel=\"noopener noreferrer\">管理DEMOを開く ↗</a> <a class=\"btn btn--light\" href=\"https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/demo-guide.html\" target=\"_blank\" rel=\"noopener\">LIVE DEMOを開く ↗</a>",
+                    "count": 1
+                  },
+                  {
+                    "op": "replace",
+                    "old": "<div class=\"screen-caption\"><b>OWNER CONSOLE</b><span>案件 → 現場カルテ → 次アクションを一画面で。</span></div>\n    </div>\n  </div>\n</section>",
+                    "new": "<div class=\"screen-caption\"><b>OWNER CONSOLE</b><span>案件 → 現場カルテ → 次アクションを一画面で。</span></div>\n    </div>\n  </div>\n<div class=\"shell\">\n<div class=\"r9e-entry\" id=\"landscape-role-demo-r1\" aria-labelledby=\"landscape-role-demo-r1-title\"><h3 id=\"landscape-role-demo-r1-title\">体験したい業務を選ぶ</h3><p>公開標準DEMOは登録・管理コード不要のブラウザ内架空データです。カードは別タブで開きます。案件一覧と現場カルテは同一管理画面内の位置移動です。実写真のアップロード・本番送信は行わないでください。</p><div class=\"r9e-grid\"><a class=\"r9e-card\" href=\"https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/owner.html#cases\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>案件一覧・進捗（管理画面内）</strong><small>案件一覧の位置へ移動。同じ管理画面内で選択</small></a><a class=\"r9e-card\" href=\"https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/owner.html#detail\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>現場カルテ（管理画面内）</strong><small>見積・写真ポイント・完了確認・季節アフター。案件を選択</small></a><a class=\"r9e-card\" href=\"https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/index.html#inquiry\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>写真相談受付</strong><small>架空の相談フォーム。実写真・本番送信なし</small></a><a class=\"r9e-card\" href=\"https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/customer.html\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>お客様マイページ</strong><small>見積・施工予定・Before／After・完了確認</small></a><a class=\"r9e-card\" href=\"https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/staff.html\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>現場スタッフ</strong><small>担当案件・進捗・写真ポイント・完了提出の画面</small></a></div><p><a class=\"r9e-resource\" href=\"https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/a4-flyer.html\" target=\"_blank\" rel=\"noopener noreferrer\">A4チラシ・印刷 ↗</a></p></div>\n</div>\n</section>",
+                    "count": 1
+                  }
+                ],
+                "origin": "https://dpromstk2000-lab.github.io",
+                "base": "/dpro-landscape-exterior-standard/",
+                "files": [
+                  [
+                    "owner.html",
+                    "dab6d00859198fdf09ee52e8e43172e7f088e5da",
+                    "text/html"
+                  ],
+                  [
+                    "index.html",
+                    "0a753b86a06796164ace39b6123677071dfbf0f1",
+                    "text/html"
+                  ],
+                  [
+                    "customer.html",
+                    "d6c01a69c988af5ffa30202dd87e31e524f49da7",
+                    "text/html"
+                  ],
+                  [
+                    "staff.html",
+                    "55357b1a75b0b5c5ed50b61640f0857a6b81db10",
+                    "text/html"
+                  ],
+                  [
+                    "config.js",
+                    "e69818433b0568f5bec1b3e9e65d3967ae6003de",
+                    "application/javascript"
+                  ],
+                  [
+                    "app-core.js",
+                    "a907e05db641b23bd39162263191e51240d9d868",
+                    "application/javascript"
+                  ],
+                  [
+                    "auth-client.js",
+                    "80567163fe5c332f8fbe7223ab7908e141f0d10e",
+                    "application/javascript"
+                  ],
+                  [
+                    "landscape-demo-nav-r1.js",
+                    "e7fa90b779aaadc3f4d203ed663d04f5c1061a8d",
+                    "application/javascript"
+                  ],
+                  [
+                    "app.css",
+                    "4365341d0cd17d85374ce813a5a27341cf83e3d0",
+                    "text/css"
+                  ]
+                ]
+              }
+            ],
+            "candidates": [
+              {
+                "code": "GREEN",
+                "path": "systems/green-rental.html",
+                "blob": "5c4f0148b33819186f540780095780aa748c60db",
+                "old": {
+                  "cards": [
+                    {
+                      "label": "巡回カレンダー",
+                      "description": "",
+                      "url": "https://dpromstk2000-lab.github.io/dpro-green-rental-line/owner.html?demo=1&view=visits",
+                      "kind": "business"
+                    },
+                    {
+                      "label": "植物・鉢台帳",
+                      "description": "",
+                      "url": "https://dpromstk2000-lab.github.io/dpro-green-rental-line/owner.html?demo=1&view=assets",
+                      "kind": "business"
+                    },
+                    {
+                      "label": "スタッフ巡回",
+                      "description": "",
+                      "url": "https://dpromstk2000-lab.github.io/dpro-green-rental-line/staff.html?demo=1",
+                      "kind": "role"
+                    },
+                    {
+                      "label": "お客様マイページ",
+                      "description": "",
+                      "url": "https://dpromstk2000-lab.github.io/dpro-green-rental-line/member.html?demo=1",
+                      "kind": "role"
+                    },
+                    {
+                      "label": "ブログCMS",
+                      "description": "",
+                      "url": "https://dpromstk2000-lab.github.io/dpro-green-rental-line/owner.html?demo=1&view=blog",
+                      "kind": "business"
+                    }
+                  ],
+                  "modeNote": null
+                },
+                "new": {
+                  "cards": [
+                    {
+                      "label": "巡回カレンダー",
+                      "description": "巡回予定の日・週・月表示",
+                      "url": "https://dpromstk2000-lab.github.io/dpro-green-rental-line/owner.html?demo=1&view=visits",
+                      "kind": "business"
+                    },
+                    {
+                      "label": "植物・鉢台帳",
+                      "description": "植物・鉢の台帳画面",
+                      "url": "https://dpromstk2000-lab.github.io/dpro-green-rental-line/owner.html?demo=1&view=assets",
+                      "kind": "business"
+                    },
+                    {
+                      "label": "スタッフ巡回",
+                      "description": "担当巡回の役割画面",
+                      "url": "https://dpromstk2000-lab.github.io/dpro-green-rental-line/staff.html?demo=1",
+                      "kind": "role"
+                    },
+                    {
+                      "label": "お客様マイページ",
+                      "description": "利用内容・設置植物・訪問予定の役割画面",
+                      "url": "https://dpromstk2000-lab.github.io/dpro-green-rental-line/member.html?demo=1",
+                      "kind": "role"
+                    },
+                    {
+                      "label": "ブログCMS",
+                      "description": "公開DEMOのブログ・コラム画面",
+                      "url": "https://dpromstk2000-lab.github.io/dpro-green-rental-line/owner.html?demo=1&view=blog",
+                      "kind": "business"
+                    }
+                  ],
+                  "modeNote": "公開DEMOはAPI接続型です。閲覧中心で利用し、共有データの変更・実写真・LINE送信は行わないでください。"
+                },
+                "ops": [
+                  {
+                    "op": "replace",
+                    "old": "</head>",
+                    "new": "<style id=\"r9e-entry-css\">.r9e-entry{box-sizing:border-box;margin:1.2rem 0 0;padding:clamp(.75rem,2vw,1rem);border:1px solid rgba(255,255,255,.26);border-radius:1rem;background:#1a3b2e;color:#fff;text-align:left;min-width:0;max-width:100%}.r9e-entry h3{margin:0 0 .7rem!important;color:#fff!important;font-size:clamp(18px,2vw,22px);line-height:1.45}.r9e-entry p{color:#e4eee7!important;line-height:1.75;margin:.5rem 0 1rem;font-size:14px}.r9e-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem}.r9e-entry .r9e-card{box-sizing:border-box;display:flex;flex-direction:column;gap:.4rem;padding:.85rem;border:1px solid #d5e8db;border-radius:.8rem;min-height:80px;background:#fff!important;color:#16392b!important;text-decoration:none!important;overflow-wrap:anywhere;min-width:0;line-height:1.5}.r9e-card strong{color:#16392b!important;font-size:16px;font-weight:700}.r9e-card small{color:#395a4d!important;font-size:13px;line-height:1.5}.r9e-card:focus-visible,.r9e-card:hover{outline:3px solid #75e8b4;outline-offset:2px}.r9e-resource{color:#e4eee7!important;text-decoration:underline!important}.r9e-resource:focus-visible{outline:3px solid #75e8b4;outline-offset:2px}@media(max-width:1100px){.r9e-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:740px){.r9e-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:360px){.r9e-grid{grid-template-columns:minmax(0,1fr)}}</style></head>",
+                    "count": 1
+                  },
+                  {
+                    "op": "replace",
+                    "old": "<div class=\"ps-live-links\"><a class=\"dpro-button dpro-button--secondary\" data-product-code=\"GREEN\" data-cta-role=\"product-demo-owner\" href=\"https://dpromstk2000-lab.github.io/dpro-green-rental-line/owner.html?demo=1&view=dashboard\" target=\"_blank\" rel=\"noopener\">管理PC</a><a class=\"dpro-button dpro-button--secondary\" data-product-code=\"GREEN\" data-cta-role=\"product-demo-calendar\" href=\"https://dpromstk2000-lab.github.io/dpro-green-rental-line/owner.html?demo=1&view=visits\" target=\"_blank\" rel=\"noopener\">巡回カレンダー</a><a class=\"dpro-button dpro-button--secondary\" data-product-code=\"GREEN\" data-cta-role=\"product-demo-atlas\" href=\"https://dpromstk2000-lab.github.io/dpro-green-rental-line/owner.html?demo=1&view=assets\" target=\"_blank\" rel=\"noopener\">植物・鉢図鑑</a><a class=\"dpro-button dpro-button--secondary\" data-product-code=\"GREEN\" data-cta-role=\"product-demo-blog\" href=\"https://dpromstk2000-lab.github.io/dpro-green-rental-line/owner.html?demo=1&view=blog\" target=\"_blank\" rel=\"noopener\">ブログCMS</a><a class=\"dpro-button dpro-button--secondary\" data-product-code=\"GREEN\" data-cta-role=\"product-demo-staff\" href=\"https://dpromstk2000-lab.github.io/dpro-green-rental-line/staff.html?demo=1\" target=\"_blank\" rel=\"noopener\">スタッフ</a><a class=\"dpro-button dpro-button--secondary\" data-product-code=\"GREEN\" data-cta-role=\"product-demo-member\" href=\"https://dpromstk2000-lab.github.io/dpro-green-rental-line/member.html?demo=1\" target=\"_blank\" rel=\"noopener\">お客様</a></div>",
+                    "new": "<div class=\"ps-live-links\"><a class=\"dpro-button dpro-button--secondary\" data-product-code=\"GREEN\" data-cta-role=\"product-demo-owner\" href=\"https://dpromstk2000-lab.github.io/dpro-green-rental-line/owner.html?demo=1&view=dashboard\" target=\"_blank\" rel=\"noopener\">管理PC</a></div>",
+                    "count": 1
+                  },
+                  {
+                    "op": "replace",
+                    "old": "実画面を開く</button></div></div></div></article></div></div></section>",
+                    "new": "実画面を開く</button></div></div></div></article></div>\n<div class=\"r9e-entry\" id=\"r9e-green\" aria-labelledby=\"r9e-green-title\"><h3 id=\"r9e-green-title\">体験したい業務を選ぶ</h3><p>既存の公開DEMOへの入口です。管理コードは既存案内の1234。公開DEMOはAPI接続型のため、閲覧を中心に体験し、共有データの変更・実写真・LINE送信は行わないでください。別タブで開きます。</p><div class=\"r9e-grid\"><a class=\"r9e-card\" href=\"https://dpromstk2000-lab.github.io/dpro-green-rental-line/owner.html?demo=1&amp;view=visits\" target=\"_blank\" rel=\"noopener noreferrer\" data-product-code=\"GREEN\" data-cta-role=\"product-demo-calendar\"><strong>巡回カレンダー</strong><small>巡回予定の日・週・月表示</small></a><a class=\"r9e-card\" href=\"https://dpromstk2000-lab.github.io/dpro-green-rental-line/owner.html?demo=1&amp;view=assets\" target=\"_blank\" rel=\"noopener noreferrer\" data-product-code=\"GREEN\" data-cta-role=\"product-demo-atlas\"><strong>植物・鉢台帳</strong><small>植物・鉢の台帳画面</small></a><a class=\"r9e-card\" href=\"https://dpromstk2000-lab.github.io/dpro-green-rental-line/staff.html?demo=1\" target=\"_blank\" rel=\"noopener noreferrer\" data-product-code=\"GREEN\" data-cta-role=\"product-demo-staff\"><strong>スタッフ巡回</strong><small>担当巡回の役割画面</small></a><a class=\"r9e-card\" href=\"https://dpromstk2000-lab.github.io/dpro-green-rental-line/member.html?demo=1\" target=\"_blank\" rel=\"noopener noreferrer\" data-product-code=\"GREEN\" data-cta-role=\"product-demo-member\"><strong>お客様マイページ</strong><small>利用内容・設置植物・訪問予定の役割画面</small></a><a class=\"r9e-card\" href=\"https://dpromstk2000-lab.github.io/dpro-green-rental-line/owner.html?demo=1&amp;view=blog\" target=\"_blank\" rel=\"noopener noreferrer\" data-product-code=\"GREEN\" data-cta-role=\"product-demo-blog\"><strong>ブログCMS</strong><small>公開DEMOのブログ・コラム画面</small></a></div></div>\n</div></section>",
+                    "count": 1,
+                    "section": "live"
+                  }
+                ],
+                "scope": "Existing links only. Candidate page UI and link preservation; no destination login, API access, or new routes. Operational isolation remains HOLD."
+              },
+              {
+                "code": "DENTAL",
+                "path": "systems/dental.html",
+                "blob": "3050bddb3ce219ce00687e5a8aa3bb04c2c06272",
+                "old": {
+                  "cards": [
+                    {
+                      "label": "患者・家族診察券 DEMO",
+                      "description": "",
+                      "url": "https://dpromstk2000-lab.github.io/DEGITAL-QR/hybrid.html?t=demo-dental-patient-001",
+                      "kind": "business"
+                    },
+                    {
+                      "label": "診療予約 DEMO",
+                      "description": "",
+                      "url": "https://dpromstk2000-lab.github.io/DEGITAL-QR/reservation.html?t=demo-dental-patient-001",
+                      "kind": "business"
+                    },
+                    {
+                      "label": "当日急患 DEMO",
+                      "description": "",
+                      "url": "https://dpromstk2000-lab.github.io/DEGITAL-QR/urgent.html?t=demo-dental-patient-001",
+                      "kind": "business"
+                    }
+                  ]
+                },
+                "new": {
+                  "cards": [
+                    {
+                      "label": "患者・家族診察券 DEMO",
+                      "description": "既存公開DEMO：患者・家族の診察券",
+                      "url": "https://dpromstk2000-lab.github.io/DEGITAL-QR/hybrid.html?t=demo-dental-patient-001",
+                      "kind": "business"
+                    },
+                    {
+                      "label": "診療予約 DEMO",
+                      "description": "既存公開DEMO：日時指定予約の画面",
+                      "url": "https://dpromstk2000-lab.github.io/DEGITAL-QR/reservation.html?t=demo-dental-patient-001",
+                      "kind": "business"
+                    },
+                    {
+                      "label": "当日急患 DEMO",
+                      "description": "既存公開DEMO：当日急患の受付画面",
+                      "url": "https://dpromstk2000-lab.github.io/DEGITAL-QR/urgent.html?t=demo-dental-patient-001",
+                      "kind": "business"
+                    }
+                  ]
+                },
+                "ops": [
+                  {
+                    "op": "replace",
+                    "old": "</head>",
+                    "new": "<style id=\"dpro-r9b-entry-css\">\n.r9b-entry{box-sizing:border-box;margin-top:1.2rem;padding:1rem;border:1px solid rgba(255,255,255,.25);border-radius:1rem;background:rgba(255,255,255,.06);color:#fff;min-width:0}\n.r9b-entry h3{color:#fff;margin:0 0 .55rem;line-height:1.45;font-size:1.25rem}.r9b-entry p{color:#e4eee7;line-height:1.75;margin:.25rem 0 .85rem;overflow-wrap:anywhere}\n.r9b-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem}.r9b-card{box-sizing:border-box;display:flex;flex-direction:column;gap:.4rem;min-width:0;min-height:76px;padding:.85rem;border:1px solid #d5e8db;border-radius:.8rem;background:#fff;color:#16392b!important;text-decoration:none!important;overflow-wrap:anywhere;line-height:1.5}.r9b-card strong{font-size:.96rem;color:#16392b}.r9b-card small{font-size:.82rem;color:#395a4d;line-height:1.5}.r9b-card:hover,.r9b-card:focus-visible,.r9b-owner-button:focus-visible{outline:3px solid #75e8b4;outline-offset:2px}.r9b-owner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:1rem;align-items:center}.r9b-preview{min-width:0;min-height:160px;display:grid;place-items:center;padding:12px;background:#f2f8f4;border-radius:12px;color:#16392b;text-align:center}.r9b-preview iframe{display:block;border:0;width:100%;height:440px;background:#fff}.r9b-owner-button{display:inline-flex;align-items:center;justify-content:center;padding:.7rem 1rem;background:#157446;color:white!important;text-decoration:none!important;border:1px solid #8dd8b0;border-radius:.65rem;font:inherit;font-weight:700;cursor:pointer;min-height:44px;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}.r9b-preview .r9b-owner-button{margin:8px}.r9b-entry *{min-width:0}\n@media(max-width:1000px){.r9b-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:760px){.r9b-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.r9b-owner{grid-template-columns:1fr}}@media(max-width:480px){.r9b-grid{grid-template-columns:1fr}.r9b-entry{padding:.75rem}.r9b-preview iframe{height:380px}}\n</style></head>",
+                    "count": 1
+                  },
+                  {
+                    "op": "replace",
+                    "old": "<a class=\"dpro-button dpro-button--secondary\" href=\"https://dpromstk2000-lab.github.io/DEGITAL-QR/hybrid.html?t=demo-dental-patient-001\" rel=\"noopener\" target=\"_blank\">患者・家族診察券 DEMO</a>",
+                    "new": "",
+                    "count": 1,
+                    "section": "live"
+                  },
+                  {
+                    "op": "replace",
+                    "old": "<a class=\"dpro-button dpro-button--secondary\" href=\"https://dpromstk2000-lab.github.io/DEGITAL-QR/reservation.html?t=demo-dental-patient-001\" rel=\"noopener\" target=\"_blank\">診療予約 DEMO</a>",
+                    "new": "",
+                    "count": 1,
+                    "section": "live"
+                  },
+                  {
+                    "op": "replace",
+                    "old": "<a class=\"dpro-button dpro-button--secondary\" href=\"https://dpromstk2000-lab.github.io/DEGITAL-QR/urgent.html?t=demo-dental-patient-001\" rel=\"noopener\" target=\"_blank\">当日急患 DEMO</a>",
+                    "new": "",
+                    "count": 1,
+                    "section": "live"
+                  },
+                  {
+                    "op": "replace",
+                    "old": "医院管理画面には既存の管理コードが必要です。体験には架空データのみ使用してください。",
+                    "new": "医院管理画面には既存の管理コードが必要です。公開用管理コードと分離は未確認です。本番用コード・実患者情報は入力しないでください。",
+                    "count": 1,
+                    "section": "live"
+                  },
+                  {
+                    "op": "append_container",
+                    "section": "live",
+                    "html": "<div class=\"r9b-entry\" id=\"r9b-dental-entry\"><h3>体験したい業務を選ぶ</h3><p>患者・家族向けの既存公開入口です。医院管理・受付iPad等は既存認証が必要です。公開用管理コードと管理DEMO分離は未確認のため、新しい管理直接入口は追加していません。本番用コードや実患者情報は入力しないでください。</p><div class=\"r9b-grid\"><a class=\"r9b-card\" href=\"https://dpromstk2000-lab.github.io/DEGITAL-QR/hybrid.html?t=demo-dental-patient-001\" target=\"_blank\" rel=\"noopener\"><strong>患者・家族診察券 DEMO</strong><small>既存公開DEMO：患者・家族の診察券</small></a><a class=\"r9b-card\" href=\"https://dpromstk2000-lab.github.io/DEGITAL-QR/reservation.html?t=demo-dental-patient-001\" target=\"_blank\" rel=\"noopener\"><strong>診療予約 DEMO</strong><small>既存公開DEMO：日時指定予約の画面</small></a><a class=\"r9b-card\" href=\"https://dpromstk2000-lab.github.io/DEGITAL-QR/urgent.html?t=demo-dental-patient-001\" target=\"_blank\" rel=\"noopener\"><strong>当日急患 DEMO</strong><small>既存公開DEMO：当日急患の受付画面</small></a></div></div>"
+                  }
+                ],
+                "scope": "Existing links only. Candidate page UI and link preservation; no destination login, API access, or new routes. Operational isolation remains HOLD."
+              }
+            ]
+          }
+          R9_MANIFEST
+          cat > /tmp/r9-prepare.py <<'R9_PREP'
+          import json,hashlib,pathlib,re,copy,base64,subprocess
+          P=pathlib.Path('.'); E=pathlib.Path('/tmp/r9-evidence'); C=E/'candidate'; C.mkdir(parents=True,exist_ok=True)
+          m=json.loads(pathlib.Path('/tmp/r9-stage7.json').read_text()); rows=[m['order']]+m['candidates']
+          blob=lambda b:hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()
+          def read(p,h):
+           b=(P/p).read_bytes();assert blob(b)==h,'baseline changed '+p;return b
+          raw=read('product-guide-data.js','d6738b39b422a5dfd7010991387a0c4391c70c5f').decode();start=raw.index('{');end=raw.rindex('}')+1;orig=json.loads(raw[start:end]);assert len(orig)==58;new=copy.deepcopy(orig)
+          read('product-guide.html','2cfbdeccb090c1af9b0df864b43e61f51df550f3')
+          for r in m['published']:
+           read(r['path'],r['blob']);assert all(orig[r['code']].get(k)==v for k,v in r['new'].items()),'published data conflict '+r['code']
+          for r in rows:
+           h=read(r['path'],r['blob']).decode();assert all(orig[r['code']].get(k)==v for k,v in r['old'].items()),'baseline data conflict '+r['code']
+           if r['code']!='ORDER':
+            import html
+            assert [c['url'] for c in r['old']['cards']]==[c['url'] for c in r['new']['cards']]
+            assert all(c['url'] in html.unescape(h) for c in r['old']['cards']),'legacy URL missing '+r['code']
+           if r['code']=='ORDER':
+            matches=list(re.finditer(r'<section\b[^>]*\bid="demo"[^>]*>',h));assert len(matches)==1;j=h.index('</section>',matches[0].end());assert h[j-6:j]=='</div>';h=h[:j-6]+r['fragment']+h[j-6:];assert h.count('</head>')==1;h=h.replace('</head>',m['style']+'</head>',1);assert h.count('class="r9-central-card"')==14
+           else:
+            for op in r['ops']:
+                       section=op.get('section'); matches=list(re.finditer(r'<section\b[^>]*\bid="'+re.escape(section)+r'"[^>]*>[\s\S]*?</section>',h)) if section else []
+                       if section:assert len(matches)==1,section; mm=matches[0];t=mm.group()
+                       else:t=h
+                       if op['op']=='replace':assert t.count(op['old'])==op['count'];u=t.replace(op['old'],op['new'])
+                       elif op['op']=='append_container':
+                        endtag=re.search(r'</div>\s*</section>$',t);assert endtag;u=t[:endtag.start()]+op['html']+t[endtag.start():]
+                       else:raise ValueError('unknown operation')
+                       h=h[:mm.start()]+u+h[mm.end():] if section else u
+           dest=C/r['path'];dest.parent.mkdir(parents=True,exist_ok=True);dest.write_text(h)
+           for k,v in r['new'].items():new[r['code']][k]=v
+          assert {k for k in orig if orig[k]!=new[k]}=={r['code'] for r in rows}
+          for k in orig:
+           for field in ('lp','flyer','official','primary','pin','preparing','support','detail'):assert orig[k].get(field)==new[k].get(field),(k,field)
+          (C/'product-guide-data.js').write_text(raw[:start]+json.dumps(new,ensure_ascii=False,indent=2)+raw[end:]);subprocess.run(['node','--check',str(C/'product-guide-data.js')],check=True)
+          print('PASS baseline and candidate-only preparation; no publication')
+          R9_PREP
+          cat > /tmp/r9-browser/qa.cjs <<'R9_JS'
+          const {chromium}=require('playwright');const fs=require('fs'),path=require('path'),crypto=require('crypto'),assert=require('node:assert/strict');
+          const M=JSON.parse(fs.readFileSync('/tmp/r9-stage7.json')),OUT='/tmp/r9-evidence',ROOT=process.env.GITHUB_WORKSPACE,BASE='https://dpromstk2000-lab.github.io/dpro-line-systems-site/';const report={groups:{},tests:[],transport:[],scope:'native document GET with JS disabled; exact source replay in isolated Chromium; local candidate and published UI; no business network or writes'};
+          const sha=b=>crypto.createHash('sha256').update(b).digest('hex');const save=()=>fs.writeFileSync(OUT+'/STAGE7_QA.json',JSON.stringify(report,null,2));
+          function analyticsOnly(a,b){
+           const ref=b.toString('utf8'),actual=a.toString('utf8');if(!Buffer.from(ref).equals(b)||!Buffer.from(actual).equals(a))return {ok:false,reason:'encoding'};
+           // Exact byte insertion immediately before the original closing body. No normalization of application markup.
+           const i=ref.lastIndexOf('</body>'), n=actual.length-ref.length;if(i<0||n<=0||n>8192||actual.slice(0,i)!==ref.slice(0,i)||actual.slice(i+n)!==ref.slice(i))return {ok:false,reason:'not exact single insertion at body end'};
+           const delta=actual.slice(i,i+n),match=/^\s*<script\b([\s\S]*?)>\s*<\/script\s*>\s*$/i.exec(delta);if(!match)return {ok:false,reason:'not one empty script element'};
+           const attrs=match[1];let pos=0;const values={};const allowed=new Set(['defer','async','src','integrity','data-cf-beacon','crossorigin','type']);
+           while(pos<attrs.length){const rest=attrs.slice(pos);if(/^\s*$/.test(rest))break;const x=/^\s+([A-Za-z][\w-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'`=<>]+)))?/.exec(rest);if(!x)return {ok:false,reason:'attribute grammar',names:Object.keys(values)};const k=x[1].toLowerCase();if(!allowed.has(k)||Object.hasOwn(values,k))return {ok:false,reason:'unknown or duplicate attribute',names:[...Object.keys(values),k]};values[k]=x[2]??x[3]??x[4]??'';pos+=x[0].length;}
+           const names=Object.keys(values),type=(values.type??'').trim().toLowerCase();if(!['','text/javascript','application/javascript','module','text/plain'].includes(type))return {ok:false,reason:'unsafe script type',names,type:type.slice(0,100)};let u;try{u=new URL(values.src)}catch{return {ok:false,reason:'script URL missing',names}};
+           if(u.origin!=='https://static.cloudflareinsights.com'||u.username||u.password||u.search||u.hash||!/^\/beacon\.min\.js(?:\/[a-z0-9._-]+)?$/i.test(u.pathname))return {ok:false,reason:'script URL not allowed',names};
+           if(values.crossorigin!==undefined&&!['','anonymous'].includes(values.crossorigin.toLowerCase()))return {ok:false,reason:'crossorigin',names};
+           if(values.integrity===undefined||!/^sha(?:256|384|512)-[A-Za-z0-9+/=]+(?:\s+sha(?:256|384|512)-[A-Za-z0-9+/=]+)*$/.test(values.integrity.trim()))return {ok:false,reason:'integrity grammar',names};
+           try{let v=values['data-cf-beacon'];if(typeof v!=='string'||v.length>4096)throw 0;v=v.replace(/&quot;|&#34;|&#x22;/gi,'"').replace(/&apos;|&#39;|&#x27;/gi,"'").replace(/&amp;/gi,'&');const x=JSON.parse(v);if(!x||typeof x!=='object'||Array.isArray(x))throw 0;}catch{return {ok:false,reason:'beacon data not JSON object',names}};
+           return {ok:true,reason:'exact original HTML plus one external analytics tag; blocked in actual-response replay',names,type,analyticsUrl:u.href,deltaBytes:Buffer.byteLength(delta)};
+          }
+          {const ref=Buffer.from('<html><body><p>日本語</p>\n</body>\n</html>\n');const mk=t=>Buffer.from(ref.toString().replace('</body>',t+'</body>'));const tag=`<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v123-ab" data-cf-beacon='{&quot;r&quot;:1}' crossorigin="" integrity="sha512-AbC=="></script>`;assert.ok(analyticsOnly(mk(tag),ref).ok);assert.ok(!analyticsOnly(mk(tag.replace('defer ','onload="x" ')),ref).ok);assert.ok(!analyticsOnly(mk(tag.replace('static.cloudflareinsights.com','example.com')),ref).ok);assert.ok(!analyticsOnly(Buffer.from(mk(tag).toString().replace('日本語','変更')),ref).ok);assert.ok(!analyticsOnly(mk(tag+tag),ref).ok);assert.ok(analyticsOnly(mk(tag.replace('<script ','<script type="text/javascript" ')),ref).ok);assert.ok(analyticsOnly(mk(tag.replace('<script ','<script type="module" ')),ref).ok);assert.ok(!analyticsOnly(mk(tag.replace('<script ','<script type="module" ').replace('static.cloudflareinsights.com','example.com')),ref).ok);assert.ok(!analyticsOnly(mk(tag.replace('</script>','alert(1)</script>')),ref).ok);assert.ok(!analyticsOnly(mk(tag.replace('<script ','<script type="speculationrules" ')),ref).ok);assert.ok(!analyticsOnly(mk(tag.replace('<script ','<script type="text/javascript" type="text/javascript" ')),ref).ok);assert.ok(analyticsOnly(mk(tag.replace('<script ','<script type="text/plain" ')),ref).ok);assert.ok(!analyticsOnly(mk(tag.replace('<script ','<script type="importmap" ')),ref).ok);assert.ok(!analyticsOnly(mk(tag.replace('integrity="sha512-AbC=="','')),ref).ok);console.log('PASS analytics insertion fixtures 14/14; actual response replay required; module allowed only on validated blocked beacon');}
+          async function check(code,name,fn){try{await fn();report.tests.push({code,name,pass:true});console.log('PASS '+code+' '+name);return true}catch(e){report.tests.push({code,name,pass:false,error:String(e.message).slice(0,500)});console.log('HOLD '+code+' '+name+' '+String(e.message).slice(0,250));return false}finally{save()}}
+          const ext=p=>({'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.jpeg':'image/jpeg','.json':'application/json'}[path.extname(p)]||'application/octet-stream');
+          async function ui(browser,row,w,portal,live=false){const ctx=await browser.newContext({viewport:{width:w,height:900},serviceWorkers:'block'});try{await ctx.route('**/*',async r=>{const q=r.request(),u=new URL(q.url());if(q.method()!=='GET'||!u.href.startsWith(BASE))return r.abort();if(live)return r.continue();const rel=decodeURIComponent(u.pathname.slice(new URL(BASE).pathname.length)),disk=path.resolve(ROOT,rel);if(!disk.startsWith(path.resolve(ROOT)+path.sep))return r.abort();let f=path.join(OUT,'candidate',rel);if(!fs.existsSync(f))f=disk;if(!fs.existsSync(f)||!fs.statSync(f).isFile())return r.abort();return r.fulfill({status:200,contentType:ext(f),body:fs.readFileSync(f)});});const p=await ctx.newPage();await p.goto(BASE+(portal?'product-guide.html?code='+row.code+'&view=demo':row.path),{waitUntil:'domcontentloaded'});const selector=portal?'#experience':row.code==='CONSTRUCTION'?'.r9e-entry':row.code==='ORDER'?'.r9-central-entry':row.code==='VET'?'#r9b-vet-entry':row.code==='LANDSCAPE_EXTERIOR'?'#landscape-role-demo-r1':row.code==='GREEN'?'#r9e-green':row.code==='DENTAL'?'#r9b-dental-entry':'.r9c-entry';const block=p.locator(selector);await block.waitFor({timeout:12000});if(!portal)assert.match(await block.innerText(),/体験したい業務を選ぶ/);const cards=(!portal&&row.code==='BTYPE')?row.new.cards.filter(c=>{const u=new URL(c.url),d=new URL(row.demo_url);return u.origin===d.origin&&u.pathname===d.pathname}):row.new.cards;for(const c of cards){const expected=new URL(c.url,BASE).href;const a=await block.locator('a').evaluateAll((els,u)=>els.filter(e=>e.href===u).map(e=>({visible:!!e.getClientRects().length,target:e.target,text:e.innerText})),expected);assert.equal(a.length,1,c.label);assert.ok(a[0].visible&&a[0].target==='_blank',c.label);assert.ok(a[0].text.includes(c.label),c.label);}assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow');await block.scrollIntoViewIfNeeded();await p.screenshot({path:OUT+'/'+row.code+'-'+w+(portal?'-portal':'-detail')+(live?'-LIVE':'')+'.png'});}finally{await ctx.close()}}
+          async function native(browser,url,allowed){const ctx=await browser.newContext({javaScriptEnabled:false,serviceWorkers:'block'});try{await ctx.route('**/*',r=>{const q=r.request();return q.method()==='GET'&&q.resourceType()==='document'&&allowed(new URL(q.url()))?r.continue():r.abort()});const p=await ctx.newPage(),r=await p.goto(url,{waitUntil:'domcontentloaded',timeout:20000});assert.equal(r.status(),200);assert.ok(allowed(new URL(p.url())));return await r.body()}finally{await ctx.close()}}
+          async function publicBytes(url,expected){const r=await fetch(url,{redirect:'follow',signal:AbortSignal.timeout(20000)}),b=Buffer.from(await r.arrayBuffer());assert.equal(r.status,200);assert.equal(new URL(r.url).origin,new URL(url).origin);assert.equal(sha(b),expected,'public source SHA mismatch');return b}
+          async function isolated(browser,url,w,payload,action,analyticsUrl=null){const ctx=await browser.newContext({viewport:{width:w,height:900},serviceWorkers:'block',permissions:[]});const denied=[],errors=[];try{await ctx.route('**/*',r=>{const q=r.request(),u=new URL(q.url());if(q.method()==='GET'&&u.protocol==='data:'&&q.resourceType()==='image')return r.continue();const v=payload.get(u.origin+u.pathname);if(q.method()==='GET'&&v)return r.fulfill({status:200,body:v.b,contentType:v.type});if(analyticsUrl&&q.method()==='GET'&&q.resourceType()==='script'&&u.href===analyticsUrl)return r.abort();if(u.pathname!='/favicon.ico')denied.push(q.method()+' '+u.origin+u.pathname);return r.abort()});const p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));await p.goto(url,{waitUntil:'domcontentloaded'});await action(p);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));assert.deepEqual(errors,[]);assert.deepEqual(denied,[]);}finally{await ctx.close()}}
+          async function order(browser){const row=M.order,g=M.order_static,payload=new Map();let ok=true;for(const [p,expected,type] of g.files){const good=await check(row.code,'public SHA '+p,async()=>{const b=await publicBytes(g.origin+p,expected);payload.set(g.origin+p,{b,type});if(p==='/order/demo.html')payload.set(g.origin+'/order/demo',{b,type})});ok=good&&ok}if(!ok){report.groups.ORDER={status:'HOLD_PUBLIC_SOURCE'};save();return}const ref=payload.get(g.origin+'/order/demo.html').b;const nativeBodies=new Map();
+           for(const [key] of g.routes){const c=row.new.cards.find(c=>new URL(c.url).searchParams.get('r9')===key);const good=await check(row.code,'native '+key,async()=>{const b=await native(browser,c.url,u=>u.origin===g.origin&&payload.has(u.origin+u.pathname)&&u.searchParams.get('r9')===key);const d=sha(b)===sha(ref)?{ok:true,reason:'EXACT'}:analyticsOnly(b,ref);report.transport.push({code:row.code,key,...d,actual:sha(b),expected:sha(ref)});console.log('ORDER transport '+key+' '+JSON.stringify(d));assert.ok(d.ok,JSON.stringify(d));nativeBodies.set(key,{b,analyticsUrl:d.analyticsUrl||null});});ok=good&&ok}
+           for(const w of [1440,390])for(const [key,role,view,title] of g.routes){const good=await check(row.code,w+' '+key,async()=>{const c=row.new.cards.find(c=>new URL(c.url).searchParams.get('r9')===key);const n=nativeBodies.get(key);assert.ok(n,'native response not verified');const replay=new Map(payload);for(const p of ['/order/demo.html','/order/demo'])replay.set(g.origin+p,{b:n.b,type:'text/html; charset=utf-8'});await isolated(browser,c.url,w,replay,async p=>{await p.locator('[name=code]').fill('1234');await p.locator('#loginForm button').click();await p.locator('#roleSelect').waitFor({timeout:5000});assert.equal(await p.locator('#roleSelect').inputValue(),role);assert.equal(await p.locator('#menu button.active').getAttribute('data-page'),view);assert.equal(await p.locator('#main h1').innerText(),title)},n.analyticsUrl)});ok=good&&ok}
+           for(const w of [1440,390])for(const portal of [false,true]){const good=await check(row.code,w+(portal?' portal':' detail')+' cards',()=>ui(browser,row,w,portal));ok=good&&ok}report.groups.ORDER={status:ok?'PASS_READY_TO_INTEGRATE':'HOLD',cards:row.count};save();}
+          async function layoutOnly(browser,row){let ok=true;const same=await check(row.code,'existing links unchanged; no new routes',async()=>{assert.deepEqual(row.old.cards.map(c=>[c.url,c.label,c.kind]),row.new.cards.map(c=>[c.url,c.label,c.kind]));});ok=same&&ok;for(const w of [1440,390])for(const portal of [false,true]){const good=await check(row.code,w+(portal?' portal':' detail')+' layout only',()=>ui(browser,row,w,portal));ok=good&&ok}report.groups[row.code]={status:ok?'PASS_LAYOUT_ONLY':'HOLD_LAYOUT',cards:row.new.cards.length,operationalStatus:'HOLD_EXISTING_DEMO_ISOLATION',scope:row.scope};save()}
+          (async()=>{const browser=await chromium.launch();try{for(const row of M.published){let ok=true;for(const w of [1440,390])for(const portal of [false,true]){const good=await check(row.code,w+(portal?' portal':' detail')+' published UI',()=>ui(browser,row,w,portal,true));ok=good&&ok}report.groups[row.code]={status:ok?'PASS_PUBLISHED':'HOLD_PUBLISHED_UI',cards:row.new.cards.length};save();}await order(browser);for(const row of M.candidates)await layoutOnly(browser,row);}finally{await browser.close();save()}console.log(JSON.stringify(report.groups));if(M.published.some(r=>report.groups[r.code]?.status!=='PASS_PUBLISHED'))process.exitCode=1;})().catch(e=>{console.error(e);save();process.exitCode=1});
+          R9_JS
+          cat > /tmp/r9-commit.py <<'R9_COMMIT'
+          import json,pathlib,hashlib,shutil,subprocess
+          P=pathlib.Path('.'); E=pathlib.Path('/tmp/r9-evidence'); C=E/'candidate';m=json.loads(pathlib.Path('/tmp/r9-stage7.json').read_text());rows=[m['order']]+m['candidates'];q=json.loads((E/'STAGE7_QA.json').read_text());assert all(q['groups'][r['code']]['status']=='PASS_PUBLISHED' for r in m['published'])
+          selected=[r for r in rows if q['groups'].get(r['code'],{}).get('status')==('PASS_READY_TO_INTEGRATE' if r['code']=='ORDER' else 'PASS_LAYOUT_ONLY')];blob=lambda b:hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()
+          shared=P/'product-guide-data.js';raw=shared.read_bytes();assert blob(raw)=='d6738b39b422a5dfd7010991387a0c4391c70c5f';s=raw.decode();start=s.index('{');end=s.rindex('}')+1;orig=json.loads(s[start:end]);new=json.loads(json.dumps(orig));files=[]
+          for r in selected:
+           p=P/r['path'];assert blob(p.read_bytes())==r['blob'];shutil.copyfile(C/r['path'],p);files.append(r['path'])
+           for k,v in r['new'].items():new[r['code']][k]=v
+          assert {k for k in orig if orig[k]!=new[k]}=={r['code'] for r in selected}
+          for k in orig:
+           for field in ('lp','flyer','official','primary','pin','preparing','support','detail'):assert orig[k].get(field)==new[k].get(field)
+          if selected:
+           shared.write_text(s[:start]+json.dumps(new,ensure_ascii=False,indent=2)+s[end:]);subprocess.run(['node','--check',str(shared)],check=True);portal=P/'product-guide.html';assert blob(portal.read_bytes())=='2cfbdeccb090c1af9b0df864b43e61f51df550f3';t=portal.read_text();old='product-guide-data.js?v=20261206-r9-stage6';assert t.count(old)==1;portal.write_text(t.replace(old,'product-guide-data.js?v=20261206-r9-stage7',1));files+=['product-guide-data.js','product-guide.html']
+          assert sorted(files)==sorted(subprocess.check_output(['git','diff','--name-only'],text=True).splitlines());(E/'INTEGRATION.json').write_text(json.dumps({'selected':[r['code'] for r in selected],'held':[r['code'] for r in rows if r not in selected],'layout_only':[r['code'] for r in selected if r['code']!='ORDER'],'operational_hold':[r['code'] for r in rows if r['code']!='ORDER' or r not in selected],'files':files},ensure_ascii=False,indent=2));print((E/'INTEGRATION.json').read_text());
+          for p in files:subprocess.run(['git','add','--',p],check=True)
+          R9_COMMIT
+          python /tmp/r9-prepare.py
+          node --check /tmp/r9-browser/qa.cjs
+      - name: Install isolated browser runner
+        working-directory: /tmp/r9-browser
+        run: |
+          printf '{"name":"r9-central-qa","private":true,"version":"1.0.0"}' > package.json
+          npm install --no-save --package-lock=false playwright@1.55.0
+          npx playwright install --with-deps chromium
+      - name: Published landscape, order replay, and existing-link layout QA
+        working-directory: /tmp/r9-browser
+        run: node qa.cjs
+      - name: Integrate only passing products
+        run: |
+          set -euo pipefail
+          python /tmp/r9-commit.py
+          if git diff --cached --quiet; then echo 'No passing new candidate'; exit 0; fi
+          git diff --cached --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'DPRO R9: guarded order and existing GREEN DENTAL card layout'
+          git push origin HEAD:main
+          git rev-parse HEAD | tee /tmp/r9-evidence/commit.txt
+      - name: Preserve evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DPRO_R9_STAGE7_EVIDENCE
+          path: /tmp/r9-evidence/
+          if-no-files-found: warn
