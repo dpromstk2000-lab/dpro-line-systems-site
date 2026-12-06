@@ -43,7 +43,7 @@
   }
 
   function fillCounts(){
-    const count = (DATA().systems.length || 55) + document.querySelectorAll("[data-dpro-new-code]").length;
+    const count = (DATA().systems.length || 55) + (document.querySelector("[data-p36-proposals]") ? 3 : document.querySelectorAll("[data-dpro-new-code]").length);
     document.querySelectorAll('[data-p36-count]').forEach(node => node.textContent = String(count));
     document.querySelectorAll('[data-p36-year]').forEach(node => node.textContent = String(new Date().getFullYear()));
   }
@@ -122,6 +122,7 @@
     }
 
     const newEntries = Array.from(document.querySelectorAll('[data-dpro-new-code]'));
+    newEntries.forEach(node=>node.addEventListener("click", e=>{const b=e.target.closest("[data-p36-copy-url]");if(b)copyText(b.getAttribute("data-p36-copy-url")||"",b);}));
     const extraSystems = newEntries.map(node=>({code:node.dataset.dproNewCode,name:node.querySelector('h3')?.textContent || '',category:node.dataset.dproNewCategory,tagline:node.textContent,summary:'',features:[],systemPage:node.querySelector('.is-product')?.getAttribute('href')}));
     injectItemListJsonLd([...systems,...extraSystems]);
     const searchableSystems = [...systems,...extraSystems];
@@ -248,7 +249,7 @@
   function renderProposalHub(){
     const grid = document.querySelector('[data-p36-proposals]');
     if (!grid) return;
-    const systems = DATA().systems || [];
+    const systems = [...(DATA().systems || []), ...[{"code":"MAINTENANCE","name":"設備保守・定期点検","assetSlug":"maintenance","category":"professional_business","tagline":"施設・設備の台帳から、点検予定・結果・是正までをひとつに。（公開DEMO・商用本番準備中）","summary":"施設・設備の台帳から、点検予定・結果・是正までをひとつに。","features":["施設・設備台帳","点検カレンダー","担当者の割当","点検結果の記録","未完了・期限超過","是正対応の管理"],"systemPage":"maintenance.html","lpUrl":"lp-maintenance.html","flyerHtml":"flyer-maintenance.html","demoUrl":"https://dpro-maintenance-r57-prod.dpromstk2000.workers.dev/try/"},{"code":"ORDER","name":"卸売受発注・担当者別管理","assetSlug":"order","category":"professional_business","tagline":"電話・FAXからの転記を減らす、発注・受注・承認・分納管理。（公開DEMO・商用本番準備中）","summary":"電話・FAXからの転記を減らす、発注・受注・承認・分納管理。","features":["注文・受注一覧","購入者による発注","営業担当の承認","分納・出荷管理","商品・契約単価","管理者台帳"],"systemPage":"order.html","lpUrl":"lp-order.html","flyerHtml":"flyer-order.html","demoUrl":"https://dpro-shop.com/order/demo.html"},{"code":"CONSTRUCTION","name":"専門工事・現場管理","assetSlug":"construction","category":"home_building","tagline":"現場・工期・進捗・検査・是正を、使いやすく一元管理。（公開DEMO・商用本番準備中）","summary":"現場・工期・進捗・検査・是正を、使いやすく一元管理。","features":["現場登録・一覧","進捗・工程管理","検査・是正管理","顧客・元請管理","会社・営業所設定","LINE受付体験"],"systemPage":"systems/construction.html","lpUrl":"lp-construction.html","flyerHtml":"flyer-construction.html","demoUrl":"demo-construction.html"}]];
     const categories = DATA().categories || {};
     const params = new URLSearchParams(location.search);
     const requestedCode = String(params.get('code') || '').trim().toUpperCase();

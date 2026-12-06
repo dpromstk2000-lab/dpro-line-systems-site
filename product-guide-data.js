@@ -6485,7 +6485,7 @@ window.DPROProductGuide = {
       "是正対応の管理"
     ],
     "detail": "maintenance.html",
-    "lp": "guide-maintenance.html",
+    "lp": "lp-maintenance.html",
     "flyer": "flyer-maintenance.html",
     "official": "https://dpro-shop.com/systems/maintenance.html",
     "primary": {
@@ -6552,7 +6552,7 @@ window.DPROProductGuide = {
       "管理者台帳"
     ],
     "detail": "order.html",
-    "lp": "order.html#flow",
+    "lp": "lp-order.html",
     "flyer": "flyer-order.html",
     "official": "https://dpro-shop.com/systems/order.html",
     "primary": {
@@ -6601,7 +6601,7 @@ window.DPROProductGuide = {
       "LINE受付体験"
     ],
     "detail": "systems/construction.html",
-    "lp": "systems/construction.html#introduction",
+    "lp": "lp-construction.html",
     "flyer": "flyer-construction.html",
     "official": "https://dpro-shop.com/systems/construction.html",
     "primary": {
