@@ -87,7 +87,7 @@ jobs:
                 await p.locator('#r57-app-shell').waitFor({state:'visible'});
                 log(width+' local UI login','PASS');
                 for(const [key,title] of [['dashboard','ダッシュボード'],['assets','設備台帳'],['schedule','点検計画'],['reports','作業報告・履歴'],['issues','是正対応'],['notifications','通知確認'],['facilities','施設管理'],['systemcheck','システムチェック']]){
-                  const b=p.locator(`button[data-page="${key}"]`);if(!await b.isVisible()){await p.locator('#menuToggle').click();}
+                  const b=p.locator(`button[data-page="${key}"]`);if(width<=900 && !await p.locator('#sidebar').evaluate(el=>el.classList.contains('open'))){await p.locator('#menuToggle').click();await p.locator('#sidebar.open').waitFor({state:'visible'});}
                   await b.click();await p.waitForTimeout(200);
                   const body=await p.locator('#main').innerText();if(!body.trim())throw Error('Empty demo main: '+key);
                   await p.screenshot({path:path.join(out,`PUBLIC_DEMO_${width}_${key}.png`),fullPage:false});
