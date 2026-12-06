@@ -6494,37 +6494,61 @@ window.DPROProductGuide = {
       "owner": true
     },
     "pin": "1234",
-    "cards": [],
-    "guide": "guide-maintenance.html",
-    "preparing": true,
-    "authNote": "1234でダッシュボードに入り、左メニューから業務を選びます。",
-    "modeNote": "ブラウザ内の体験版。本番Worker・D1・LINE送信には非接続（ソース確認）",
-    "steps": [
+    "cards": [
+      {
+        "label": "ダッシュボード",
+        "description": "未完了・期限超過・点検・是正の状況",
+        "url": "https://dpro-maintenance-r57-prod.dpromstk2000.workers.dev/try/?r9=dashboard",
+        "kind": "business"
+      },
       {
         "label": "設備台帳",
-        "description": "左メニュー「設備台帳」"
+        "description": "施設別設備・点検周期・検索・詳細",
+        "url": "https://dpro-maintenance-r57-prod.dpromstk2000.workers.dev/try/?r9=assets",
+        "kind": "business"
       },
       {
         "label": "点検計画",
-        "description": "左メニュー「点検計画」"
+        "description": "月間予定・点検期限・担当者・訪問日時",
+        "url": "https://dpro-maintenance-r57-prod.dpromstk2000.workers.dev/try/?r9=schedule",
+        "kind": "business"
       },
       {
         "label": "作業報告・履歴",
-        "description": "左メニュー「作業報告・履歴」"
+        "description": "点検結果・判定・報告・履歴",
+        "url": "https://dpro-maintenance-r57-prod.dpromstk2000.workers.dev/try/?r9=reports",
+        "kind": "business"
       },
       {
         "label": "是正対応",
-        "description": "左メニュー「是正対応」"
-      },
-      {
-        "label": "施設管理",
-        "description": "左メニュー「施設管理」"
+        "description": "NG指摘・期限・担当・対応履歴",
+        "url": "https://dpro-maintenance-r57-prod.dpromstk2000.workers.dev/try/?r9=issues",
+        "kind": "business"
       },
       {
         "label": "通知確認",
-        "description": "左メニュー「通知確認」（実通知なし）"
+        "description": "期限・点検・是正の通知文面（送信なし）",
+        "url": "https://dpro-maintenance-r57-prod.dpromstk2000.workers.dev/try/?r9=notifications",
+        "kind": "business"
+      },
+      {
+        "label": "施設管理",
+        "description": "施設情報の登録・編集（端末内）",
+        "url": "https://dpro-maintenance-r57-prod.dpromstk2000.workers.dev/try/?r9=facilities",
+        "kind": "business"
+      },
+      {
+        "label": "SYSTEM CHECK",
+        "description": "公開DEMOの状態確認（本番稼働判定ではない）",
+        "url": "https://dpro-maintenance-r57-prod.dpromstk2000.workers.dev/try/?r9=systemcheck",
+        "kind": "business"
       }
     ],
+    "guide": "guide-maintenance.html",
+    "preparing": true,
+    "authNote": "共通コード1234を入力すると選択した業務画面を表示します。架空データはこのブラウザに保存されます。本番D1・LINE・メール・SMSへの接続はありません。各カードは別タブで開きます。",
+    "modeNote": "ブラウザ内の体験版。本番Worker・D1・LINE送信には非接続（ソース確認）",
+    "steps": [],
     "checkNote": "公開DEMOの左メニュー「システムチェック」。本番稼働判定ではありません。",
     "support": [
       {
