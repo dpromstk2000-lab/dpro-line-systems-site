@@ -18,7 +18,7 @@ concurrency:
 jobs:
   central:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -106,15 +106,15 @@ jobs:
           cat > /tmp/r8-run/browser.cjs <<'JS_R8'
           const { chromium } = require('playwright');
           const fs=require('fs'); const assert=require('node:assert/strict');
-          const base=process.env.QA_BASE || 'http://127.0.0.1:8765/';
-          const live=base.startsWith('https:');const out=process.env.QA_OUT||'/tmp/r8-qa';fs.mkdirSync(out,{recursive:true});
+          const base=process.env.QA_BASE || 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/';
+          const live=process.env.QA_MODE==='live';const out=process.env.QA_OUT||'/tmp/r8-qa';fs.mkdirSync(out,{recursive:true});
           const T={MAINTENANCE:['lp-maintenance.html','maintenance.html','flyer-maintenance.html',11],ORDER:['lp-order.html','order.html','flyer-order.html',2],CONSTRUCTION:['lp-construction.html','systems/construction.html','flyer-construction.html',4]};
           let results=[];const test=async(name,fn)=>{try{const detail=await fn();results.push({name,status:'PASS',detail});console.log('PASS',name)}catch(e){results.push({name,status:'FAIL',detail:String(e).slice(0,2000)});console.error('FAIL',name,String(e).slice(0,500));}};
           const url=(p)=>new URL(p,base).href;const origin=new URL(base).origin;
           (async()=>{
            const browser=await chromium.launch({headless:true});
            // No form submission, API/XHR/fetch, worker, websocket or business operation. Only public HTML/static resources.
-           async function context(width){const c=await browser.newContext({viewport:{width,height:900},acceptDownloads:true,serviceWorkers:'block'});await c.grantPermissions(['clipboard-read','clipboard-write'],{origin});await c.route('**/*',async r=>{const q=r.request(),u=q.url(),type=q.resourceType();if(q.method()!=='GET'||['xhr','fetch','websocket','eventsource','ping','manifest','media'].includes(type)||/workers\.dev|supabase\.(co|in)|\/api\/|\/auth\/|\/rest\/|\/functions\/|\/webhook/i.test(u))return r.abort();if(type==='document'&&!q.isNavigationRequest())return r.abort();if(type==='document'&&q.frame().parentFrame())return r.abort();if(!live&&new URL(u).origin!==origin&&!u.startsWith('data:')&&!u.startsWith('blob:'))return r.abort();if(type==='script'&&new URL(u).origin!==origin&&!u.startsWith('data:')&&!/\.github\.io$/.test(new URL(u).hostname))return r.abort();return r.continue();});return c;}
+           async function context(width){const c=await browser.newContext({viewport:{width,height:900},acceptDownloads:true,serviceWorkers:'block'});await c.grantPermissions(['clipboard-read','clipboard-write'],{origin});await c.route('**/*',async r=>{const q=r.request(),u=q.url(),type=q.resourceType();if(q.method()!=='GET'||['xhr','fetch','websocket','eventsource','ping','manifest','media'].includes(type)||/workers\.dev|supabase\.(co|in)|\/api\/|\/auth\/|\/rest\/|\/functions\/|\/webhook/i.test(u))return r.abort();if(type==='document'&&!q.isNavigationRequest())return r.abort();if(type==='document'&&q.frame().parentFrame())return r.abort();if(!live){if(u.startsWith('data:')||u.startsWith('blob:'))return r.continue();if(!u.startsWith(base))return r.abort();const source=new URL(u.slice(base.length), 'http://127.0.0.1:8765/');if(source.origin!=='http://127.0.0.1:8765')return r.abort();try{const response=await r.fetch({url:source.href,maxRedirects:0,timeout:20000});return r.fulfill({response});}catch(e){console.error('LOCAL_STATIC_FETCH',source.pathname,String(e));return r.abort();}}if(type==='script'&&new URL(u).origin!==origin&&!u.startsWith('data:')&&!/\.github\.io$/.test(new URL(u).hostname))return r.abort();return r.continue();});return c;}
            async function open(p,loc){let r=await p.goto(loc,{waitUntil:'domcontentloaded',timeout:25000});assert(r&&r.ok(),`HTTP ${r?.status()} ${loc}`);}
            async function copy(p,card,lp){const b=card.locator('[data-p36-copy-url]');assert.equal(await b.count(),1);let expected=live?url(lp):url(lp); // static extra catalog copy always uses canonical public URL
            const attr=await b.getAttribute('data-p36-copy-url');assert.equal(new URL(attr).pathname.split('/').at(-1),lp);await p.bringToFront();await b.click();await p.waitForTimeout(200);assert.equal(await p.evaluate(()=>navigator.clipboard.readText()),attr);return attr;}
@@ -163,7 +163,7 @@ jobs:
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/r8-server.log 2>&1 &
           trap 'kill $! 2>/dev/null || true' EXIT
           for i in {1..10}; do curl -fsS http://127.0.0.1:8765/systems.html -o /dev/null && break; sleep 1; done
-          QA_BASE=http://127.0.0.1:8765/ QA_OUT=/tmp/r8-qa node /tmp/r8-run/browser.cjs
+          QA_MODE=local QA_BASE=https://dpromstk2000-lab.github.io/dpro-line-systems-site/ QA_OUT=/tmp/r8-qa node /tmp/r8-run/browser.cjs
       - name: Commit only validated marketing navigation changes
         if: inputs.mode == 'integrate'
         shell: bash
@@ -185,7 +185,7 @@ jobs:
           set -euo pipefail
           curl -fsSL 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems.html?qa=r8' -o /tmp/r8-live.html
           grep -F 'product-v3.6.js?v=20261206-r8-central' /tmp/r8-live.html
-          QA_BASE=https://dpromstk2000-lab.github.io/dpro-line-systems-site/ QA_OUT=/tmp/r8-qa node /tmp/r8-run/browser.cjs
+          QA_MODE=live QA_BASE=https://dpromstk2000-lab.github.io/dpro-line-systems-site/ QA_OUT=/tmp/r8-qa node /tmp/r8-run/browser.cjs
       - name: Preserve QA evidence
         if: always()
         uses: actions/upload-artifact@v4
