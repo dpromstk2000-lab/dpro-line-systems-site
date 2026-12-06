@@ -4865,33 +4865,127 @@ window.DPROProductGuide = {
       "owner": true
     },
     "pin": "1234",
-    "cards": [],
-    "guide": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/demo-guide.html",
-    "preparing": false,
-    "steps": [
+    "cards": [
       {
         "label": "施設管理者PC",
-        "description": "画面上部「施設管理者PC」→ 利用予定・支援計画期限"
+        "description": "架空の利用状況・未対応・期限",
+        "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=owner&view=dashboard",
+        "kind": "business"
       },
       {
-        "label": "現場スタッフ：日常確認",
-        "description": "画面上部「現場スタッフ」→ 日常確認・5領域活動記録"
+        "label": "利用予定カレンダー",
+        "description": "日・週・月の予定確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=owner&view=calendar",
+        "kind": "business"
       },
       {
-        "label": "現場スタッフ：送迎",
-        "description": "同じ現場スタッフ画面 → 送迎管理・乗車・引渡し"
+        "label": "利用予定・日常確認",
+        "description": "利用予定・日常確認を操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=owner&view=schedules",
+        "kind": "business"
       },
       {
-        "label": "保護者",
-        "description": "画面上部「保護者」→ 利用予定・欠席・遅刻・送迎変更"
+        "label": "保護者連絡",
+        "description": "架空の欠席・送迎変更等の対応",
+        "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=owner&view=requests",
+        "kind": "business"
+      },
+      {
+        "label": "送迎管理",
+        "description": "乗車・出発・引渡しの模擬確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=owner&view=transport",
+        "kind": "business"
+      },
+      {
+        "label": "5領域活動記録",
+        "description": "架空の活動記録・共有",
+        "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=owner&view=activity",
+        "kind": "business"
+      },
+      {
+        "label": "児童・保護者台帳",
+        "description": "児童・保護者の架空台帳",
+        "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=owner&view=children",
+        "kind": "business"
+      },
+      {
+        "label": "支援計画期限",
+        "description": "期限・確認状態の管理",
+        "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=owner&view=plans",
+        "kind": "business"
+      },
+      {
+        "label": "タスク・期限",
+        "description": "未完了・期限超過の確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=owner&view=tasks",
+        "kind": "business"
+      },
+      {
+        "label": "事故・ヒヤリ",
+        "description": "架空の安全記録の確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=owner&view=incidents",
+        "kind": "business"
+      },
+      {
+        "label": "施設設定",
+        "description": "施設情報・定員・提供時間",
+        "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=owner&view=settings",
+        "kind": "business"
+      },
+      {
+        "label": "職員管理",
+        "description": "架空の職員情報の確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=owner&view=staff",
+        "kind": "business"
+      },
+      {
+        "label": "職員：日常確認",
+        "description": "現場スタッフの日常確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=staff&view=schedules",
+        "kind": "business"
+      },
+      {
+        "label": "職員：送迎",
+        "description": "乗車・出発・引渡し",
+        "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=staff&view=transport",
+        "kind": "business"
+      },
+      {
+        "label": "職員：5領域活動記録",
+        "description": "現場スタッフの活動記録",
+        "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=staff&view=activity",
+        "kind": "business"
+      },
+      {
+        "label": "保護者マイページ",
+        "description": "利用予定・欠席・送迎変更・共有記録",
+        "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=family&view=family",
+        "kind": "business"
       },
       {
         "label": "公開支援プログラム",
-        "description": "画面上部「公開支援プログラム」を選択"
+        "description": "5領域の架空公開情報",
+        "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=public&view=support",
+        "kind": "business"
+      },
+      {
+        "label": "SYSTEM CHECK（模擬）",
+        "description": "タブ内DEMOの状態。本番接続検査ではない",
+        "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=owner&view=system",
+        "kind": "business"
+      },
+      {
+        "label": "操作ガイド",
+        "description": "画面内の模擬操作案内",
+        "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html?role=owner&view=guide",
+        "kind": "business"
       }
     ],
-    "authNote": "「1234で体験する」を押し、画面上部で役割を切り替えてください。",
-    "modeNote": "同一タブ内の模擬操作DEMO（写真登録は対象外）",
+    "guide": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/demo-guide.html",
+    "preparing": false,
+    "steps": [],
+    "authNote": "1234を入力するか「1234で体験する」を押してください。選択した業務画面が開きます。",
+    "modeNote": "タブ内の架空データで操作を体験します。同じタブ内で役割を切り替えると連動します。再読み込み後もタブ内の模擬データを保持します。本番API・LINE・写真登録には接続しません。",
     "support": [
       {
         "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/guide-center.html",
@@ -5156,6 +5250,114 @@ window.DPROProductGuide = {
     "pin": "1234",
     "cards": [
       {
+        "label": "管理者ダッシュボード",
+        "description": "架空の業務状況・確認事項",
+        "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-demo.html?role=owner&view=dashboard",
+        "kind": "business"
+      },
+      {
+        "label": "通所カレンダー",
+        "description": "日・週・月の通所予定",
+        "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-demo.html?role=owner&view=calendar",
+        "kind": "business"
+      },
+      {
+        "label": "利用者管理",
+        "description": "架空の利用者一覧。正式な受給者証管理ではない",
+        "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-demo.html?role=owner&view=users",
+        "kind": "business"
+      },
+      {
+        "label": "職員管理",
+        "description": "架空の職員一覧",
+        "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-demo.html?role=owner&view=staff",
+        "kind": "business"
+      },
+      {
+        "label": "利用相談・見学・体験",
+        "description": "相談から利用開始への模擬進行",
+        "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-demo.html?role=owner&view=inquiries",
+        "kind": "business"
+      },
+      {
+        "label": "出欠・送迎",
+        "description": "架空の通所・退所確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-demo.html?role=owner&view=operations",
+        "kind": "business"
+      },
+      {
+        "label": "作業・支援記録",
+        "description": "作業数量・支援内容の模擬記録",
+        "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-demo.html?role=owner&view=work",
+        "kind": "business"
+      },
+      {
+        "label": "個別支援計画",
+        "description": "架空の計画確認状況",
+        "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-demo.html?role=owner&view=plans",
+        "kind": "business"
+      },
+      {
+        "label": "工賃管理（模擬）",
+        "description": "工賃確定・支払状態の模擬操作。実支払なし",
+        "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-demo.html?role=owner&view=wages",
+        "kind": "business"
+      },
+      {
+        "label": "事故・安全",
+        "description": "架空の安全記録",
+        "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-demo.html?role=owner&view=incidents",
+        "kind": "business"
+      },
+      {
+        "label": "申し送り",
+        "description": "架空の申し送り確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-demo.html?role=owner&view=handover",
+        "kind": "business"
+      },
+      {
+        "label": "お知らせ",
+        "description": "DEMO内のお知らせ。外部送信なし",
+        "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-demo.html?role=owner&view=notices",
+        "kind": "business"
+      },
+      {
+        "label": "事業所設定",
+        "description": "架空の事業所名を変更",
+        "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-demo.html?role=owner&view=settings",
+        "kind": "business"
+      },
+      {
+        "label": "職員：出欠・送迎",
+        "description": "職員役割の当日業務",
+        "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-demo.html?role=staff&view=operations",
+        "kind": "business"
+      },
+      {
+        "label": "職員：作業・支援記録",
+        "description": "職員役割の記録入力",
+        "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-demo.html?role=staff&view=work",
+        "kind": "business"
+      },
+      {
+        "label": "利用者：利用予定・欠席連絡",
+        "description": "架空の本人予定・欠席連絡",
+        "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-demo.html?role=member&view=member",
+        "kind": "business"
+      },
+      {
+        "label": "利用者：工賃確認",
+        "description": "架空の工賃確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-demo.html?role=member&view=wages",
+        "kind": "business"
+      },
+      {
+        "label": "操作ガイド / SYSTEM CHECK（模擬）",
+        "description": "画面内の操作案内・模擬状態確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-demo.html?role=owner&view=guide",
+        "kind": "business"
+      },
+      {
         "label": "管理PC（既存DEMO画面）",
         "description": "利用者・作業・支援・工賃・設定",
         "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner.html?demo=1",
@@ -5188,8 +5390,8 @@ window.DPROProductGuide = {
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/demo-guide.html",
     "preparing": false,
-    "authNote": "上段は既存の管理DEMOです。役割別入口は従来の公開ガイドに掲載された別画面です。画面内のデモログイン案内に従ってください。",
-    "modeNote": "模擬管理DEMOと既存の役割別デモ入口。画面間のデータ同期は未確認です。",
+    "authNote": "1234を入力して「体験を開始」を押してください。選択した業務画面が開きます。既存の別画面では各画面の認証案内に従ってください。",
+    "modeNote": "架空データ専用の独立DEMOです。同一タブで役割切替できます。再読み込み・ログアウトで初期化されます。本番API・LINE・実際の工賃支払には接続しません。既存の別画面DEMOとの同期は未確認です。",
     "support": [
       {
         "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/tutorial.html#guideCenter",
