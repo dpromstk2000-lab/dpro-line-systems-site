@@ -1,0 +1,4169 @@
+/* DPRO navigation R2 | source-derived public demonstration links */
+window.DPROProductGuide = {
+  "HAIR": {
+    "name": "美容室・理容室（多機能版）",
+    "category": "美容・健康",
+    "tagline": "予約から美容カルテ・薬剤写真・再来店までを一元化。",
+    "summary": "美容室・理容室向け。LINE予約、顧客管理、美容カルテ、薬剤・写真履歴、再来店フォローまでを一体管理。",
+    "features": [
+      "LINE予約・再予約",
+      "電話・店頭受付も一元化",
+      "会員マイページ",
+      "360°美容カルテ",
+      "薬剤・写真履歴",
+      "次回来店・再来店フォロー"
+    ],
+    "detail": "systems/hair-salon.html",
+    "lp": "lp-hair.html",
+    "flyer": "flyer-hair.html",
+    "official": "https://dpro-shop.com/systems/hair",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/owner.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "LINE予約",
+        "description": "架空のお客様情報で予約を体験",
+        "url": "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/index.html"
+      },
+      {
+        "label": "会員証",
+        "description": "予約・会員情報の確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/member.html"
+      },
+      {
+        "label": "店内iPad",
+        "description": "店頭での操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/owner-ipad.html"
+      },
+      {
+        "label": "スタッフ画面",
+        "description": "現場の施術業務",
+        "url": "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/staff.html"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/demo-guide.html",
+    "preparing": false
+  },
+  "NAIL": {
+    "name": "ネイルサロン",
+    "category": "美容・健康",
+    "tagline": "写真付きデザイン予約から再来店フォローまでを、一つの流れにつなぐ。",
+    "summary": "ネイルサロン向けに、写真付きデザイン予約、前回と同じ予約、施術カルテなどの業務をまとめる業種特化型システム。",
+    "features": [
+      "写真付きデザイン予約",
+      "前回と同じ内容での再予約",
+      "施術カルテ",
+      "施術写真管理",
+      "店頭iPad運用",
+      "次回来店フォロー"
+    ],
+    "detail": "systems/nail.html",
+    "lp": "lp-nail.html",
+    "flyer": "flyer-nail.html",
+    "official": "https://dpro-shop.com/systems/nail",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/liff-nail-reserve/owner.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "LINE予約",
+        "description": "架空の予約を体験",
+        "url": "https://dpromstk2000-lab.github.io/liff-nail-reserve/index.html"
+      },
+      {
+        "label": "会員ページ",
+        "description": "会員情報を確認",
+        "url": "https://dpromstk2000-lab.github.io/liff-nail-reserve/member.html"
+      },
+      {
+        "label": "店頭iPad",
+        "description": "施術進行・カルテ・写真",
+        "url": "https://dpromstk2000-lab.github.io/liff-nail-reserve/owner-ipad.html"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/liff-nail-reserve/demo-guide.html",
+    "preparing": false
+  },
+  "ESTHE": {
+    "name": "エステ",
+    "category": "美容・健康",
+    "tagline": "今日やることから再来店フォローまでを、一つの流れにつなぐ。",
+    "summary": "エステ・リラクゼーション向けに、今日やること、予約・来店を統合、施術進捗ボードなどの業務をまとめる業種特化型システム。",
+    "features": [
+      "予約管理",
+      "事前カウンセリング",
+      "施術進捗管理",
+      "顧客カルテ",
+      "回数券管理",
+      "再来店フォロー／次回予約"
+    ],
+    "detail": "systems/esthe.html",
+    "lp": "lp-esthe.html",
+    "flyer": "flyer-esthe.html",
+    "official": "https://dpro-shop.com/systems/esthe",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-esthe-relax-line-liff/owner.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "",
+    "cards": [
+      {
+        "label": "予約・事前カウンセリング",
+        "description": "メニュー・担当・日時",
+        "url": "https://dpromstk2000-lab.github.io/dpro-esthe-relax-line-liff/index-brush.html?v=esthe-next-10b"
+      },
+      {
+        "label": "会員履歴・回数券",
+        "description": "再予約・次回来店",
+        "url": "https://dpromstk2000-lab.github.io/dpro-esthe-relax-line-liff/member.html"
+      },
+      {
+        "label": "スタッフ施術進行",
+        "description": "本日の対応",
+        "url": "https://dpromstk2000-lab.github.io/dpro-esthe-relax-line-liff/staff.html"
+      },
+      {
+        "label": "店舗iPad",
+        "description": "店頭での進行",
+        "url": "https://dpromstk2000-lab.github.io/dpro-esthe-relax-line-liff/owner-ipad.html"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/dpro-esthe-relax-line-liff/demo-guide.html",
+    "preparing": false
+  },
+  "SEITAI": {
+    "name": "整体・整骨院",
+    "category": "美容・健康",
+    "tagline": "LINE予約・来院受付から施術履歴・再来院フォローまでを、一つの流れにつなぐ。",
+    "summary": "整骨院・整体向けに、会員ホーム、4段階の来院進捗、患者履歴などの業務をまとめる業種特化型システム。",
+    "features": [
+      "予約管理",
+      "来院受付",
+      "施術進捗管理",
+      "患者履歴",
+      "回数券管理",
+      "再来院フォロー"
+    ],
+    "detail": "systems/osteopathic.html",
+    "lp": "lp-seitai.html",
+    "flyer": "flyer-seitai.html",
+    "official": "https://dpro-shop.com/systems/osteopathic",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-seitai-line/owner.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "",
+    "cards": [
+      {
+        "label": "患者予約",
+        "description": "30分単位の来院予約",
+        "url": "https://dpromstk2000-lab.github.io/dpro-seitai-line/index.html"
+      },
+      {
+        "label": "受付iPad",
+        "description": "来院・チェックイン",
+        "url": "https://dpromstk2000-lab.github.io/dpro-seitai-line/owner-ipad.html"
+      },
+      {
+        "label": "スタッフ施術進行",
+        "description": "担当患者・施術状況",
+        "url": "https://dpromstk2000-lab.github.io/dpro-seitai-line/staff.html"
+      },
+      {
+        "label": "患者ページ",
+        "description": "履歴・回数券・次回来院",
+        "url": "https://dpromstk2000-lab.github.io/dpro-seitai-line/member.html"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/dpro-seitai-line/demo-guide.html",
+    "preparing": false
+  },
+  "DENTAL": {
+    "name": "歯科",
+    "category": "医療・ペット",
+    "tagline": "家族で使えるデジタル診察券から予約・受付管理までを、一つの流れにつなぐ。",
+    "summary": "歯科医院向けに、家族で使えるデジタル診察券、30分単位の診療予約、変更・取消希望などの業務をまとめる業種特化型システム。",
+    "features": [
+      "家族デジタル診察券",
+      "30分単位の診療予約",
+      "当日急患受付",
+      "来院チェックイン",
+      "待ち列管理",
+      "電話・窓口受付"
+    ],
+    "detail": "systems/dental.html",
+    "lp": "lp-dental.html",
+    "flyer": "flyer-dental.html",
+    "official": "https://dpro-shop.com/systems/dental",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/DEGITAL-QR/demo-guide.html",
+      "label": "公開DEMO・体験案内を開く",
+      "owner": false
+    },
+    "pin": "",
+    "cards": [
+      {
+        "label": "患者・家族診察券 DEMO",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/DEGITAL-QR/hybrid.html?t=demo-dental-patient-001"
+      },
+      {
+        "label": "診療予約 DEMO",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/DEGITAL-QR/reservation.html?t=demo-dental-patient-001"
+      },
+      {
+        "label": "当日急患 DEMO",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/DEGITAL-QR/urgent.html?t=demo-dental-patient-001"
+      }
+    ],
+    "guide": "",
+    "preparing": false
+  },
+  "MEDICAL": {
+    "name": "DPRO MEDICAL",
+    "category": "医療・ペット",
+    "tagline": "予約・WEB問診・来院受付・院内進行・医院管理・医院HPまでを、ひとつの情報基盤につなぐ。",
+    "summary": "医療機関向けに、患者スマホ、予約、WEB問診、受付、待ち状況、院内進行、医院管理PC、受付iPad、スタッフ画面、医院HPをひとつの流れでまとめるDPROシステム。",
+    "features": [
+      "予約・当日受付",
+      "WEB問診",
+      "院内進行・待ち状況",
+      "患者スマホ",
+      "医院管理PC・受付iPad",
+      "医院HP・6つの診療パターン"
+    ],
+    "detail": "systems/medical.html",
+    "lp": "https://dpromstk2000-lab.github.io/dpro-medical-standard/lp.html",
+    "flyer": "https://dpromstk2000-lab.github.io/dpro-medical-standard/DPRO_MEDICAL_A4_FLYER_MASTER_V2.0.html",
+    "official": "https://dpro-shop.com/systems/medical",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-medical-standard/owner-demo.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "患者スマホ",
+        "description": "予約・問診・来院受付",
+        "url": "https://dpromstk2000-lab.github.io/dpro-medical-standard/medical-public-demo.html?role=patient&preset=STANDARD"
+      },
+      {
+        "label": "受付iPad",
+        "description": "来院受付・待ち状況",
+        "url": "https://dpromstk2000-lab.github.io/dpro-medical-standard/medical-public-demo.html?role=ipad&preset=STANDARD"
+      },
+      {
+        "label": "スタッフ",
+        "description": "院内進行・担当業務",
+        "url": "https://dpromstk2000-lab.github.io/dpro-medical-standard/medical-public-demo.html?role=staff&preset=STANDARD"
+      },
+      {
+        "label": "医院HP",
+        "description": "診療案内・予約導線",
+        "url": "https://dpromstk2000-lab.github.io/dpro-medical-standard/medical-public-demo.html?role=hp&preset=STANDARD"
+      },
+      {
+        "label": "一般・内科",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-medical-standard/medical-public-demo.html?role=owner&preset=STANDARD"
+      },
+      {
+        "label": "眼科",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-medical-standard/medical-public-demo.html?role=owner&preset=EYE"
+      },
+      {
+        "label": "小児科",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-medical-standard/medical-public-demo.html?role=owner&preset=PEDIATRIC"
+      },
+      {
+        "label": "整形外科",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-medical-standard/medical-public-demo.html?role=owner&preset=ORTHO"
+      },
+      {
+        "label": "美容医療",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-medical-standard/medical-public-demo.html?role=owner&preset=BEAUTY"
+      },
+      {
+        "label": "婦人科・女性医療",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-medical-standard/medical-public-demo.html?role=owner&preset=WOMEN"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/dpro-medical-standard/medical-public-demo.html",
+    "preparing": false
+  },
+  "VET": {
+    "name": "動物病院",
+    "category": "医療・ペット",
+    "tagline": "LINE診察券から多頭・家族管理までを、一つの流れにつなぐ。",
+    "summary": "動物病院向けに、LINE診察券、順番受付、受付PCなどの業務をまとめる業種特化型システム。",
+    "features": [
+      "LINEペット診察券",
+      "当日順番受付",
+      "30分単位の日時指定予約",
+      "QR来院受付",
+      "獣医師向け診察進行画面",
+      "会計待ちまでの進行管理"
+    ],
+    "detail": "systems/pet-care.html",
+    "lp": "lp-vet.html",
+    "flyer": "flyer-vet.html",
+    "official": "https://dpro-shop.com/systems/vet",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/owner-demo.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "ペット診察券",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/member.html?clinic_code=dpro_vet_demo&demo=ready"
+      },
+      {
+        "label": "順番受付",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/waiting.html?clinic_code=dpro_vet_demo&demo=ready"
+      },
+      {
+        "label": "共通受付を見る",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/today-board.html?clinic_code=dpro_vet_demo&demo=ready&v=vet-today-board-1"
+      },
+      {
+        "label": "病院共通設定",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/integrated-settings.html?clinic_code=dpro_vet_demo&demo=ready"
+      },
+      {
+        "label": "システム確認",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/integrated-system-check.html?clinic_code=dpro_vet_demo&demo=ready"
+      },
+      {
+        "label": "10分ガイドを開く",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/tutorial-first10.html?clinic_code=dpro_vet_demo&demo=ready&mode=replay"
+      },
+      {
+        "label": "病院ホームページ",
+        "description": "ホームページから受付の導線を確認",
+        "url": "https://dpromstk2000-lab.github.io/DPRO-PET-CARE-HP-DEMO/"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/DPRO-VET-QR/demo-guide.html",
+    "preparing": false
+  },
+  "CLEANING": {
+    "name": "クリーニング",
+    "category": "教育・生活サービス",
+    "tagline": "LINE会員証から印刷・未受取フォローまでを、一つの流れにつなぐ。",
+    "summary": "クリーニング向けに、LINE会員証、店頭受付・顧客検索、品物・加工・写真などの業務をまとめる業種特化型システム。",
+    "features": [
+      "店頭受付",
+      "品物写真管理",
+      "作業工程管理",
+      "LINE会員証",
+      "受け渡し管理",
+      "未受取フォロー"
+    ],
+    "detail": "systems/cleaning.html",
+    "lp": "lp-cleaning.html",
+    "flyer": "flyer-cleaning.html",
+    "official": "https://dpro-shop.com/systems/cleaning",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-cleaning-line-liff/owner-demo.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "店頭受付・注文管理",
+        "description": "注文の検索・受付情報",
+        "url": "https://dpromstk2000-lab.github.io/dpro-cleaning-line-liff/owner-demo.html?view=reception"
+      },
+      {
+        "label": "スタッフ作業工程",
+        "description": "工程の模擬更新",
+        "url": "https://dpromstk2000-lab.github.io/dpro-cleaning-line-liff/owner-demo.html?view=staff"
+      },
+      {
+        "label": "店舗iPad・受け渡し",
+        "description": "受け渡し・売上の模擬反映",
+        "url": "https://dpromstk2000-lab.github.io/dpro-cleaning-line-liff/owner-demo.html?view=handover"
+      },
+      {
+        "label": "未受取・長期保管",
+        "description": "対応対象の確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-cleaning-line-liff/owner-demo.html?view=followup"
+      },
+      {
+        "label": "顧客・会員証管理",
+        "description": "架空の顧客検索・会員証表示例",
+        "url": "https://dpromstk2000-lab.github.io/dpro-cleaning-line-liff/owner-demo.html?view=customers"
+      },
+      {
+        "label": "店舗設定",
+        "description": "架空設定の保存",
+        "url": "https://dpromstk2000-lab.github.io/dpro-cleaning-line-liff/owner-demo.html?view=settings"
+      },
+      {
+        "label": "品物写真・状態記録",
+        "description": "機能の紹介・撮影なし",
+        "url": "https://dpromstk2000-lab.github.io/dpro-cleaning-line-liff/owner-demo.html?view=photo"
+      },
+      {
+        "label": "受付票・タグ",
+        "description": "表示例・実発行なし",
+        "url": "https://dpromstk2000-lab.github.io/dpro-cleaning-line-liff/owner-demo.html?view=print"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/dpro-cleaning-line-liff/demo-guide.html?v=cleaning-18",
+    "preparing": false
+  },
+  "REPAIR": {
+    "name": "修理受付",
+    "category": "教育・生活サービス",
+    "tagline": "LINE相談・仮受付から引渡し・保証までを、一つの流れにつなぐ。",
+    "summary": "修理受付・修理店向けに、LINE相談・仮受付、電話・店頭も同じ受付へ、写真・預かりなどの業務をまとめる業種特化型システム。",
+    "features": [
+      "修理相談受付",
+      "電話・来店受付",
+      "預かり写真",
+      "診断・見積",
+      "修理進捗管理",
+      "引き取り・支払い記録・保証"
+    ],
+    "detail": "systems/repair.html",
+    "lp": "lp-repair.html",
+    "flyer": "flyer-repair.html",
+    "official": "https://dpro-shop.com/systems/repair",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-repair-line-liff/owner-demo.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "新規相談・受付案件",
+        "description": "架空の相談一覧",
+        "url": "https://dpromstk2000-lab.github.io/dpro-repair-line-liff/owner-demo.html?view=new_consultation"
+      },
+      {
+        "label": "診断・見積",
+        "description": "見積作成対象の確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-repair-line-liff/owner-demo.html?view=estimate_preparing"
+      },
+      {
+        "label": "お客様回答待ち",
+        "description": "見積の確認状況",
+        "url": "https://dpromstk2000-lab.github.io/dpro-repair-line-liff/owner-demo.html?view=customer_response_waiting"
+      },
+      {
+        "label": "修理進捗",
+        "description": "作業記録・使用部品",
+        "url": "https://dpromstk2000-lab.github.io/dpro-repair-line-liff/owner-demo.html?view=repairing"
+      },
+      {
+        "label": "本日引き取り",
+        "description": "引き取り対象の確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-repair-line-liff/owner-demo.html?view=today_pickup"
+      },
+      {
+        "label": "保管期限超過",
+        "description": "対応対象の確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-repair-line-liff/owner-demo.html?view=storage_overdue"
+      },
+      {
+        "label": "店舗設定",
+        "description": "架空設定の保存",
+        "url": "https://dpromstk2000-lab.github.io/dpro-repair-line-liff/owner-demo.html?view=settings"
+      },
+      {
+        "label": "お客様向け状況表示",
+        "description": "架空の状況表示例",
+        "url": "https://dpromstk2000-lab.github.io/dpro-repair-line-liff/owner-demo.html?view=member"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/dpro-repair-line-liff/demo-guide.html",
+    "preparing": false
+  },
+  "TAKEOUT": {
+    "name": "テイクアウト",
+    "category": "飲食・小売",
+    "tagline": "写真付きモバイルオーダーから商品・受取枠・営業時間管理までを、一つの流れにつなぐ。",
+    "summary": "テイクアウト向けに、写真付きモバイルオーダー、LINE・電話・店頭受付、調理ポイント・受取枠などの業務をまとめる業種特化型システム。",
+    "features": [
+      "写真付き商品選択",
+      "LINE・電話・店頭受付",
+      "30分受取枠",
+      "厨房進行管理",
+      "マイページ",
+      "再注文導線"
+    ],
+    "detail": "systems/takeout.html",
+    "lp": "lp-takeout.html",
+    "flyer": "flyer-takeout.html",
+    "official": "https://dpro-shop.com/systems/takeout",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-takeout-line-liff/owner-demo.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "お客様注文体験",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-takeout-line-liff/owner-demo.html?view=customer"
+      },
+      {
+        "label": "厨房進行",
+        "description": "調理待ち・進捗の確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-takeout-line-liff/owner-demo.html?view=kitchen"
+      },
+      {
+        "label": "電話・店頭受付",
+        "description": "架空注文を登録",
+        "url": "https://dpromstk2000-lab.github.io/dpro-takeout-line-liff/owner-demo.html?view=reception"
+      },
+      {
+        "label": "商品管理",
+        "description": "価格・売切れの模擬設定",
+        "url": "https://dpromstk2000-lab.github.io/dpro-takeout-line-liff/owner-demo.html?view=products"
+      },
+      {
+        "label": "店舗設定",
+        "description": "営業・受付上限の模擬保存",
+        "url": "https://dpromstk2000-lab.github.io/dpro-takeout-line-liff/owner-demo.html?view=settings"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/dpro-takeout-line-liff/demo-guide.html",
+    "preparing": false
+  },
+  "SALON": {
+    "name": "美容サロン（予約簡易版）",
+    "category": "美容・健康",
+    "tagline": "LINE・電話・店頭予約とスタッフ別予定をシンプルに管理。",
+    "summary": "美容室・理容室や小規模美容サロンの予約中心運用向け。LINE・電話・店頭予約、スタッフ別予定、PC・iPad管理を一元化。",
+    "features": [
+      "LINE予約",
+      "担当スタッフ選択",
+      "電話・店頭受付",
+      "スタッフ予約確認",
+      "オーナーPC管理",
+      "iPad管理"
+    ],
+    "detail": "systems/salon.html",
+    "lp": "lp-salon.html",
+    "flyer": "flyer-salon.html",
+    "official": "https://dpro-shop.com/systems/salon",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/liff-salon-reserve/owner-demo.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "お客様予約体験",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/liff-salon-reserve/owner-demo.html?view=customer"
+      },
+      {
+        "label": "予約カレンダー",
+        "description": "月間・週間・日別の予約確認",
+        "url": "https://dpromstk2000-lab.github.io/liff-salon-reserve/owner-demo.html?view=calendar"
+      },
+      {
+        "label": "電話・店頭予約",
+        "description": "架空予約の登録・取消",
+        "url": "https://dpromstk2000-lab.github.io/liff-salon-reserve/owner-demo.html?view=reception"
+      },
+      {
+        "label": "スタッフ予約確認",
+        "description": "担当別の予定を確認",
+        "url": "https://dpromstk2000-lab.github.io/liff-salon-reserve/owner-demo.html?view=staff"
+      },
+      {
+        "label": "店舗設定",
+        "description": "スタッフ・営業時間・休業日の模擬設定",
+        "url": "https://dpromstk2000-lab.github.io/liff-salon-reserve/owner-demo.html?view=settings"
+      },
+      {
+        "label": "LINE文面",
+        "description": "連絡文面の作成・確認",
+        "url": "https://dpromstk2000-lab.github.io/liff-salon-reserve/owner-demo.html?view=line"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/liff-salon-reserve/demo-guide.html",
+    "preparing": false
+  },
+  "BAKERY": {
+    "name": "ベーカリー",
+    "category": "飲食・小売",
+    "tagline": "写真付き商品管理からスタッフ受け渡しまでを、一つの流れにつなぐ。",
+    "summary": "パン屋・ベーカリー向けに、写真付き商品管理、公開商品カタログ、カタログ取り置きなどの業務をまとめる業種特化型システム。",
+    "features": [
+      "写真付きパンカタログ",
+      "取り置き受付",
+      "店舗の準備ステータス",
+      "QR来店確認・受け渡し",
+      "受付条件・営業日管理",
+      "QR会員証・いつものパン"
+    ],
+    "detail": "systems/bakery.html",
+    "lp": "lp-bakery.html",
+    "flyer": "flyer-bakery.html",
+    "official": "https://dpro-shop.com/systems/bakery",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/bakery-line-system/owner-demo.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "写真付きパンカタログ・取り置き",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/bakery-line-system/owner-demo.html?view=catalog"
+      },
+      {
+        "label": "取り置き一覧",
+        "description": "日別・準備状況の確認",
+        "url": "https://dpromstk2000-lab.github.io/bakery-line-system/owner-demo.html?view=preorders"
+      },
+      {
+        "label": "スタッフ・受け渡し",
+        "description": "架空会員コード照合",
+        "url": "https://dpromstk2000-lab.github.io/bakery-line-system/owner-demo.html?view=staff"
+      },
+      {
+        "label": "商品・写真管理",
+        "description": "写真・商品説明・価格・数量上限",
+        "url": "https://dpromstk2000-lab.github.io/bakery-line-system/owner-demo.html?view=products"
+      },
+      {
+        "label": "顧客一覧",
+        "description": "架空会員の確認",
+        "url": "https://dpromstk2000-lab.github.io/bakery-line-system/owner-demo.html?view=customers"
+      },
+      {
+        "label": "店舗設定・営業日",
+        "description": "店舗名・受取枠・定休日・臨時休業",
+        "url": "https://dpromstk2000-lab.github.io/bakery-line-system/owner-demo.html?view=settings"
+      },
+      {
+        "label": "ECOレスキュー",
+        "description": "LINE案内文面の模擬作成",
+        "url": "https://dpromstk2000-lab.github.io/bakery-line-system/owner-demo.html?view=eco"
+      },
+      {
+        "label": "QRデジタル会員証",
+        "description": "架空会員証発行・取り置き履歴・ECO希望",
+        "url": "https://dpromstk2000-lab.github.io/bakery-line-system/owner-demo.html?view=wallet"
+      },
+      {
+        "label": "チャージ表示設定",
+        "description": "上位オプション・残高表示ON／OFF",
+        "url": "https://dpromstk2000-lab.github.io/bakery-line-system/owner-demo.html?view=charge"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/bakery-line-system/demo-guide.html",
+    "preparing": false
+  },
+  "CAKE": {
+    "name": "ケーキ・洋菓子",
+    "category": "飲食・小売",
+    "tagline": "写真付き公開カタログからオーナーPC商品管理までを、一つの流れにつなぐ。",
+    "summary": "ケーキ・洋菓子店向けに、写真付き公開カタログ、商品ごとの受付方法、商品共有URLなどの業務をまとめる業種特化型システム。",
+    "features": [
+      "写真付き商品カタログ",
+      "当日取り置き",
+      "事前予約・オーダー相談",
+      "数量・締切管理",
+      "製作管理",
+      "支払い確認・受渡し"
+    ],
+    "detail": "systems/cake.html",
+    "lp": "lp-cake.html",
+    "flyer": "flyer-cake.html",
+    "official": "https://dpro-shop.com/systems/cake",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-cake-line-liff/owner-demo.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "予約・取り置き管理",
+        "description": "当日取り置き・事前予約・オーダー相談",
+        "url": "https://dpromstk2000-lab.github.io/dpro-cake-line-liff/owner-demo.html?view=orders"
+      },
+      {
+        "label": "予約カレンダー",
+        "description": "日付別の受取・予約状況",
+        "url": "https://dpromstk2000-lab.github.io/dpro-cake-line-liff/owner-demo.html?view=calendar"
+      },
+      {
+        "label": "製作・受け渡し",
+        "description": "スタッフの製作状況・支払い確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-cake-line-liff/owner-demo.html?view=staff"
+      },
+      {
+        "label": "商品・写真管理",
+        "description": "商品写真・サイズ・価格・販売方法",
+        "url": "https://dpromstk2000-lab.github.io/dpro-cake-line-liff/owner-demo.html?view=products"
+      },
+      {
+        "label": "日別受付・数量制限",
+        "description": "売切・受付上限・日別設定",
+        "url": "https://dpromstk2000-lab.github.io/dpro-cake-line-liff/owner-demo.html?view=daily"
+      },
+      {
+        "label": "オプション設定",
+        "description": "プレート・ろうそく等",
+        "url": "https://dpromstk2000-lab.github.io/dpro-cake-line-liff/owner-demo.html?view=options"
+      },
+      {
+        "label": "店舗設定",
+        "description": "店舗情報・公開カタログ設定",
+        "url": "https://dpromstk2000-lab.github.io/dpro-cake-line-liff/owner-demo.html?view=settings"
+      },
+      {
+        "label": "営業時間・休業日",
+        "description": "30分単位の受付枠・休業日",
+        "url": "https://dpromstk2000-lab.github.io/dpro-cake-line-liff/owner-demo.html?view=hours"
+      },
+      {
+        "label": "顧客・履歴管理",
+        "description": "架空顧客・予約履歴",
+        "url": "https://dpromstk2000-lab.github.io/dpro-cake-line-liff/owner-demo.html?view=customers"
+      },
+      {
+        "label": "写真付き商品カタログ",
+        "description": "お客様の取り置き・予約・相談体験",
+        "url": "https://dpromstk2000-lab.github.io/dpro-cake-line-liff/owner-demo.html?view=customer"
+      },
+      {
+        "label": "会員・予約履歴",
+        "description": "架空会員の予約確認・取消依頼",
+        "url": "https://dpromstk2000-lab.github.io/dpro-cake-line-liff/owner-demo.html?view=member"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/dpro-cake-line-liff/demo-guide.html",
+    "preparing": false
+  },
+  "EYE": {
+    "name": "まつげ・アイサロン",
+    "category": "美容・健康",
+    "tagline": "LINE予約・前回と同じ内容での再予約から施術カルテ・再来店フォローまでを、一つの流れにつなぐ。",
+    "summary": "まつげ・眉サロン向けに、LINE予約・前回と同じ内容、電話・店頭・Instagram受付、まつげ・眉専用カルテなどの業務をまとめる業種特化型システム。",
+    "features": [
+      "LINEからかんたん予約",
+      "電話・Instagram・店頭予約",
+      "まつげ・眉専用カルテ",
+      "施術前後写真",
+      "次回来店・再来店フォロー",
+      "予約確認・変更・再予約"
+    ],
+    "detail": "systems/eye-salon.html",
+    "lp": "lp-eye.html",
+    "flyer": "flyer-eye.html",
+    "official": "https://dpro-shop.com/systems/eye-salon",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-eye-salon-line/owner-demo.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "オーナー管理",
+        "description": "ダッシュボード・本日の予約",
+        "url": "https://dpromstk2000-lab.github.io/dpro-eye-salon-line/owner-demo.html?view=dashboard"
+      },
+      {
+        "label": "予約カレンダー",
+        "description": "日付・予約件数・休業日",
+        "url": "https://dpromstk2000-lab.github.io/dpro-eye-salon-line/owner-demo.html?view=calendar"
+      },
+      {
+        "label": "店舗iPad相当・施術進行",
+        "description": "来店から施術完了・取消確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-eye-salon-line/owner-demo.html?view=reservations"
+      },
+      {
+        "label": "電話・Instagram・店頭受付",
+        "description": "新規予約・日程変更",
+        "url": "https://dpromstk2000-lab.github.io/dpro-eye-salon-line/owner-demo.html?view=booking"
+      },
+      {
+        "label": "顧客管理・専用カルテ",
+        "description": "ロッド・カール・デザイン・眉・前回履歴",
+        "url": "https://dpromstk2000-lab.github.io/dpro-eye-salon-line/owner-demo.html?view=customers"
+      },
+      {
+        "label": "施術前後写真",
+        "description": "架空イラストのみで登録体験",
+        "url": "https://dpromstk2000-lab.github.io/dpro-eye-salon-line/owner-demo.html?view=photos"
+      },
+      {
+        "label": "再来店フォロー",
+        "description": "期限到来・超過の確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-eye-salon-line/owner-demo.html?view=followups"
+      },
+      {
+        "label": "スタッフ・メニュー管理",
+        "description": "架空担当・施術時間",
+        "url": "https://dpromstk2000-lab.github.io/dpro-eye-salon-line/owner-demo.html?view=staff"
+      },
+      {
+        "label": "店舗設定・営業日",
+        "description": "定休日・臨時休業・特別営業",
+        "url": "https://dpromstk2000-lab.github.io/dpro-eye-salon-line/owner-demo.html?view=settings"
+      },
+      {
+        "label": "お客様用LINE予約（模擬）",
+        "description": "単一メニュー・担当・30分枠",
+        "url": "https://dpromstk2000-lab.github.io/dpro-eye-salon-line/owner-demo.html?view=customer"
+      },
+      {
+        "label": "お客様用予約確認・再予約（模擬）",
+        "description": "変更・取消申請・前回内容",
+        "url": "https://dpromstk2000-lab.github.io/dpro-eye-salon-line/owner-demo.html?view=member"
+      },
+      {
+        "label": "既存システム移行（説明のみ）",
+        "description": "公開DEMOでは実行不可",
+        "url": "https://dpromstk2000-lab.github.io/dpro-eye-salon-line/owner-demo.html?view=migration"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/dpro-eye-salon-line/demo-guide.html",
+    "preparing": false
+  },
+  "YOGA": {
+    "name": "ヨガ",
+    "category": "美容・健康",
+    "tagline": "体験予約からPC・iPad管理までを、一つの流れにつなぐ。",
+    "summary": "ヨガ・ピラティス向けに、体験予約、通常予約、振替・変更などの業務をまとめる業種特化型システム。",
+    "features": [
+      "LINE体験予約",
+      "LINE通常予約",
+      "電話・店頭受付",
+      "当日のレッスン管理",
+      "レッスン記録",
+      "次回案内"
+    ],
+    "detail": "systems/yoga.html",
+    "lp": "lp-yoga.html",
+    "flyer": "flyer-yoga.html",
+    "official": "https://dpro-shop.com/systems/yoga",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/liff-yoga-reserve/owner-demo.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "オーナー管理",
+        "description": "今日の業務と全体状況",
+        "url": "https://dpromstk2000-lab.github.io/liff-yoga-reserve/owner-demo.html?view=home"
+      },
+      {
+        "label": "予約カレンダー",
+        "description": "月・週・日のレッスン予定",
+        "url": "https://dpromstk2000-lab.github.io/liff-yoga-reserve/owner-demo.html?view=calendar"
+      },
+      {
+        "label": "予約・当日管理",
+        "description": "受付・進捗・変更・取消",
+        "url": "https://dpromstk2000-lab.github.io/liff-yoga-reserve/owner-demo.html?view=reservations"
+      },
+      {
+        "label": "電話・店頭予約",
+        "description": "LINE予約と同じ一覧へ",
+        "url": "https://dpromstk2000-lab.github.io/liff-yoga-reserve/owner-demo.html?view=booking"
+      },
+      {
+        "label": "レッスン記録",
+        "description": "体調・指導・注意点・次回目安",
+        "url": "https://dpromstk2000-lab.github.io/liff-yoga-reserve/owner-demo.html?view=lessons"
+      },
+      {
+        "label": "体験後・次回フォロー",
+        "description": "期限超過・回数券案内・LINE文面",
+        "url": "https://dpromstk2000-lab.github.io/liff-yoga-reserve/owner-demo.html?view=followups"
+      },
+      {
+        "label": "顧客・履歴管理",
+        "description": "顧客情報・予約・指導履歴",
+        "url": "https://dpromstk2000-lab.github.io/liff-yoga-reserve/owner-demo.html?view=customers"
+      },
+      {
+        "label": "メニュー・料金",
+        "description": "レッスン名・価格・所要時間",
+        "url": "https://dpromstk2000-lab.github.io/liff-yoga-reserve/owner-demo.html?view=services"
+      },
+      {
+        "label": "店舗設定",
+        "description": "営業時間・休業日・予約上限",
+        "url": "https://dpromstk2000-lab.github.io/liff-yoga-reserve/owner-demo.html?view=settings"
+      },
+      {
+        "label": "お客様予約体験",
+        "description": "体験・通常予約・事前情報",
+        "url": "https://dpromstk2000-lab.github.io/liff-yoga-reserve/owner-demo.html?view=customer"
+      },
+      {
+        "label": "会員・予約履歴",
+        "description": "架空会員の予約確認・再予約",
+        "url": "https://dpromstk2000-lab.github.io/liff-yoga-reserve/owner-demo.html?view=member"
+      },
+      {
+        "label": "店頭・スタッフ体験",
+        "description": "当日の受付・レッスン進捗",
+        "url": "https://dpromstk2000-lab.github.io/liff-yoga-reserve/owner-demo.html?view=staff"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/liff-yoga-reserve/demo-guide.html",
+    "preparing": false
+  },
+  "GYM": {
+    "name": "パーソナルジム",
+    "category": "美容・健康",
+    "tagline": "LINE予約から回数券・継続管理までを、一つの流れにつなぐ。",
+    "summary": "パーソナルジム向けに、LINE予約、会員マイページ、PC総合管理などの業務をまとめる業種特化型システム。",
+    "features": [
+      "LINE体験・トレーニング予約",
+      "電話・店頭予約",
+      "会員マイページ",
+      "回数券",
+      "受付・セッション記録",
+      "体験・入会・継続フォロー"
+    ],
+    "detail": "systems/gym.html",
+    "lp": "lp-gym.html",
+    "flyer": "flyer-gym.html",
+    "official": "https://dpro-shop.com/systems/gym",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/liff-gym-demo/dashboard-demo.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "最初の画面を体験",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/liff-gym-demo/dashboard-demo.html?view=today"
+      },
+      {
+        "label": "予約カレンダー",
+        "description": "月間の予約状況・日付別の予約",
+        "url": "https://dpromstk2000-lab.github.io/liff-gym-demo/dashboard-demo.html?view=calendar"
+      },
+      {
+        "label": "予約・受付管理",
+        "description": "電話・店頭予約、来店・開始・完了",
+        "url": "https://dpromstk2000-lab.github.io/liff-gym-demo/dashboard-demo.html?view=reservations"
+      },
+      {
+        "label": "会員・回数券管理",
+        "description": "会員情報、残回数、セッション履歴",
+        "url": "https://dpromstk2000-lab.github.io/liff-gym-demo/dashboard-demo.html?view=customers"
+      },
+      {
+        "label": "体験・入会・プラン",
+        "description": "体験結果、入会処理、プラン設定",
+        "url": "https://dpromstk2000-lab.github.io/liff-gym-demo/dashboard-demo.html?view=trials"
+      },
+      {
+        "label": "継続フォロー",
+        "description": "期限・残回数、LINE文面コピー",
+        "url": "https://dpromstk2000-lab.github.io/liff-gym-demo/dashboard-demo.html?view=followups"
+      },
+      {
+        "label": "相談・連絡",
+        "description": "未対応相談と対応状況",
+        "url": "https://dpromstk2000-lab.github.io/liff-gym-demo/dashboard-demo.html?view=inquiries"
+      },
+      {
+        "label": "施設設定",
+        "description": "営業時間、定休日、予約枠",
+        "url": "https://dpromstk2000-lab.github.io/liff-gym-demo/dashboard-demo.html?view=settings"
+      },
+      {
+        "label": "担当トレーナー",
+        "description": "架空の担当者一覧（編集なし）",
+        "url": "https://dpromstk2000-lab.github.io/liff-gym-demo/dashboard-demo.html?view=trainers"
+      },
+      {
+        "label": "操作履歴",
+        "description": "模擬処理の履歴確認",
+        "url": "https://dpromstk2000-lab.github.io/liff-gym-demo/dashboard-demo.html?view=history"
+      },
+      {
+        "label": "お客様｜予約",
+        "description": "体験・トレーニング予約",
+        "url": "https://dpromstk2000-lab.github.io/liff-gym-demo/gym-role-demo.html?role=booking"
+      },
+      {
+        "label": "会員｜マイページ",
+        "description": "回数券・予約・相談",
+        "url": "https://dpromstk2000-lab.github.io/liff-gym-demo/gym-role-demo.html?role=member"
+      },
+      {
+        "label": "受付｜iPad",
+        "description": "予約承認・来店・開始",
+        "url": "https://dpromstk2000-lab.github.io/liff-gym-demo/gym-role-demo.html?role=reception"
+      },
+      {
+        "label": "スタッフ｜セッション",
+        "description": "記録・完了・回数券減算",
+        "url": "https://dpromstk2000-lab.github.io/liff-gym-demo/gym-role-demo.html?role=staff"
+      },
+      {
+        "label": "管理者｜連携確認",
+        "description": "同じDEMO内の役割間連携",
+        "url": "https://dpromstk2000-lab.github.io/liff-gym-demo/gym-role-demo.html?role=owner"
+      }
+    ],
+    "guide": "",
+    "preparing": false
+  },
+  "ESTATE": {
+    "name": "不動産・賃貸",
+    "category": "住まい・建築",
+    "tagline": "希望条件・物件候補から再相談・内見後フォローまでを、一つの流れにつなぐ。",
+    "summary": "不動産・賃貸内見向けに、希望条件・物件候補、物件詳細・内見予約、今日やることなどの業務をまとめる業種特化型システム。",
+    "features": [
+      "内見予約",
+      "顧客カルテ・希望条件",
+      "物件管理",
+      "案件進捗",
+      "再相談・フォロー",
+      "条件に合う物件提案"
+    ],
+    "detail": "systems/estate.html",
+    "lp": "lp-estate.html",
+    "flyer": "flyer-estate.html",
+    "official": "https://dpro-shop.com/systems/estate",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-estate-line-liff/owner-demo.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "オーナー管理",
+        "description": "今日の内見・追客・空室確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-estate-line-liff/owner-demo.html?view=today"
+      },
+      {
+        "label": "内見予約",
+        "description": "予約・ステータス管理",
+        "url": "https://dpromstk2000-lab.github.io/dpro-estate-line-liff/owner-demo.html?view=reservations"
+      },
+      {
+        "label": "内見カレンダー",
+        "description": "月間・週間・日別の内見件数",
+        "url": "https://dpromstk2000-lab.github.io/dpro-estate-line-liff/owner-demo.html?view=calendar"
+      },
+      {
+        "label": "顧客カルテ",
+        "description": "希望エリア・家賃・間取り",
+        "url": "https://dpromstk2000-lab.github.io/dpro-estate-line-liff/owner-demo.html?view=customers"
+      },
+      {
+        "label": "物件管理",
+        "description": "物件・空室確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-estate-line-liff/owner-demo.html?view=properties"
+      },
+      {
+        "label": "案件進捗",
+        "description": "申込・初期費用・必要書類",
+        "url": "https://dpromstk2000-lab.github.io/dpro-estate-line-liff/owner-demo.html?view=cases"
+      },
+      {
+        "label": "追客・再相談",
+        "description": "期限と次の提案",
+        "url": "https://dpromstk2000-lab.github.io/dpro-estate-line-liff/owner-demo.html?view=followups"
+      },
+      {
+        "label": "LINE文面",
+        "description": "確認・コピー（送信なし）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-estate-line-liff/owner-demo.html?view=messages"
+      },
+      {
+        "label": "店舗設定",
+        "description": "店舗・営業時間・予約設定",
+        "url": "https://dpromstk2000-lab.github.io/dpro-estate-line-liff/owner-demo.html?view=settings"
+      },
+      {
+        "label": "スタッフ画面",
+        "description": "担当・現場業務",
+        "url": "https://dpromstk2000-lab.github.io/dpro-estate-line-liff/owner-demo.html?view=staff"
+      },
+      {
+        "label": "お客様画面",
+        "description": "希望条件・物件候補・内見予約",
+        "url": "https://dpromstk2000-lab.github.io/dpro-estate-line-liff/owner-demo.html?view=customer"
+      },
+      {
+        "label": "会員履歴",
+        "description": "架空予約の確認・取消",
+        "url": "https://dpromstk2000-lab.github.io/dpro-estate-line-liff/owner-demo.html?view=member"
+      }
+    ],
+    "guide": "",
+    "preparing": false
+  },
+  "BUYBACK": {
+    "name": "買取・査定",
+    "category": "買取・リユース",
+    "tagline": "写真査定・複数商品の受付からPC・iPadでの査定管理までを、一つの流れにつなぐ。",
+    "summary": "総合買取・査定向けに、複数商品を一括受付、カテゴリー別入力、非公開の商品写真などの業務をまとめる業種特化型システム。",
+    "features": [
+      "写真査定",
+      "複数商品管理",
+      "来店・出張・催事受付",
+      "商品別査定額",
+      "売却回答",
+      "担当・フォロー"
+    ],
+    "detail": "systems/buyback.html",
+    "lp": "lp-buyback.html",
+    "flyer": "flyer-buyback.html",
+    "official": "https://dpro-shop.com/systems/buyback",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-buyback-line/owner-demo.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "オーナー管理",
+        "description": "ダッシュボード・進行中案件",
+        "url": "https://dpromstk2000-lab.github.io/dpro-buyback-line/owner-demo.html?view=dashboard"
+      },
+      {
+        "label": "予定カレンダー",
+        "description": "月・週・日／来店・出張・催事",
+        "url": "https://dpromstk2000-lab.github.io/dpro-buyback-line/owner-demo.html?view=calendar"
+      },
+      {
+        "label": "査定案件・商品別査定",
+        "description": "概算・正式提示額・部分売却",
+        "url": "https://dpromstk2000-lab.github.io/dpro-buyback-line/owner-demo.html?view=cases"
+      },
+      {
+        "label": "店舗iPad相当・電話店頭受付",
+        "description": "顧客検索・複数商品の受付",
+        "url": "https://dpromstk2000-lab.github.io/dpro-buyback-line/owner-demo.html?view=intake"
+      },
+      {
+        "label": "顧客・案件検索",
+        "description": "受付番号・顧客・履歴",
+        "url": "https://dpromstk2000-lab.github.io/dpro-buyback-line/owner-demo.html?view=customers"
+      },
+      {
+        "label": "商品写真",
+        "description": "テスト画像の選択・拡大・削除",
+        "url": "https://dpromstk2000-lab.github.io/dpro-buyback-line/owner-demo.html?view=photos"
+      },
+      {
+        "label": "本部・外部査定",
+        "description": "依頼・回答額管理",
+        "url": "https://dpromstk2000-lab.github.io/dpro-buyback-line/owner-demo.html?view=external"
+      },
+      {
+        "label": "フォロータスク",
+        "description": "未完了・期限超過",
+        "url": "https://dpromstk2000-lab.github.io/dpro-buyback-line/owner-demo.html?view=tasks"
+      },
+      {
+        "label": "査定スタッフ",
+        "description": "担当案件・スタッフ管理（模擬）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-buyback-line/owner-demo.html?view=staff"
+      },
+      {
+        "label": "店舗設定",
+        "description": "営業時間・休業日・カテゴリー",
+        "url": "https://dpromstk2000-lab.github.io/dpro-buyback-line/owner-demo.html?view=settings"
+      },
+      {
+        "label": "お客様用 写真査定",
+        "description": "複数商品・テスト画像（模擬）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-buyback-line/owner-demo.html?view=customer"
+      },
+      {
+        "label": "お客様用 査定状況",
+        "description": "商品別金額・売却回答（模擬）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-buyback-line/owner-demo.html?view=member"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/dpro-buyback-line/demo-guide.html",
+    "preparing": false
+  },
+  "PHOTO": {
+    "name": "写真館",
+    "category": "教育・生活サービス",
+    "tagline": "撮影プラン・空き枠予約から納品・再注文フォローまでを、一つの流れにつなぐ。",
+    "summary": "写真館・フォトスタジオ向けに、撮影プラン・空き枠予約、撮影対象者・事前ヒアリング、電話・店頭予約と顧客検索などの業務をまとめる業種特化型システム。",
+    "features": [
+      "撮影予約",
+      "撮影対象者・事前希望",
+      "当日の受付・撮影進行",
+      "撮影カルテ",
+      "写真セレクト・納品",
+      "再注文相談"
+    ],
+    "detail": "systems/photo-studio.html",
+    "lp": "lp-photo.html",
+    "flyer": "flyer-photo.html",
+    "official": "https://dpro-shop.com/systems/photo-studio",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-photo-studio-line/owner-demo.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "オーナー管理",
+        "description": "今日の撮影と業務全体",
+        "url": "https://dpromstk2000-lab.github.io/dpro-photo-studio-line/owner-demo.html?view=home"
+      },
+      {
+        "label": "撮影予約カレンダー",
+        "description": "月・週・日表示",
+        "url": "https://dpromstk2000-lab.github.io/dpro-photo-studio-line/owner-demo.html?view=calendar"
+      },
+      {
+        "label": "撮影予約一覧",
+        "description": "変更・取消・進行",
+        "url": "https://dpromstk2000-lab.github.io/dpro-photo-studio-line/owner-demo.html?view=reservations"
+      },
+      {
+        "label": "電話・店頭予約",
+        "description": "架空データの受付",
+        "url": "https://dpromstk2000-lab.github.io/dpro-photo-studio-line/owner-demo.html?view=booking"
+      },
+      {
+        "label": "今日の撮影",
+        "description": "受付・撮影進行",
+        "url": "https://dpromstk2000-lab.github.io/dpro-photo-studio-line/owner-demo.html?view=today"
+      },
+      {
+        "label": "顧客・撮影対象者",
+        "description": "撮影履歴",
+        "url": "https://dpromstk2000-lab.github.io/dpro-photo-studio-line/owner-demo.html?view=customers"
+      },
+      {
+        "label": "撮影カルテ",
+        "description": "撮影記録と引継ぎ",
+        "url": "https://dpromstk2000-lab.github.io/dpro-photo-studio-line/owner-demo.html?view=record"
+      },
+      {
+        "label": "セレクト・納品",
+        "description": "撮影後の進捗",
+        "url": "https://dpromstk2000-lab.github.io/dpro-photo-studio-line/owner-demo.html?view=post"
+      },
+      {
+        "label": "タスク・再注文",
+        "description": "未完了・期限超過",
+        "url": "https://dpromstk2000-lab.github.io/dpro-photo-studio-line/owner-demo.html?view=tasks"
+      },
+      {
+        "label": "顧客フォロー",
+        "description": "成長・再来店案内",
+        "url": "https://dpromstk2000-lab.github.io/dpro-photo-studio-line/owner-demo.html?view=followup"
+      },
+      {
+        "label": "撮影プラン・料金",
+        "description": "プランと所要時間",
+        "url": "https://dpromstk2000-lab.github.io/dpro-photo-studio-line/owner-demo.html?view=plans"
+      },
+      {
+        "label": "店舗設定",
+        "description": "営業時間・休業日",
+        "url": "https://dpromstk2000-lab.github.io/dpro-photo-studio-line/owner-demo.html?view=settings"
+      },
+      {
+        "label": "受付・スタッフ",
+        "description": "当日進行",
+        "url": "https://dpromstk2000-lab.github.io/dpro-photo-studio-line/owner-demo.html?view=staff"
+      },
+      {
+        "label": "お客様予約",
+        "description": "撮影希望・予約",
+        "url": "https://dpromstk2000-lab.github.io/dpro-photo-studio-line/owner-demo.html?view=customer"
+      },
+      {
+        "label": "お客様マイページ",
+        "description": "予約・納品・再注文",
+        "url": "https://dpromstk2000-lab.github.io/dpro-photo-studio-line/owner-demo.html?view=member"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/dpro-photo-studio-line/demo-guide.html",
+    "preparing": false
+  },
+  "REFORM": {
+    "name": "リフォーム・工務店",
+    "category": "住まい・建築",
+    "tagline": "写真付き相談・現地調査から見積・工事進捗・お客様共有までを、一つの流れにつなぐ。",
+    "summary": "リフォーム・工事管理向けに、相談・電話・LINE受付、現地調査管理、見積・契約管理などの業務をまとめる業種特化型システム。",
+    "features": [
+      "写真付き相談",
+      "施工先情報管理",
+      "現地調査",
+      "見積管理",
+      "工事進捗",
+      "写真報告・共有"
+    ],
+    "detail": "systems/reform.html",
+    "lp": "lp-reform.html",
+    "flyer": "flyer-reform.html",
+    "official": "https://dpro-shop.com/systems/reform",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-reform-line-liff/owner-demo.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "今日の仕事",
+        "description": "相談・現調・工事・期限の確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-reform-line-liff/owner-demo.html?view=dashboard"
+      },
+      {
+        "label": "日程カレンダー",
+        "description": "日・週・月／複数日工事",
+        "url": "https://dpromstk2000-lab.github.io/dpro-reform-line-liff/owner-demo.html?view=calendar"
+      },
+      {
+        "label": "相談・案件",
+        "description": "案件・施工先・受付",
+        "url": "https://dpromstk2000-lab.github.io/dpro-reform-line-liff/owner-demo.html?view=projects"
+      },
+      {
+        "label": "未完了タスク",
+        "description": "期限超過・担当・完了",
+        "url": "https://dpromstk2000-lab.github.io/dpro-reform-line-liff/owner-demo.html?view=tasks"
+      },
+      {
+        "label": "顧客検索",
+        "description": "電話・氏名・施工先・履歴",
+        "url": "https://dpromstk2000-lab.github.io/dpro-reform-line-liff/owner-demo.html?view=search"
+      },
+      {
+        "label": "現地調査",
+        "description": "希望・調整・確定・記録",
+        "url": "https://dpromstk2000-lab.github.io/dpro-reform-line-liff/owner-demo.html?view=surveys"
+      },
+      {
+        "label": "見積管理",
+        "description": "作成・送付・回答待ち",
+        "url": "https://dpromstk2000-lab.github.io/dpro-reform-line-liff/owner-demo.html?view=estimates"
+      },
+      {
+        "label": "工事予定・進捗",
+        "description": "着工・材料・工事・完了",
+        "url": "https://dpromstk2000-lab.github.io/dpro-reform-line-liff/owner-demo.html?view=works"
+      },
+      {
+        "label": "写真報告",
+        "description": "架空写真・公開範囲",
+        "url": "https://dpromstk2000-lab.github.io/dpro-reform-line-liff/owner-demo.html?view=photos"
+      },
+      {
+        "label": "会社設定",
+        "description": "会社・担当者・工事種別",
+        "url": "https://dpromstk2000-lab.github.io/dpro-reform-line-liff/owner-demo.html?view=settings"
+      },
+      {
+        "label": "お客様｜写真付き相談",
+        "description": "相談・現地調査希望",
+        "url": "https://dpromstk2000-lab.github.io/dpro-reform-line-liff/reform-role-demo.html?role=booking"
+      },
+      {
+        "label": "お客様｜マイページ",
+        "description": "見積・進捗・公開写真",
+        "url": "https://dpromstk2000-lab.github.io/dpro-reform-line-liff/reform-role-demo.html?role=member"
+      },
+      {
+        "label": "共有iPad｜受付・現場",
+        "description": "日程・受付・担当者設定",
+        "url": "https://dpromstk2000-lab.github.io/dpro-reform-line-liff/reform-role-demo.html?role=reception"
+      },
+      {
+        "label": "現場担当者",
+        "description": "担当案件・現調・工事・写真",
+        "url": "https://dpromstk2000-lab.github.io/dpro-reform-line-liff/reform-role-demo.html?role=staff"
+      },
+      {
+        "label": "管理者｜役割間連携",
+        "description": "相談から工事報告まで",
+        "url": "https://dpromstk2000-lab.github.io/dpro-reform-line-liff/reform-role-demo.html?role=owner"
+      }
+    ],
+    "guide": "",
+    "preparing": false
+  },
+  "TAX": {
+    "name": "税理士・会計",
+    "category": "士業・企業支援",
+    "tagline": "顧問先マイページからタスク・期限と電話検索までを、一つの流れにつなぐ。",
+    "summary": "税理士・会計事務所向けに、顧問先マイページ、資料依頼・安全な提出、案件・申告進捗などの業務をまとめる業種特化型システム。",
+    "features": [
+      "資料提出・回収",
+      "申告・月次案件の進捗",
+      "面談予約",
+      "税務・会計相談",
+      "タスク管理",
+      "期限管理"
+    ],
+    "detail": "systems/tax-accounting.html",
+    "lp": "lp-tax.html",
+    "flyer": "flyer-tax.html",
+    "official": "https://dpro-shop.com/systems/tax-accounting",
+    "primary": {
+      "url": "https://dpro-shop.com/systems/tax-demo/v371-public.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "事務所管理",
+        "description": "全体の進捗・確認カード",
+        "url": "https://dpro-shop.com/systems/tax-demo/v371-public.html?view=dashboard"
+      },
+      {
+        "label": "訪問・期限カレンダー",
+        "description": "月間・週間・日別",
+        "url": "https://dpro-shop.com/systems/tax-demo/v371-public.html?view=calendar"
+      },
+      {
+        "label": "顧問先・電話検索",
+        "description": "顧問先一覧（閲覧）",
+        "url": "https://dpro-shop.com/systems/tax-demo/v371-public.html?view=clients"
+      },
+      {
+        "label": "案件・申告進捗",
+        "description": "案件の確認",
+        "url": "https://dpro-shop.com/systems/tax-demo/v371-public.html?view=cases"
+      },
+      {
+        "label": "資料提出確認",
+        "description": "資料管理画面（閲覧）",
+        "url": "https://dpro-shop.com/systems/tax-demo/v371-public.html?view=documents"
+      },
+      {
+        "label": "面談予約・電話受付",
+        "description": "受付画面（閲覧）",
+        "url": "https://dpro-shop.com/systems/tax-demo/v371-public.html?view=appointments"
+      },
+      {
+        "label": "相談・問い合わせ",
+        "description": "相談管理画面（閲覧）",
+        "url": "https://dpro-shop.com/systems/tax-demo/v371-public.html?view=inquiries"
+      },
+      {
+        "label": "タスク・期限",
+        "description": "対応期限の確認",
+        "url": "https://dpro-shop.com/systems/tax-demo/v371-public.html?view=tasks"
+      },
+      {
+        "label": "訪問予定・前日通知",
+        "description": "日時変更・通知停止・取消の模擬操作",
+        "url": "https://dpro-shop.com/systems/tax-demo/v371-public.html?view=visits"
+      },
+      {
+        "label": "共有ノート・アルバム",
+        "description": "所内専用・共有範囲の模擬操作",
+        "url": "https://dpro-shop.com/systems/tax-demo/v371-public.html?view=notes"
+      },
+      {
+        "label": "資料依頼・定期通知",
+        "description": "未提出・受領・通知文面の模擬操作",
+        "url": "https://dpro-shop.com/systems/tax-demo/v371-public.html?view=reminders"
+      },
+      {
+        "label": "顧問先LIFFプレビュー",
+        "description": "顧問先から見える内容",
+        "url": "https://dpro-shop.com/systems/tax-demo/v371-public.html?view=liff"
+      },
+      {
+        "label": "職員",
+        "description": "職員画面（閲覧）",
+        "url": "https://dpro-shop.com/systems/tax-demo/v371-public.html?view=staff"
+      },
+      {
+        "label": "事務所設定",
+        "description": "設定画面（閲覧）",
+        "url": "https://dpro-shop.com/systems/tax-demo/v371-public.html?view=settings"
+      },
+      {
+        "label": "共通デモの操作 左メニューで各機能を確認",
+        "description": "",
+        "url": "https://dpro-shop.com/systems/tax-demo/v371-public.html?view=guide"
+      }
+    ],
+    "guide": "",
+    "preparing": false
+  },
+  "SCHOOL": {
+    "name": "学習塾",
+    "category": "教育・生活サービス",
+    "tagline": "体験・欠席・振替のLINE受付から授業進捗・保護者連絡までを、一つの流れにつなぐ。",
+    "summary": "学習塾向けに、体験・欠席・振替受付、授業予定、進捗確認、保護者連絡などをまとめる業種特化型システム。",
+    "features": [
+      "体験予約",
+      "欠席受付",
+      "振替受付",
+      "今日やること",
+      "授業進捗",
+      "保護者対応"
+    ],
+    "detail": "systems/school.html",
+    "lp": "lp-school.html",
+    "flyer": "flyer-school.html",
+    "official": "https://dpro-shop.com/systems/school",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-school-line/owner-demo.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "オーナー管理",
+        "description": "今日の優先確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-school-line/owner-demo.html?view=dashboard"
+      },
+      {
+        "label": "授業カレンダー",
+        "description": "月・週・日切替",
+        "url": "https://dpromstk2000-lab.github.io/dpro-school-line/owner-demo.html?view=calendar"
+      },
+      {
+        "label": "今日やること",
+        "description": "未対応・期限超過",
+        "url": "https://dpromstk2000-lab.github.io/dpro-school-line/owner-demo.html?view=tasks"
+      },
+      {
+        "label": "授業予定・進捗",
+        "description": "出席・授業中・完了",
+        "url": "https://dpromstk2000-lab.github.io/dpro-school-line/owner-demo.html?view=lessons"
+      },
+      {
+        "label": "体験・欠席・振替",
+        "description": "受付・確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-school-line/owner-demo.html?view=requests"
+      },
+      {
+        "label": "電話・教室受付",
+        "description": "授業追加",
+        "url": "https://dpromstk2000-lab.github.io/dpro-school-line/owner-demo.html?view=booking"
+      },
+      {
+        "label": "生徒・保護者",
+        "description": "生徒証・兄弟姉妹・残数",
+        "url": "https://dpromstk2000-lab.github.io/dpro-school-line/owner-demo.html?view=students"
+      },
+      {
+        "label": "保護者対応",
+        "description": "次回フォロー・見本文面",
+        "url": "https://dpromstk2000-lab.github.io/dpro-school-line/owner-demo.html?view=follow"
+      },
+      {
+        "label": "講師・教室現場",
+        "description": "当日授業・進捗（模擬）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-school-line/owner-demo.html?view=staff"
+      },
+      {
+        "label": "教室設定",
+        "description": "営業時間・休業日・講師（模擬）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-school-line/owner-demo.html?view=settings"
+      },
+      {
+        "label": "保護者受付",
+        "description": "体験・欠席・振替（模擬）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-school-line/owner-demo.html?view=parent"
+      },
+      {
+        "label": "生徒証・予定",
+        "description": "残数・受付状況（模擬）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-school-line/owner-demo.html?view=member"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/dpro-school-line/demo-guide.html",
+    "preparing": false
+  },
+  "FUNERAL": {
+    "name": "葬儀・法要",
+    "category": "教育・生活サービス",
+    "tagline": "事前相談・会館見学からPC・スタッフ・受付iPadまでを、一つの流れにつなぐ。",
+    "summary": "葬儀・法要サポート向けに、事前相談・会館見学、資料請求・一般相談、葬儀後サポートなどの業務をまとめる業種特化型システム。",
+    "features": [
+      "事前相談・会館見学",
+      "資料請求・相談受付",
+      "電話・来館相談も同じ管理",
+      "ご家族マイページ",
+      "葬儀後フォロー",
+      "法要確認"
+    ],
+    "detail": "systems/funeral.html",
+    "lp": "lp-funeral.html",
+    "flyer": "flyer-funeral.html",
+    "official": "https://dpro-shop.com/systems/funeral",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-funeral-line/owner-demo.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "今日の仕事",
+        "description": "相談・期限・法要確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-funeral-line/owner-demo.html?view=dashboard"
+      },
+      {
+        "label": "日程カレンダー",
+        "description": "日・週・月／相談・法要・期限",
+        "url": "https://dpromstk2000-lab.github.io/dpro-funeral-line/owner-demo.html?view=calendar"
+      },
+      {
+        "label": "電話・来館受付",
+        "description": "既存ご家族・新規相談",
+        "url": "https://dpromstk2000-lab.github.io/dpro-funeral-line/owner-demo.html?view=reception"
+      },
+      {
+        "label": "相談・予約",
+        "description": "会館見学・相談状況",
+        "url": "https://dpromstk2000-lab.github.io/dpro-funeral-line/owner-demo.html?view=consultations"
+      },
+      {
+        "label": "未完了タスク",
+        "description": "期限超過・担当・完了",
+        "url": "https://dpromstk2000-lab.github.io/dpro-funeral-line/owner-demo.html?view=tasks"
+      },
+      {
+        "label": "ご家族検索",
+        "description": "顧客番号・電話・相談履歴",
+        "url": "https://dpromstk2000-lab.github.io/dpro-funeral-line/owner-demo.html?view=families"
+      },
+      {
+        "label": "葬儀後フォロー",
+        "description": "連絡・手続き・次回対応",
+        "url": "https://dpromstk2000-lab.github.io/dpro-funeral-line/owner-demo.html?view=aftercare"
+      },
+      {
+        "label": "法要予定・確認",
+        "description": "候補日・確定日・公開条件",
+        "url": "https://dpromstk2000-lab.github.io/dpro-funeral-line/owner-demo.html?view=memorial"
+      },
+      {
+        "label": "返礼品等の相談",
+        "description": "供花・供物・進捗",
+        "url": "https://dpromstk2000-lab.github.io/dpro-funeral-line/owner-demo.html?view=products"
+      },
+      {
+        "label": "LINE文面",
+        "description": "コピー履歴・送信なし",
+        "url": "https://dpromstk2000-lab.github.io/dpro-funeral-line/owner-demo.html?view=messages"
+      },
+      {
+        "label": "簡単設定",
+        "description": "予約・会館・安全条件",
+        "url": "https://dpromstk2000-lab.github.io/dpro-funeral-line/owner-demo.html?view=settings"
+      },
+      {
+        "label": "ご家族・相談受付",
+        "description": "事前相談・会館見学・資料請求",
+        "url": "https://dpromstk2000-lab.github.io/dpro-funeral-line/funeral-role-demo.html?role=booking"
+      },
+      {
+        "label": "ご家族マイページ",
+        "description": "相談履歴・葬儀後・確定法要",
+        "url": "https://dpromstk2000-lab.github.io/dpro-funeral-line/funeral-role-demo.html?role=member"
+      },
+      {
+        "label": "会館受付iPad",
+        "description": "電話・来館受付・問い合わせ",
+        "url": "https://dpromstk2000-lab.github.io/dpro-funeral-line/funeral-role-demo.html?role=reception"
+      },
+      {
+        "label": "担当スタッフ",
+        "description": "担当案件・法要確認・タスク",
+        "url": "https://dpromstk2000-lab.github.io/dpro-funeral-line/funeral-role-demo.html?role=staff"
+      },
+      {
+        "label": "管理者・役割間連携",
+        "description": "架空データの役割間連動",
+        "url": "https://dpromstk2000-lab.github.io/dpro-funeral-line/funeral-role-demo.html?role=owner"
+      }
+    ],
+    "guide": "",
+    "preparing": false
+  },
+  "STAY": {
+    "name": "宿泊施設",
+    "category": "教育・生活サービス",
+    "tagline": "予約確認・到着時間から清掃・忘れ物管理までを、一つの流れにつなぐ。",
+    "summary": "小規模宿泊施設向けに、予約確認・到着時間、アクセス・滞在案内、宿泊前・滞在中の問い合わせなどの業務をまとめる業種特化型システム。",
+    "features": [
+      "予約確認",
+      "到着案内",
+      "当日運営",
+      "清掃",
+      "問い合わせ対応",
+      "忘れ物対応"
+    ],
+    "detail": "systems/stay.html",
+    "lp": "lp-stay.html",
+    "flyer": "flyer-stay.html",
+    "official": "https://dpro-shop.com/systems/stay",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-stay-line/owner-demo.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "施設管理PC",
+        "description": "今日の運営・予約管理",
+        "url": "https://dpromstk2000-lab.github.io/dpro-stay-line/owner-demo.html?role=owner"
+      },
+      {
+        "label": "宿泊カレンダー",
+        "description": "日・週・月",
+        "url": "https://dpromstk2000-lab.github.io/dpro-stay-line/owner-demo.html?role=owner&view=calendar"
+      },
+      {
+        "label": "予約管理",
+        "description": "予約・到着・退室",
+        "url": "https://dpromstk2000-lab.github.io/dpro-stay-line/owner-demo.html?role=owner&view=reservations"
+      },
+      {
+        "label": "宿泊者検索",
+        "description": "予約履歴",
+        "url": "https://dpromstk2000-lab.github.io/dpro-stay-line/owner-demo.html?role=owner&view=guests"
+      },
+      {
+        "label": "清掃・点検",
+        "description": "作業・担当・入室準備",
+        "url": "https://dpromstk2000-lab.github.io/dpro-stay-line/owner-demo.html?role=owner&view=cleaning"
+      },
+      {
+        "label": "問い合わせ",
+        "description": "対応・担当",
+        "url": "https://dpromstk2000-lab.github.io/dpro-stay-line/owner-demo.html?role=owner&view=inquiries"
+      },
+      {
+        "label": "忘れ物",
+        "description": "探索・連絡・返却",
+        "url": "https://dpromstk2000-lab.github.io/dpro-stay-line/owner-demo.html?role=owner&view=lost"
+      },
+      {
+        "label": "客室・棟",
+        "description": "客室情報・状態",
+        "url": "https://dpromstk2000-lab.github.io/dpro-stay-line/owner-demo.html?role=owner&view=units"
+      },
+      {
+        "label": "スタッフ管理",
+        "description": "担当者設定",
+        "url": "https://dpromstk2000-lab.github.io/dpro-stay-line/owner-demo.html?role=owner&view=staff"
+      },
+      {
+        "label": "施設設定",
+        "description": "営業時間・案内",
+        "url": "https://dpromstk2000-lab.github.io/dpro-stay-line/owner-demo.html?role=owner&view=settings"
+      },
+      {
+        "label": "当日運営 iPad",
+        "description": "受付・客室・清掃",
+        "url": "https://dpromstk2000-lab.github.io/dpro-stay-line/owner-demo.html?role=ipad"
+      },
+      {
+        "label": "スタッフ業務",
+        "description": "清掃・問い合わせ",
+        "url": "https://dpromstk2000-lab.github.io/dpro-stay-line/owner-demo.html?role=staff"
+      },
+      {
+        "label": "予約確認・到着案内",
+        "description": "宿泊者サポート",
+        "url": "https://dpromstk2000-lab.github.io/dpro-stay-line/owner-demo.html?role=guest"
+      },
+      {
+        "label": "宿泊者マイページ",
+        "description": "滞在案内",
+        "url": "https://dpromstk2000-lab.github.io/dpro-stay-line/owner-demo.html?role=member"
+      },
+      {
+        "label": "宿泊予約申込",
+        "description": "希望日・人数・空き",
+        "url": "https://dpromstk2000-lab.github.io/dpro-stay-line/owner-demo.html?role=booking"
+      },
+      {
+        "label": "予約申込確認・承認",
+        "description": "正式予約化",
+        "url": "https://dpromstk2000-lab.github.io/dpro-stay-line/owner-demo.html?role=requests"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/dpro-stay-line/demo-guide.html",
+    "preparing": false
+  },
+  "CAR": {
+    "name": "中古車買取・販売",
+    "category": "買取・リユース",
+    "tagline": "査定・買取・在庫管理から商談・販売・納車後フォローまでを、一つの流れにつなぐ。",
+    "summary": "中古車買取・販売向けに、査定・買取・在庫化、公開在庫・商談・販売契約、納車・アフター管理などの業務をまとめる業種特化型システム。",
+    "features": [
+      "買取査定",
+      "下取り査定",
+      "写真概算査定",
+      "販売在庫",
+      "来店相談",
+      "試乗相談"
+    ],
+    "detail": "systems/used-car.html",
+    "lp": "lp-car.html",
+    "flyer": "flyer-car.html",
+    "official": "https://dpro-shop.com/systems/used-car",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-used-car-line-liff/owner-demo.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "オーナー管理",
+        "description": "全体状況・確認カード",
+        "url": "https://dpromstk2000-lab.github.io/dpro-used-car-line-liff/owner-demo.html?view=dashboard"
+      },
+      {
+        "label": "予約・納車カレンダー",
+        "description": "月間・週間・日別",
+        "url": "https://dpromstk2000-lab.github.io/dpro-used-car-line-liff/owner-demo.html?view=calendar"
+      },
+      {
+        "label": "本日の予定",
+        "description": "予約一覧・模擬受付",
+        "url": "https://dpromstk2000-lab.github.io/dpro-used-car-line-liff/owner-demo.html?view=today"
+      },
+      {
+        "label": "査定・買取",
+        "description": "査定額・進捗の模擬保存",
+        "url": "https://dpromstk2000-lab.github.io/dpro-used-car-line-liff/owner-demo.html?view=appraisals"
+      },
+      {
+        "label": "顧客・車両",
+        "description": "架空顧客・車両検索",
+        "url": "https://dpromstk2000-lab.github.io/dpro-used-car-line-liff/owner-demo.html?view=search"
+      },
+      {
+        "label": "販売在庫",
+        "description": "掲載状態・模擬写真",
+        "url": "https://dpromstk2000-lab.github.io/dpro-used-car-line-liff/owner-demo.html?view=inventory"
+      },
+      {
+        "label": "商談・試乗",
+        "description": "進捗の模擬変更",
+        "url": "https://dpromstk2000-lab.github.io/dpro-used-car-line-liff/owner-demo.html?view=sales"
+      },
+      {
+        "label": "契約・必要書類",
+        "description": "必要書類・入金確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-used-car-line-liff/owner-demo.html?view=contracts"
+      },
+      {
+        "label": "納車・フォロー",
+        "description": "納車準備の模擬確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-used-car-line-liff/owner-demo.html?view=delivery"
+      },
+      {
+        "label": "点検・車検",
+        "description": "納車後管理",
+        "url": "https://dpromstk2000-lab.github.io/dpro-used-car-line-liff/owner-demo.html?view=aftercare"
+      },
+      {
+        "label": "タスク・期限",
+        "description": "未完了・期限確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-used-car-line-liff/owner-demo.html?view=work"
+      },
+      {
+        "label": "経営分析",
+        "description": "架空データの簡易集計",
+        "url": "https://dpromstk2000-lab.github.io/dpro-used-car-line-liff/owner-demo.html?view=management"
+      },
+      {
+        "label": "LINE連絡管理",
+        "description": "文面作成・実送信なし",
+        "url": "https://dpromstk2000-lab.github.io/dpro-used-car-line-liff/owner-demo.html?view=communications"
+      },
+      {
+        "label": "入出金",
+        "description": "模擬確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-used-car-line-liff/owner-demo.html?view=payments"
+      },
+      {
+        "label": "帳票・CSV",
+        "description": "閲覧専用",
+        "url": "https://dpromstk2000-lab.github.io/dpro-used-car-line-liff/owner-demo.html?view=financials"
+      },
+      {
+        "label": "データ移行・本番準備",
+        "description": "閲覧専用",
+        "url": "https://dpromstk2000-lab.github.io/dpro-used-car-line-liff/owner-demo.html?view=migration"
+      },
+      {
+        "label": "店舗・担当者設定",
+        "description": "模擬設定",
+        "url": "https://dpromstk2000-lab.github.io/dpro-used-car-line-liff/owner-demo.html?view=team"
+      },
+      {
+        "label": "スタッフ現場画面",
+        "description": "共通DEMO内の模擬画面",
+        "url": "https://dpromstk2000-lab.github.io/dpro-used-car-line-liff/owner-demo.html?view=staff"
+      },
+      {
+        "label": "お客様画面",
+        "description": "架空在庫・査定相談",
+        "url": "https://dpromstk2000-lab.github.io/dpro-used-car-line-liff/owner-demo.html?view=customer"
+      },
+      {
+        "label": "お客様マイページ",
+        "description": "架空のお客様情報",
+        "url": "https://dpromstk2000-lab.github.io/dpro-used-car-line-liff/owner-demo.html?view=member"
+      }
+    ],
+    "guide": "",
+    "preparing": false
+  },
+  "DAYCARE": {
+    "name": "デイサービス",
+    "category": "教育・生活サービス",
+    "tagline": "家族向けLINE連絡から日常確認・送迎管理までを、一つの流れにつなぐ。",
+    "summary": "デイサービス向けに、家族向けLINE連絡、利用者カード、PC管理ダッシュボードなどの業務をまとめる業種特化型システム。",
+    "features": [
+      "家族向けLINE連絡",
+      "利用者カード",
+      "PC管理ダッシュボード",
+      "利用予定・家族連絡管理",
+      "スタッフiPad画面",
+      "日常確認・送迎管理"
+    ],
+    "detail": "systems/dayservice.html",
+    "lp": "lp-daycare.html",
+    "flyer": "flyer-daycare.html",
+    "official": "https://dpro-shop.com/systems/dayservice",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-dayservice-line/owner-demo.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "緊急・一斉連絡を体験する",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-dayservice-line/owner-demo.html?view=broadcasts"
+      },
+      {
+        "label": "施設管理",
+        "description": "今日の状況",
+        "url": "https://dpromstk2000-lab.github.io/dpro-dayservice-line/owner-demo.html?view=dashboard"
+      },
+      {
+        "label": "利用予定カレンダー",
+        "description": "月・週・日切替",
+        "url": "https://dpromstk2000-lab.github.io/dpro-dayservice-line/owner-demo.html?view=calendar"
+      },
+      {
+        "label": "利用状況・送迎",
+        "description": "来所から帰宅完了",
+        "url": "https://dpromstk2000-lab.github.io/dpro-dayservice-line/owner-demo.html?view=today"
+      },
+      {
+        "label": "家族からの連絡",
+        "description": "欠席・変更・相談",
+        "url": "https://dpromstk2000-lab.github.io/dpro-dayservice-line/owner-demo.html?view=requests"
+      },
+      {
+        "label": "今日やること",
+        "description": "未対応・期限超過",
+        "url": "https://dpromstk2000-lab.github.io/dpro-dayservice-line/owner-demo.html?view=tasks"
+      },
+      {
+        "label": "利用者・家族台帳",
+        "description": "複数家族・優先順位",
+        "url": "https://dpromstk2000-lab.github.io/dpro-dayservice-line/owner-demo.html?view=users"
+      },
+      {
+        "label": "利用予定登録",
+        "description": "電話・窓口受付（模擬）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-dayservice-line/owner-demo.html?view=schedule"
+      },
+      {
+        "label": "日常確認・申し送り",
+        "description": "架空確認記録",
+        "url": "https://dpromstk2000-lab.github.io/dpro-dayservice-line/owner-demo.html?view=checks"
+      },
+      {
+        "label": "スタッフ現場",
+        "description": "当日利用・送迎（模擬）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-dayservice-line/owner-demo.html?view=staff"
+      },
+      {
+        "label": "家族LINE連絡",
+        "description": "お休み・変更・相談（模擬）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-dayservice-line/owner-demo.html?view=family"
+      },
+      {
+        "label": "利用者カード",
+        "description": "予定・履歴・確認（模擬）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-dayservice-line/owner-demo.html?view=member"
+      },
+      {
+        "label": "施設設定",
+        "description": "施設名・休業日（模擬）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-dayservice-line/owner-demo.html?view=settings"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/dpro-dayservice-line/demo-guide.html",
+    "preparing": false
+  },
+  "CARETAXI": {
+    "name": "介護タクシー",
+    "category": "教育・生活サービス",
+    "tagline": "送迎依頼フォームから料金・顧客台帳までを、一つの流れにつなぐ。",
+    "summary": "介護タクシー向けに、送迎依頼フォーム、会員・家族ポータル、管理者PC・電話受付などの業務をまとめる業種特化型システム。",
+    "features": [
+      "送迎依頼・電話受付",
+      "利用者・介助・経路情報",
+      "見積・予約確定",
+      "車両・担当者の配車",
+      "当日運行・状態共有",
+      "料金・送迎履歴"
+    ],
+    "detail": "systems/caretaxi.html",
+    "lp": "lp-caretaxi.html",
+    "flyer": "flyer-caretaxi.html",
+    "official": "https://dpro-shop.com/systems/caretaxi",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-caretaxi-line/owner-demo.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "管理者PC",
+        "description": "当日の状況・カード遷移",
+        "url": "https://dpromstk2000-lab.github.io/dpro-caretaxi-line/owner-demo.html?screen=dashboard"
+      },
+      {
+        "label": "送迎カレンダー",
+        "description": "日・週・月",
+        "url": "https://dpromstk2000-lab.github.io/dpro-caretaxi-line/owner-demo.html?screen=calendar"
+      },
+      {
+        "label": "送迎予約",
+        "description": "受付・予約確定",
+        "url": "https://dpromstk2000-lab.github.io/dpro-caretaxi-line/owner-demo.html?screen=trips"
+      },
+      {
+        "label": "iPad配車",
+        "description": "車両・担当者",
+        "url": "https://dpromstk2000-lab.github.io/dpro-caretaxi-line/owner-demo.html?screen=dispatch"
+      },
+      {
+        "label": "スタッフ当日運行",
+        "description": "運行・報告",
+        "url": "https://dpromstk2000-lab.github.io/dpro-caretaxi-line/owner-demo.html?screen=staff"
+      },
+      {
+        "label": "会員・家族ポータル",
+        "description": "送迎依頼・履歴",
+        "url": "https://dpromstk2000-lab.github.io/dpro-caretaxi-line/owner-demo.html?screen=member"
+      },
+      {
+        "label": "電話受付",
+        "description": "送迎依頼登録",
+        "url": "https://dpromstk2000-lab.github.io/dpro-caretaxi-line/owner-demo.html?screen=phone"
+      },
+      {
+        "label": "料金・入金管理",
+        "description": "見積・確定・入金",
+        "url": "https://dpromstk2000-lab.github.io/dpro-caretaxi-line/owner-demo.html?screen=billing"
+      },
+      {
+        "label": "顧客・乗車者台帳",
+        "description": "利用履歴",
+        "url": "https://dpromstk2000-lab.github.io/dpro-caretaxi-line/owner-demo.html?screen=ledger"
+      },
+      {
+        "label": "事業所設定",
+        "description": "営業時間・休業日・車両・スタッフ（模擬設定）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-caretaxi-line/owner-demo.html?screen=settings"
+      },
+      {
+        "label": "模擬操作の流れ",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-caretaxi-line/owner-demo.html?screen=guide"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/dpro-caretaxi-line/demo-guide.html",
+    "preparing": false
+  },
+  "HAISHOKU": {
+    "name": "高齢者配食",
+    "category": "教育・生活サービス",
+    "tagline": "家族からのLINE申込から厨房・配達スタッフの管理までを、一つの流れにつなぐ。",
+    "summary": "高齢者向け配食向けに、家族LINEから申込、家族マイページ、お届け先は最大5件などの業務をまとめる業種特化型システム。",
+    "features": [
+      "利用者確認",
+      "家族・受付",
+      "事業所管理",
+      "厨房連携",
+      "配達管理",
+      "結果・変更"
+    ],
+    "detail": "systems/senior-meal-delivery.html",
+    "lp": "lp-haishoku.html",
+    "flyer": "flyer-haishoku.html",
+    "official": "https://dpro-shop.com/systems/senior-meal-delivery",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-senior-meal-delivery-line/owner-demo.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "事業所管理",
+        "description": "注文・食数・変更依頼",
+        "url": "https://dpromstk2000-lab.github.io/dpro-senior-meal-delivery-line/owner-demo.html?role=owner"
+      },
+      {
+        "label": "配食カレンダー",
+        "description": "日・週・月",
+        "url": "https://dpromstk2000-lab.github.io/dpro-senior-meal-delivery-line/owner-demo.html?role=owner&view=calendar"
+      },
+      {
+        "label": "電話・店頭受付",
+        "description": "架空利用者の注文",
+        "url": "https://dpromstk2000-lab.github.io/dpro-senior-meal-delivery-line/owner-demo.html?role=reception"
+      },
+      {
+        "label": "厨房・配達準備",
+        "description": "食数・調理・出発",
+        "url": "https://dpromstk2000-lab.github.io/dpro-senior-meal-delivery-line/owner-demo.html?role=kitchen"
+      },
+      {
+        "label": "配達スタッフ",
+        "description": "配達結果・不在",
+        "url": "https://dpromstk2000-lab.github.io/dpro-senior-meal-delivery-line/owner-demo.html?role=delivery"
+      },
+      {
+        "label": "利用者・ご家族",
+        "description": "予定・変更依頼・履歴",
+        "url": "https://dpromstk2000-lab.github.io/dpro-senior-meal-delivery-line/owner-demo.html?role=member"
+      }
+    ],
+    "guide": "",
+    "preparing": false
+  },
+  "HOUSEKEEP": {
+    "name": "家事代行",
+    "category": "教育・生活サービス",
+    "tagline": "LINE予約・見積り相談から作業チェック・写真までを、一つの流れにつなぐ。",
+    "summary": "ハウスクリーニング・家事代行向けに、LINE予約・見積り相談、リピーター自動入力、オーナーPC管理などの業務をまとめる業種特化型システム。",
+    "features": [
+      "予約受付",
+      "訪問情報管理",
+      "担当・進捗管理",
+      "作業チェック",
+      "作業写真",
+      "作業報告"
+    ],
+    "detail": "systems/housekeep.html",
+    "lp": "lp-housekeep.html",
+    "flyer": "flyer-housekeep.html",
+    "official": "https://dpro-shop.com/systems/housekeep",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-housekeep-line-liff/owner-demo.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "オーナー管理 PC・iPad",
+        "description": "本日の訪問・対応状況",
+        "url": "https://dpromstk2000-lab.github.io/dpro-housekeep-line-liff/owner-demo.html?view=dashboard"
+      },
+      {
+        "label": "訪問カレンダー",
+        "description": "日・週・月の予定確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-housekeep-line-liff/owner-demo.html?view=calendar"
+      },
+      {
+        "label": "予約・訪問管理",
+        "description": "担当割当・進捗・料金・入金",
+        "url": "https://dpromstk2000-lab.github.io/dpro-housekeep-line-liff/owner-demo.html?view=bookings"
+      },
+      {
+        "label": "顧客管理",
+        "description": "顧客検索・訪問履歴",
+        "url": "https://dpromstk2000-lab.github.io/dpro-housekeep-line-liff/owner-demo.html?view=customers"
+      },
+      {
+        "label": "問い合わせ管理",
+        "description": "変更・取消・相談対応",
+        "url": "https://dpromstk2000-lab.github.io/dpro-housekeep-line-liff/owner-demo.html?view=inquiries"
+      },
+      {
+        "label": "定期契約管理",
+        "description": "毎週・隔週・毎月の訪問",
+        "url": "https://dpromstk2000-lab.github.io/dpro-housekeep-line-liff/owner-demo.html?view=contracts"
+      },
+      {
+        "label": "スタッフ管理",
+        "description": "勤務時間・担当可能業務",
+        "url": "https://dpromstk2000-lab.github.io/dpro-housekeep-line-liff/owner-demo.html?view=staff"
+      },
+      {
+        "label": "店舗・会社設定",
+        "description": "店舗情報・対応エリア",
+        "url": "https://dpromstk2000-lab.github.io/dpro-housekeep-line-liff/owner-demo.html?view=settings&setting=basic"
+      },
+      {
+        "label": "営業時間・休業日",
+        "description": "営業時間・臨時休業設定",
+        "url": "https://dpromstk2000-lab.github.io/dpro-housekeep-line-liff/owner-demo.html?view=settings&setting=hours"
+      },
+      {
+        "label": "サービス設定",
+        "description": "料金・所要時間・公開設定",
+        "url": "https://dpromstk2000-lab.github.io/dpro-housekeep-line-liff/owner-demo.html?view=settings&setting=services"
+      },
+      {
+        "label": "スタッフ設定",
+        "description": "勤務日・スキル・担当上限",
+        "url": "https://dpromstk2000-lab.github.io/dpro-housekeep-line-liff/owner-demo.html?view=settings&setting=staffEdit"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/dpro-housekeep-line-liff/demo-guide.html",
+    "preparing": false
+  },
+  "DISPOSAL": {
+    "name": "不用品回収",
+    "category": "教育・生活サービス",
+    "tagline": "7段階の相談受付から現場スタッフ画面までを、一つの流れにつなぐ。",
+    "summary": "不用品回収・片付け向けに、7段階の相談受付、写真概算・現地見積り、正式見積り・買取相殺などの業務をまとめる業種特化型システム。",
+    "features": [
+      "写真付き相談",
+      "案件管理",
+      "見積り",
+      "訪問・作業予定",
+      "現場進捗",
+      "お客様への報告"
+    ],
+    "detail": "systems/disposal.html",
+    "lp": "lp-disposal.html",
+    "flyer": "flyer-disposal.html",
+    "official": "https://dpro-shop.com/systems/disposal",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-disposal-line-liff/owner-demo.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "写真・相談内容を確認（閲覧）",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-disposal-line-liff/owner-demo.html?view=photo-review"
+      },
+      {
+        "label": "案件管理を体験",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-disposal-line-liff/owner-demo.html?view=cases"
+      },
+      {
+        "label": "見積りを体験",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-disposal-line-liff/owner-demo.html?view=estimates"
+      },
+      {
+        "label": "カレンダーを体験",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-disposal-line-liff/owner-demo.html?view=calendar"
+      },
+      {
+        "label": "進捗・担当を体験",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-disposal-line-liff/owner-demo.html?view=progress-review"
+      },
+      {
+        "label": "作業報告を体験",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-disposal-line-liff/owner-demo.html?view=report-review"
+      },
+      {
+        "label": "事業者設定",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-disposal-line-liff/owner-demo.html?view=settings"
+      },
+      {
+        "label": "スタッフ管理",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-disposal-line-liff/owner-demo.html?view=staff-management"
+      },
+      {
+        "label": "現場・配車管理",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-disposal-line-liff/owner-demo.html?view=dispatch"
+      },
+      {
+        "label": "未対応・期限管理",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-disposal-line-liff/owner-demo.html?view=deadlines"
+      },
+      {
+        "label": "入金・精算管理",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-disposal-line-liff/owner-demo.html?view=settlement"
+      },
+      {
+        "label": "帳票・PDF",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-disposal-line-liff/owner-demo.html?view=documents"
+      },
+      {
+        "label": "売上・経営分析",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-disposal-line-liff/owner-demo.html?view=analysis"
+      }
+    ],
+    "guide": "",
+    "preparing": false
+  },
+  "GYOSEI": {
+    "name": "行政書士",
+    "category": "士業・企業支援",
+    "tagline": "相談分野別受付から安全な書類案内までを、一つの流れにつなぐ。",
+    "summary": "行政書士・許認可申請向けに、相談分野別受付、面談予約、顧客マイページなどの業務をまとめる業種特化型システム。",
+    "features": [
+      "相談受付",
+      "面談・相談対応",
+      "案件管理",
+      "必要書類管理",
+      "申請・補正対応",
+      "期限・更新管理"
+    ],
+    "detail": "systems/gyosei.html",
+    "lp": "lp-gyosei.html",
+    "flyer": "flyer-gyosei.html",
+    "official": "https://dpro-shop.com/systems/gyosei",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-gyosei-permit-line/owner-demo.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "事務所PC",
+        "description": "全体状況・業務管理",
+        "url": "https://dpromstk2000-lab.github.io/dpro-gyosei-permit-line/owner-demo.html?screen=dashboard"
+      },
+      {
+        "label": "面談カレンダー",
+        "description": "日・週・月",
+        "url": "https://dpromstk2000-lab.github.io/dpro-gyosei-permit-line/owner-demo.html?screen=calendar"
+      },
+      {
+        "label": "相談受付",
+        "description": "相談・面談の模擬登録",
+        "url": "https://dpromstk2000-lab.github.io/dpro-gyosei-permit-line/owner-demo.html?screen=request"
+      },
+      {
+        "label": "新規相談",
+        "description": "相談確認・案件化",
+        "url": "https://dpromstk2000-lab.github.io/dpro-gyosei-permit-line/owner-demo.html?screen=inquiries"
+      },
+      {
+        "label": "面談予約",
+        "description": "予約・確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-gyosei-permit-line/owner-demo.html?screen=appointments"
+      },
+      {
+        "label": "案件管理",
+        "description": "申請・進捗",
+        "url": "https://dpromstk2000-lab.github.io/dpro-gyosei-permit-line/owner-demo.html?screen=cases"
+      },
+      {
+        "label": "顧客・法人",
+        "description": "顧客台帳",
+        "url": "https://dpromstk2000-lab.github.io/dpro-gyosei-permit-line/owner-demo.html?screen=clients"
+      },
+      {
+        "label": "必要書類",
+        "description": "提出・確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-gyosei-permit-line/owner-demo.html?screen=documents"
+      },
+      {
+        "label": "今日やること",
+        "description": "未完了タスク",
+        "url": "https://dpromstk2000-lab.github.io/dpro-gyosei-permit-line/owner-demo.html?screen=today"
+      },
+      {
+        "label": "期限・更新",
+        "description": "申請・更新期限",
+        "url": "https://dpromstk2000-lab.github.io/dpro-gyosei-permit-line/owner-demo.html?screen=deadlines"
+      },
+      {
+        "label": "LINE文面",
+        "description": "模擬テンプレート",
+        "url": "https://dpromstk2000-lab.github.io/dpro-gyosei-permit-line/owner-demo.html?screen=messages"
+      },
+      {
+        "label": "事務所設定",
+        "description": "営業時間・休業日・スタッフ",
+        "url": "https://dpromstk2000-lab.github.io/dpro-gyosei-permit-line/owner-demo.html?screen=settings"
+      },
+      {
+        "label": "スタッフiPad",
+        "description": "受付・業務確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-gyosei-permit-line/owner-demo.html?screen=staff"
+      },
+      {
+        "label": "顧客マイページ",
+        "description": "案件・面談確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-gyosei-permit-line/owner-demo.html?screen=member"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/dpro-gyosei-permit-line/demo-guide.html",
+    "preparing": false
+  },
+  "SHIHO": {
+    "name": "司法書士・相続登記",
+    "category": "士業・企業支援",
+    "tagline": "相談受付から面談・必要書類・進捗・期限管理までを、一つの流れにつなぐ。",
+    "summary": "司法書士向けに、相談を分岐、面談日程を整理、必要書類を安全に案内などの業務をまとめる業種特化型システム。",
+    "features": [
+      "相談受付",
+      "案件管理",
+      "必要書類管理",
+      "進捗管理",
+      "依頼者対応",
+      "LINE連携 顧客マイページ"
+    ],
+    "detail": "systems/shiho.html",
+    "lp": "lp-shiho.html",
+    "flyer": "flyer-shiho.html",
+    "official": "https://dpro-shop.com/systems/shiho",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-shiho-inheritance-line-liff/owner-demo.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "オーナー管理 PC・iPad",
+        "description": "今日の確認事項",
+        "url": "https://dpromstk2000-lab.github.io/dpro-shiho-inheritance-line-liff/owner-demo.html?section=dashboard"
+      },
+      {
+        "label": "相談カレンダー",
+        "description": "日・週・月",
+        "url": "https://dpromstk2000-lab.github.io/dpro-shiho-inheritance-line-liff/owner-demo.html?section=calendar"
+      },
+      {
+        "label": "相談受付",
+        "description": "担当・緊急度・状態",
+        "url": "https://dpromstk2000-lab.github.io/dpro-shiho-inheritance-line-liff/owner-demo.html?section=inquiries"
+      },
+      {
+        "label": "顧客・依頼者",
+        "description": "顧客検索",
+        "url": "https://dpromstk2000-lab.github.io/dpro-shiho-inheritance-line-liff/owner-demo.html?section=clients"
+      },
+      {
+        "label": "案件・相続登記",
+        "description": "相続関係者・不動産・必要書類・申請補正・期限",
+        "url": "https://dpromstk2000-lab.github.io/dpro-shiho-inheritance-line-liff/owner-demo.html?section=cases"
+      },
+      {
+        "label": "予約・次回予定",
+        "description": "来所・電話・オンライン",
+        "url": "https://dpromstk2000-lab.github.io/dpro-shiho-inheritance-line-liff/owner-demo.html?section=appointments"
+      },
+      {
+        "label": "LINE連携承認",
+        "description": "模擬承認・却下",
+        "url": "https://dpromstk2000-lab.github.io/dpro-shiho-inheritance-line-liff/owner-demo.html?section=line"
+      },
+      {
+        "label": "スタッフ・権限確認",
+        "description": "担当・閲覧権限",
+        "url": "https://dpromstk2000-lab.github.io/dpro-shiho-inheritance-line-liff/owner-demo.html?section=staff"
+      },
+      {
+        "label": "事務所設定",
+        "description": "基本情報・安全設定",
+        "url": "https://dpromstk2000-lab.github.io/dpro-shiho-inheritance-line-liff/owner-demo.html?section=settings"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/dpro-shiho-inheritance-line-liff/owner.html?demo=1",
+    "preparing": false
+  },
+  "CHOSASHI": {
+    "name": "土地家屋調査士",
+    "category": "士業・企業支援",
+    "tagline": "相談受付から現地調査・書類・案件進捗までを、一つの流れにつなぐ。",
+    "summary": "土地家屋調査士向けに、相談内容別受付、依頼者・物件登録、お客様マイページなどの業務をまとめる業種特化型システム。",
+    "features": [
+      "相談の入口を、ひとつに。",
+      "人と土地を、案件でつなぐ。",
+      "進み具合を、見失わない。",
+      "書類も、案件の中へ。",
+      "境界情報を、同じ流れで。",
+      "現場の情報を、案件へ戻す。"
+    ],
+    "detail": "systems/chosashi.html",
+    "lp": "lp-chosashi.html",
+    "flyer": "flyer-chosashi.html",
+    "official": "https://dpro-shop.com/systems/chosashi",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-chosashi-line-liff/owner-demo.html?screen=dashboard",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "相談受付DEMO（1234）",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-chosashi-line-liff/owner-demo.html?screen=reception"
+      },
+      {
+        "label": "業務カレンダー",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-chosashi-line-liff/owner-demo.html?screen=calendar"
+      },
+      {
+        "label": "案件一覧・進捗",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-chosashi-line-liff/owner-demo.html?screen=cases"
+      },
+      {
+        "label": "境界立会い・署名",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-chosashi-line-liff/owner-demo.html?screen=boundary"
+      },
+      {
+        "label": "必要書類・提出資料",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-chosashi-line-liff/owner-demo.html?screen=documents"
+      },
+      {
+        "label": "タスク・期限管理",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-chosashi-line-liff/owner-demo.html?screen=tasks"
+      },
+      {
+        "label": "依頼者・物件検索",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-chosashi-line-liff/owner-demo.html?screen=search"
+      },
+      {
+        "label": "現場スタッフ・iPad",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-chosashi-line-liff/owner-demo.html?screen=field"
+      },
+      {
+        "label": "お客様マイページ",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-chosashi-line-liff/owner-demo.html?screen=member"
+      },
+      {
+        "label": "連絡記録",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-chosashi-line-liff/owner-demo.html?screen=communications"
+      },
+      {
+        "label": "事務所設定",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-chosashi-line-liff/owner-demo.html?screen=settings"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/dpro-chosashi-line-liff/demo-guide.html",
+    "preparing": false
+  },
+  "COSMETICS": {
+    "name": "化粧品・コスメ販売",
+    "category": "美容・健康",
+    "tagline": "LINE会員・既存顧客照合から問合せ・再購入・販促管理までを、一つの流れにつなぐ。",
+    "summary": "化粧品店向けに、LINE会員・既存顧客照合、美容相談予約、商品取り置き・再購入などの業務をまとめる業種特化型システム。",
+    "features": [
+      "美容相談",
+      "商品取り置き",
+      "購入履歴",
+      "再購入支援",
+      "顧客カルテ",
+      "店舗運用"
+    ],
+    "detail": "systems/cosmetics.html",
+    "lp": "lp-cosmetics.html",
+    "flyer": "flyer-cosmetics.html",
+    "official": "https://dpro-shop.com/systems/cosmetics",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-cosmetics-line-liff/owner-demo.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "店舗管理",
+        "description": "本日の状況",
+        "url": "https://dpromstk2000-lab.github.io/dpro-cosmetics-line-liff/owner-demo.html?section=dashboard"
+      },
+      {
+        "label": "美容相談カレンダー",
+        "description": "日・週・月",
+        "url": "https://dpromstk2000-lab.github.io/dpro-cosmetics-line-liff/owner-demo.html?section=calendar"
+      },
+      {
+        "label": "美容相談管理",
+        "description": "予約・受付・対応",
+        "url": "https://dpromstk2000-lab.github.io/dpro-cosmetics-line-liff/owner-demo.html?section=reservations"
+      },
+      {
+        "label": "顧客カルテ",
+        "description": "購入履歴・美容メモ",
+        "url": "https://dpromstk2000-lab.github.io/dpro-cosmetics-line-liff/owner-demo.html?section=customers"
+      },
+      {
+        "label": "取り置き・再購入",
+        "description": "商品確保・受取",
+        "url": "https://dpromstk2000-lab.github.io/dpro-cosmetics-line-liff/owner-demo.html?section=holds"
+      },
+      {
+        "label": "商品・在庫",
+        "description": "商品情報・在庫数",
+        "url": "https://dpromstk2000-lab.github.io/dpro-cosmetics-line-liff/owner-demo.html?section=products"
+      },
+      {
+        "label": "問合せ・フォロー",
+        "description": "対応状況",
+        "url": "https://dpromstk2000-lab.github.io/dpro-cosmetics-line-liff/owner-demo.html?section=engagement"
+      },
+      {
+        "label": "販促キャンペーン",
+        "description": "下書き・準備",
+        "url": "https://dpromstk2000-lab.github.io/dpro-cosmetics-line-liff/owner-demo.html?section=campaigns"
+      },
+      {
+        "label": "スタッフ管理",
+        "description": "担当・役割",
+        "url": "https://dpromstk2000-lab.github.io/dpro-cosmetics-line-liff/owner-demo.html?section=staff"
+      },
+      {
+        "label": "店舗・営業時間",
+        "description": "基本設定",
+        "url": "https://dpromstk2000-lab.github.io/dpro-cosmetics-line-liff/owner-demo.html?section=store"
+      },
+      {
+        "label": "休業日管理",
+        "description": "臨時休業",
+        "url": "https://dpromstk2000-lab.github.io/dpro-cosmetics-line-liff/owner-demo.html?section=holidays"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/dpro-cosmetics-line-liff/demo-guide.html",
+    "preparing": false
+  },
+  "FLOWER": {
+    "name": "花屋・フラワーショップ",
+    "category": "飲食・小売",
+    "tagline": "写真付き商品カタログから配達ボード・配達履歴までを、一つの流れにつなぐ。",
+    "summary": "フラワーショップ向けに、写真付き商品カタログ、カタログ注文・オーダーメイド、電話・店頭・LINE注文の統合などの業務をまとめる業種特化型システム。",
+    "features": [
+      "写真付き商品カタログ",
+      "相談注文",
+      "LINE・電話・店頭注文",
+      "制作管理",
+      "店頭受取管理",
+      "配達管理"
+    ],
+    "detail": "systems/flower-shop.html",
+    "lp": "lp-flower.html",
+    "flyer": "flyer-flower.html",
+    "official": "https://dpro-shop.com/systems/flower-shop",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-flower-line-liff/owner-demo.html?screen=dashboard",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "カタログDEMO（1234）",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-flower-line-liff/owner-demo.html?screen=catalog"
+      },
+      {
+        "label": "業務カレンダー",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-flower-line-liff/owner-demo.html?screen=calendar"
+      },
+      {
+        "label": "電話・店頭・相談受付",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-flower-line-liff/owner-demo.html?screen=reception"
+      },
+      {
+        "label": "注文管理",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-flower-line-liff/owner-demo.html?screen=orders"
+      },
+      {
+        "label": "制作管理",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-flower-line-liff/owner-demo.html?screen=production"
+      },
+      {
+        "label": "店頭受取",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-flower-line-liff/owner-demo.html?screen=pickup"
+      },
+      {
+        "label": "配達管理",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-flower-line-liff/owner-demo.html?screen=delivery"
+      },
+      {
+        "label": "商品・写真管理",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-flower-line-liff/owner-demo.html?screen=products"
+      },
+      {
+        "label": "顧客・記念日",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-flower-line-liff/owner-demo.html?screen=customers"
+      },
+      {
+        "label": "制作受付上限",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-flower-line-liff/owner-demo.html?screen=capacity"
+      },
+      {
+        "label": "店舗設定",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-flower-line-liff/owner-demo.html?screen=settings"
+      },
+      {
+        "label": "スタッフ作業・iPad",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-flower-line-liff/owner-demo.html?screen=staff"
+      },
+      {
+        "label": "お客様マイページ",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-flower-line-liff/owner-demo.html?screen=member"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/dpro-flower-line-liff/demo-guide.html",
+    "preparing": false
+  },
+  "HOMENURSING": {
+    "name": "訪問看護",
+    "category": "教育・生活サービス",
+    "tagline": "新規相談・LINE連携から家族連絡・承認までを、一つの流れにつなぐ。",
+    "summary": "訪問看護ステーション向けに、新規相談・LINE連携、本人・家族ページ、管理者PCなどの業務をまとめる業種特化型システム。",
+    "features": [
+      "新規相談",
+      "本人・家族LINE連携",
+      "訪問予定",
+      "スタッフ配置",
+      "訪問開始・終了",
+      "家族報告承認"
+    ],
+    "detail": "systems/home-nursing.html",
+    "lp": "lp-homenursing.html",
+    "flyer": "flyer-homenursing.html",
+    "official": "https://dpro-shop.com/systems/home-nursing",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-home-nursing-line/owner-demo.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "管理者PC・iPad",
+        "description": "本日の状況",
+        "url": "https://dpromstk2000-lab.github.io/dpro-home-nursing-line/owner-demo.html?role=owner&section=dashboard"
+      },
+      {
+        "label": "訪問カレンダー",
+        "description": "日・週・月",
+        "url": "https://dpromstk2000-lab.github.io/dpro-home-nursing-line/owner-demo.html?role=owner&section=calendar"
+      },
+      {
+        "label": "訪問予定・配置",
+        "description": "30分単位",
+        "url": "https://dpromstk2000-lab.github.io/dpro-home-nursing-line/owner-demo.html?role=owner&section=visits"
+      },
+      {
+        "label": "利用者検索",
+        "description": "架空利用者",
+        "url": "https://dpromstk2000-lab.github.io/dpro-home-nursing-line/owner-demo.html?role=owner&section=patients"
+      },
+      {
+        "label": "スタッフ管理",
+        "description": "一覧・担当",
+        "url": "https://dpromstk2000-lab.github.io/dpro-home-nursing-line/owner-demo.html?role=owner&section=staff"
+      },
+      {
+        "label": "家族報告承認",
+        "description": "公開前確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-home-nursing-line/owner-demo.html?role=owner&section=reports"
+      },
+      {
+        "label": "LINE連携承認",
+        "description": "模擬承認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-home-nursing-line/owner-demo.html?role=owner&section=links"
+      },
+      {
+        "label": "家族連絡・相談",
+        "description": "対応状況",
+        "url": "https://dpromstk2000-lab.github.io/dpro-home-nursing-line/owner-demo.html?role=owner&section=contacts"
+      },
+      {
+        "label": "内部申し送り",
+        "description": "未完了確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-home-nursing-line/owner-demo.html?role=owner&section=handoffs"
+      },
+      {
+        "label": "指示書期限",
+        "description": "期限確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-home-nursing-line/owner-demo.html?role=owner&section=instructions"
+      },
+      {
+        "label": "事業所情報",
+        "description": "参照のみ",
+        "url": "https://dpromstk2000-lab.github.io/dpro-home-nursing-line/owner-demo.html?role=owner&section=office"
+      },
+      {
+        "label": "訪問スタッフ",
+        "description": "DEMO01",
+        "url": "https://dpromstk2000-lab.github.io/dpro-home-nursing-line/owner-demo.html?role=staff&section=staffvisits"
+      },
+      {
+        "label": "本人・家族",
+        "description": "FAMILY01",
+        "url": "https://dpromstk2000-lab.github.io/dpro-home-nursing-line/owner-demo.html?role=family&section=family"
+      },
+      {
+        "label": "新規相談・LINE連携",
+        "description": "PUBLIC01",
+        "url": "https://dpromstk2000-lab.github.io/dpro-home-nursing-line/owner-demo.html?role=public&section=inquiry"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/dpro-home-nursing-line/demo-guide.html",
+    "preparing": false
+  },
+  "CAREPLAN": {
+    "name": "居宅介護支援・ケアマネ",
+    "category": "教育・生活サービス",
+    "tagline": "新規相談・利用者台帳からケアプラン・モニタリング・期限管理までを、一つの流れにつなぐ。",
+    "summary": "居宅介護支援・ケアマネ向けに、新規相談・利用者台帳、認定・ケアプラン期限、モニタリング・担当者会議などの業務をまとめる業種特化型システム。",
+    "features": [
+      "介護相談",
+      "利用者情報",
+      "予定管理",
+      "記録管理",
+      "期限確認",
+      "本人・家族連携"
+    ],
+    "detail": "systems/careplan.html",
+    "lp": "lp-careplan.html",
+    "flyer": "flyer-careplan.html",
+    "official": "https://dpro-shop.com/systems/careplan",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-careplan-line/owner.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "利用者・家族ポータル",
+        "description": "予定・書類・連絡",
+        "url": "https://dpromstk2000-lab.github.io/dpro-careplan-line/member.html"
+      },
+      {
+        "label": "ケアマネ実務",
+        "description": "訪問・タスク・モニタリング",
+        "url": "https://dpromstk2000-lab.github.io/dpro-careplan-line/staff.html"
+      },
+      {
+        "label": "管理者iPad",
+        "description": "承認・期限・担当状況",
+        "url": "https://dpromstk2000-lab.github.io/dpro-careplan-line/owner-ipad.html"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/dpro-careplan-line/demo-guide.html",
+    "preparing": false,
+    "authNote": "各画面の「DEMOを体験する」からログインしてください。"
+  },
+  "WELFARE": {
+    "name": "福祉用具レンタル・販売",
+    "category": "教育・生活サービス",
+    "tagline": "相談・利用者管理から契約・配送・モニタリング・請求までを、一つの流れにつなぐ。",
+    "summary": "福祉用具貸与・販売向けに、相談・紹介・利用者管理、商品・在庫・用具個体、アセスメント・選定・計画などの業務をまとめる業種特化型システム。",
+    "features": [
+      "LINE相談受付",
+      "利用者管理",
+      "アセスメント・計画",
+      "契約・配送",
+      "モニタリング・保守",
+      "請求管理"
+    ],
+    "detail": "systems/welfare-equipment.html",
+    "lp": "lp-welfare.html",
+    "flyer": "flyer-welfare.html",
+    "official": "https://dpro-shop.com/systems/welfare-equipment",
+    "primary": {
+      "url": "systems/welfare-equipment-demo.html?role=owner",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "LINE相談受付",
+        "description": "",
+        "url": "systems/welfare-equipment-demo.html?role=public&view=public"
+      },
+      {
+        "label": "利用者管理",
+        "description": "",
+        "url": "systems/welfare-equipment-demo.html?role=owner&view=clients"
+      },
+      {
+        "label": "アセスメント・計画",
+        "description": "",
+        "url": "systems/welfare-equipment-demo.html?role=owner&view=plans"
+      },
+      {
+        "label": "契約・配送",
+        "description": "",
+        "url": "systems/welfare-equipment-demo.html?role=owner&view=contracts"
+      },
+      {
+        "label": "モニタリング・保守",
+        "description": "",
+        "url": "systems/welfare-equipment-demo.html?role=owner&view=monitoring"
+      },
+      {
+        "label": "請求管理",
+        "description": "",
+        "url": "systems/welfare-equipment-demo.html?role=owner&view=billing"
+      },
+      {
+        "label": "管理者PC・iPad",
+        "description": "業務全体と期限確認",
+        "url": "systems/welfare-equipment-demo.html?role=owner&view=dashboard"
+      },
+      {
+        "label": "福祉用具専門相談員",
+        "description": "アセスメント・計画",
+        "url": "systems/welfare-equipment-demo.html?role=specialist&view=plans"
+      },
+      {
+        "label": "配送・設置スタッフ",
+        "description": "納品・回収予定",
+        "url": "systems/welfare-equipment-demo.html?role=delivery&view=visits"
+      },
+      {
+        "label": "事務・請求",
+        "description": "請求・入金の閲覧",
+        "url": "systems/welfare-equipment-demo.html?role=billing&view=billing"
+      },
+      {
+        "label": "利用者・家族",
+        "description": "利用中用具・料金",
+        "url": "systems/welfare-equipment-demo.html?role=family&view=family"
+      },
+      {
+        "label": "納品・保守カレンダー",
+        "description": "日・週・月",
+        "url": "systems/welfare-equipment-demo.html?role=owner&view=calendar"
+      },
+      {
+        "label": "用具・在庫",
+        "description": "貸与・販売用具",
+        "url": "systems/welfare-equipment-demo.html?role=owner&view=assets"
+      },
+      {
+        "label": "修理・交換・回収",
+        "description": "対応状況",
+        "url": "systems/welfare-equipment-demo.html?role=owner&view=repairs"
+      },
+      {
+        "label": "事業所設定",
+        "description": "営業時間・休日",
+        "url": "systems/welfare-equipment-demo.html?role=owner&view=settings"
+      },
+      {
+        "label": "スタッフ・権限",
+        "description": "役割の構成",
+        "url": "systems/welfare-equipment-demo.html?role=owner&view=staff"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/dpro-welfare-equipment-line/demo-guide.html",
+    "preparing": false
+  },
+  "YAKINIKU": {
+    "name": "焼肉店",
+    "category": "飲食・小売",
+    "tagline": "日時予約・順番受付から着席・会計・卓回転までを、一つの流れにつなぐ。",
+    "summary": "焼肉店向けに、日時予約・予約変更、当日順番受付・呼び出し、電話・店頭・既存顧客受付などの業務をまとめる業種特化型システム。",
+    "features": [
+      "日時予約",
+      "当日順番受付",
+      "呼び出し・到着",
+      "着席管理",
+      "会計・退店",
+      "清掃・卓回転"
+    ],
+    "detail": "systems/yakiniku.html",
+    "lp": "lp-yakiniku.html",
+    "flyer": "flyer-yakiniku.html",
+    "official": "https://dpro-shop.com/systems/yakiniku",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/owner.html?demo=1",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "お客様向け受付",
+        "description": "日時予約・順番受付・待ち状況 予約・受付のプレビュー",
+        "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/index.html?demo=1"
+      },
+      {
+        "label": "スタッフiPad",
+        "description": "呼び出し・着席・卓回転 管理コード 1234",
+        "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/owner-ipad.html?demo=1"
+      },
+      {
+        "label": "店頭受付",
+        "description": "電話予約・来店受付の確認 スタッフコード ST002 ／ PIN 2468",
+        "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/reception.html?demo=1"
+      },
+      {
+        "label": "待合モニター",
+        "description": "呼び出し番号・順番状況 閲覧用",
+        "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/display.html?demo=1"
+      },
+      {
+        "label": "お客様マイページ",
+        "description": "予約・順番受付状況の確認 DEMO会員",
+        "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/member.html?demo=1"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/demo-guide.html",
+    "preparing": false
+  },
+  "HOUKAGO": {
+    "name": "放課後等デイサービス",
+    "category": "教育・生活サービス",
+    "tagline": "保護者LINE連絡から支援プログラム公開までを、一つの流れにつなぐ。",
+    "summary": "放課後等デイサービス向けに、保護者LINE連絡、保護者マイページ、施設管理者PCなどの業務をまとめる業種特化型システム。",
+    "features": [
+      "保護者LINE連絡",
+      "利用予定",
+      "送迎管理",
+      "日常確認",
+      "5領域付き活動記録",
+      "支援計画期限"
+    ],
+    "detail": "systems/houkago-dayservice.html",
+    "lp": "lp-houkago.html",
+    "flyer": "flyer-houkago.html",
+    "official": "https://dpro-shop.com/systems/houkago-dayservice",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/owner-demo.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [],
+    "guide": "https://dpromstk2000-lab.github.io/dpro-houkago-dayservice-line/demo-guide.html",
+    "preparing": false,
+    "steps": [
+      {
+        "label": "施設管理者PC",
+        "description": "日・週・月の利用予定、保護者連絡、支援計画期限"
+      },
+      {
+        "label": "現場スタッフ",
+        "description": "日常確認、送迎・乗車・引渡し、5領域活動記録"
+      },
+      {
+        "label": "保護者",
+        "description": "欠席・送迎変更の連絡、利用予定、共有された活動記録"
+      },
+      {
+        "label": "公開支援プログラム",
+        "description": "5領域の架空公開情報"
+      }
+    ],
+    "authNote": "同じDEMO画面内の上部で役割を切り替えてください。"
+  },
+  "GAKUDO": {
+    "name": "学童保育・放課後児童クラブ",
+    "category": "教育・生活サービス",
+    "tagline": "欠席・利用・お迎え連絡から安全警告までを、一つの流れにつなぐ。",
+    "summary": "学童保育・放課後児童クラブ向けに、欠席・利用・お迎え連絡、入退室・安全確認、児童・保護者台帳などの業務をまとめる業種特化型システム。",
+    "features": [
+      "欠席・利用変更",
+      "お迎え変更",
+      "入退室管理",
+      "代理お迎え・一人帰り確認",
+      "長期休暇申請",
+      "日別定員・待機管理"
+    ],
+    "detail": "systems/gakudo.html",
+    "lp": "lp-gakudo.html",
+    "flyer": "flyer-gakudo.html",
+    "official": "https://dpro-shop.com/systems/gakudo",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-gakudo-line/owner.html?demo=1",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "保護者画面",
+        "description": "欠席・利用変更・お迎え連絡",
+        "url": "https://dpromstk2000-lab.github.io/dpro-gakudo-line/member.html?demo=1"
+      },
+      {
+        "label": "スタッフ画面",
+        "description": "入室・お迎え・退室・安全確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-gakudo-line/staff.html?demo=1"
+      },
+      {
+        "label": "管理者iPad",
+        "description": "当日状況・承認・安全",
+        "url": "https://dpromstk2000-lab.github.io/dpro-gakudo-line/owner-ipad.html?demo=1"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/dpro-gakudo-line/demo-guide.html",
+    "preparing": false
+  },
+  "PETSALON": {
+    "name": "ペットサロン",
+    "category": "医療・ペット",
+    "tagline": "LINE予約からiPad画面までを、一つの流れにつなぐ。",
+    "summary": "ペットサロン向けに、LINE予約、ペット情報管理、写真登録などの業務をまとめる業種特化型システム。",
+    "features": [
+      "WEB / LINE予約・空き枠管理",
+      "多頭予約・変更 / キャンセル",
+      "写真付きペット会員証",
+      "次回来店につながる案内",
+      "電話・店頭予約も、まとめて管理",
+      "ペットホテル申込・管理"
+    ],
+    "detail": "systems/pet-salon.html",
+    "lp": "lp-pet-salon.html",
+    "flyer": "flyer-pet-salon.html",
+    "official": "https://dpro-shop.com/systems/pet-salon",
+    "primary": {
+      "url": "systems/pet-salon-demo.html?role=owner&view=dashboard",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "営業・休業カレンダー",
+        "description": "12か月先まで営業・休業設定、予約受付期間2～6か月",
+        "url": "systems/pet-salon-demo.html?role=owner&view=settings"
+      },
+      {
+        "label": "メニュー・サイズ別料金",
+        "description": "小型犬・中型犬・大型犬の料金、メニュー追加・表示設定",
+        "url": "systems/pet-salon-demo.html?role=owner&view=menus"
+      },
+      {
+        "label": "お客様予約・参考見積",
+        "description": "ペットのサイズと選択メニューから合計料金を確認",
+        "url": "systems/pet-salon-demo.html?role=customer&view=booking"
+      },
+      {
+        "label": "予約カレンダー",
+        "description": "日・週・月",
+        "url": "systems/pet-salon-demo.html?role=owner&view=calendar"
+      },
+      {
+        "label": "施術進捗",
+        "description": "受付から完了まで",
+        "url": "systems/pet-salon-demo.html?role=owner&view=progress"
+      },
+      {
+        "label": "電話・店頭予約",
+        "description": "多頭予約・受付枠設定",
+        "url": "systems/pet-salon-demo.html?role=owner&view=manual"
+      },
+      {
+        "label": "顧客・ペット検索",
+        "description": "ペット名・飼い主",
+        "url": "systems/pet-salon-demo.html?role=owner&view=customers"
+      },
+      {
+        "label": "ペットカルテ",
+        "description": "施術メモ・写真",
+        "url": "systems/pet-salon-demo.html?role=owner&view=chart"
+      },
+      {
+        "label": "ホテル申込",
+        "description": "申込状況・受付",
+        "url": "systems/pet-salon-demo.html?role=owner&view=hotel"
+      },
+      {
+        "label": "受付・チェックイン",
+        "description": "本日の受付",
+        "url": "systems/pet-salon-demo.html?role=owner&view=reception"
+      },
+      {
+        "label": "再来店・LINE案内",
+        "description": "案内文面確認",
+        "url": "systems/pet-salon-demo.html?role=owner&view=followups"
+      },
+      {
+        "label": "文面テンプレート",
+        "description": "案内文編集",
+        "url": "systems/pet-salon-demo.html?role=owner&view=templates"
+      },
+      {
+        "label": "現場iPad",
+        "description": "スタッフ向け業務",
+        "url": "systems/pet-salon-demo.html?role=ipad&view=dashboard"
+      },
+      {
+        "label": "ペット会員証",
+        "description": "架空会員・多頭飼い",
+        "url": "systems/pet-salon-demo.html?role=customer&view=member"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/dpro-pet-salon-liff/demo-guide.html",
+    "preparing": false
+  },
+  "BTYPE": {
+    "name": "就労継続支援B型",
+    "category": "教育・生活サービス",
+    "tagline": "利用相談・見学・体験から出欠・支援記録・個別支援計画までを、一つの流れにつなぐ。",
+    "summary": "就労継続支援B型向けに、利用相談・見学・体験、利用者・家族ポータル、受付・出欠・送迎iPadなどの業務をまとめる業種特化型システム。",
+    "features": [
+      "利用相談・見学・体験",
+      "利用者・家族ポータル",
+      "出欠・送迎",
+      "作業・支援記録",
+      "工賃管理",
+      "個別支援計画"
+    ],
+    "detail": "systems/btype.html",
+    "lp": "lp-btype.html",
+    "flyer": "flyer-btype.html",
+    "official": "https://dpro-shop.com/systems/btype",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/owner-demo.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [],
+    "guide": "https://dpromstk2000-lab.github.io/dpro-btype-line-liff/demo-guide.html",
+    "preparing": false
+  },
+  "KSH": {
+    "name": "車検・整備工場",
+    "category": "教育・生活サービス",
+    "tagline": "LINE・電話・店頭受付から整備進捗・履歴・次回フォローまでを、一つの流れにつなぐ。",
+    "summary": "車検・整備工場向けに、受付経路を統合、車両単位の入庫管理、整備進捗タイムラインなどの業務をまとめる業種特化型システム。",
+    "features": [
+      "LINE・電話・店頭受付",
+      "車両別入庫管理",
+      "整備進捗",
+      "見積確認・承認",
+      "車両別整備履歴",
+      "次回車検・オイル交換フォロー"
+    ],
+    "detail": "systems/car-service.html",
+    "lp": "lp-car-service.html",
+    "flyer": "flyer-car-service.html",
+    "official": "https://dpro-shop.com/systems/car-service",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "お客様受付・車両情報",
+        "description": "受付相談・希望内容",
+        "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/index-product-demo.html"
+      },
+      {
+        "label": "マイカーページ",
+        "description": "見積確認・承認・整備履歴",
+        "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/member.html?demo=1"
+      },
+      {
+        "label": "受付iPad",
+        "description": "整備進捗・現場対応",
+        "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/owner-ipad.html?embed_demo=1"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/line-shaken-liff/demo-guide.html",
+    "preparing": false,
+    "authNote": "製品紹介用の画面です。管理系は更新を抑止する体験モードです。"
+  },
+  "GREEN": {
+    "name": "観葉植物レンタル・グリーンレンタル",
+    "category": "教育・生活サービス",
+    "tagline": "植物・鉢図鑑、定期巡回、HP・LINE・ブログ運用までを、一つの流れにつなぐ。",
+    "summary": "74植物・22鉢モデルを備え、写真相談・植物台帳・定期巡回・交換に加え、導入構成ではHP・LINE・ブログCMS・予約公開までつなぐGREEN標準システム。",
+    "features": [
+      "写真相談・現地確認",
+      "顧客・拠点・設置場所",
+      "植物・鉢図鑑・現在地",
+      "定期巡回・担当・順番",
+      "作業・状態・写真報告",
+      "交換・回収・養生"
+    ],
+    "detail": "systems/green-rental.html",
+    "lp": "lp-green-rental.html",
+    "flyer": "flyer-green-rental.html",
+    "official": "https://dpro-shop.com/systems/green-rental",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-green-rental-line/owner.html?demo=1&view=dashboard",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "巡回カレンダー",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-green-rental-line/owner.html?demo=1&view=visits"
+      },
+      {
+        "label": "植物・鉢台帳",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-green-rental-line/owner.html?demo=1&view=assets"
+      },
+      {
+        "label": "スタッフ巡回",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-green-rental-line/staff.html?demo=1"
+      },
+      {
+        "label": "お客様マイページ",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-green-rental-line/member.html?demo=1"
+      },
+      {
+        "label": "ブログCMS",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-green-rental-line/owner.html?demo=1&view=blog"
+      }
+    ],
+    "guide": "",
+    "preparing": false
+  },
+  "HOMECARE": {
+    "name": "訪問介護",
+    "category": "教育・生活サービス",
+    "tagline": "本人・家族LINE連携から訪問予定・スタッフ記録・家族報告までを、一つの流れにつなぐ。",
+    "summary": "訪問介護・家族連絡向けに、本人・家族LINE連携、訪問予定・定期予定、スタッフ訪問記録などの業務をまとめる業種特化型システム。",
+    "features": [
+      "訪問予定管理",
+      "スタッフ訪問記録",
+      "本人・家族ポータル",
+      "家族報告",
+      "申し送り",
+      "事故・問い合わせ管理"
+    ],
+    "detail": "systems/homecare.html",
+    "lp": "lp-homecare.html",
+    "flyer": "flyer-homecare.html",
+    "official": "https://dpro-shop.com/systems/homecare",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-homecare-family-line/owner.html?demo=1&public_demo=1",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "訪問カレンダー",
+        "description": "日・週・月／訪問予定・定期予定",
+        "url": "https://dpromstk2000-lab.github.io/dpro-homecare-family-line/schedule.html?demo=1&public_demo=1"
+      },
+      {
+        "label": "訪問スタッフ",
+        "description": "担当訪問・訪問記録・申し送り",
+        "url": "https://dpromstk2000-lab.github.io/dpro-homecare-family-line/staff.html?demo=1&public_demo=1"
+      },
+      {
+        "label": "サービス提供責任者 iPad",
+        "description": "担当割当て・記録承認・家族公開",
+        "url": "https://dpromstk2000-lab.github.io/dpro-homecare-family-line/owner-ipad.html?demo=1&public_demo=1"
+      },
+      {
+        "label": "訪問記録一覧",
+        "description": "記録の検索・履歴確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-homecare-family-line/records.html?demo=1&public_demo=1"
+      },
+      {
+        "label": "事業所設定",
+        "description": "事業所基本情報・運用設定の確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-homecare-family-line/settings.html?demo=1&public_demo=1"
+      },
+      {
+        "label": "本人ポータル",
+        "description": "次回訪問・公開済み報告",
+        "url": "https://dpromstk2000-lab.github.io/dpro-homecare-family-line/member.html?demo=1&public_demo=1&demo_role=client"
+      },
+      {
+        "label": "家族ポータル",
+        "description": "訪問予定・公開報告・事業所連絡",
+        "url": "https://dpromstk2000-lab.github.io/dpro-homecare-family-line/family.html?demo=1&public_demo=1"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/dpro-homecare-family-line/demo-guide.html",
+    "preparing": false
+  },
+  "IZAKAYA": {
+    "name": "居酒屋",
+    "category": "飲食・小売",
+    "tagline": "LINE仮予約から営業日設定までを、一つの流れにつなぐ。",
+    "summary": "居酒屋向けに、LINE仮予約、変更・キャンセル、予約確定管理などの業務をまとめる業種特化型システム。",
+    "features": [
+      "LINE仮予約",
+      "変更・キャンセル",
+      "人数・席希望・要望",
+      "日別予約一覧・人数集計",
+      "店舗営業状況",
+      "予約状態・リマインド"
+    ],
+    "detail": "systems/izakaya.html",
+    "lp": "lp-izakaya.html",
+    "flyer": "flyer-izakaya.html",
+    "official": "https://dpro-shop.com/systems/izakaya",
+    "primary": {
+      "url": "https://izakaya-liff-demo.pages.dev/izakaya-owner-demo-r2.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "オーナー管理PC・iPad",
+        "description": "本日の営業・予約組数・人数",
+        "url": "https://izakaya-liff-demo.pages.dev/izakaya-owner-demo-r2.html?view=dashboard"
+      },
+      {
+        "label": "予約カレンダー",
+        "description": "日・週・月／予約の確認",
+        "url": "https://izakaya-liff-demo.pages.dev/izakaya-owner-demo-r2.html?view=calendar"
+      },
+      {
+        "label": "予約一覧",
+        "description": "予約確定・来店済み・顧客メモ",
+        "url": "https://izakaya-liff-demo.pages.dev/izakaya-owner-demo-r2.html?view=reservations"
+      },
+      {
+        "label": "来店準備・仮予約",
+        "description": "仮予約・優先確認",
+        "url": "https://izakaya-liff-demo.pages.dev/izakaya-owner-demo-r2.html?view=prep"
+      },
+      {
+        "label": "店舗ステータス",
+        "description": "空席あり・満席・営業終了",
+        "url": "https://izakaya-liff-demo.pages.dev/izakaya-owner-demo-r2.html?view=shop"
+      },
+      {
+        "label": "LINE通知・リマインド",
+        "description": "通知キュー・前日通知の模擬操作",
+        "url": "https://izakaya-liff-demo.pages.dev/izakaya-owner-demo-r2.html?view=notifications"
+      },
+      {
+        "label": "店舗設定",
+        "description": "昼・夜営業・定休日・特別営業",
+        "url": "https://izakaya-liff-demo.pages.dev/izakaya-owner-demo-r2.html?view=settings"
+      }
+    ],
+    "guide": "https://izakaya-liff-demo.pages.dev/demo-guide.html",
+    "preparing": false
+  },
+  "CONSULT": {
+    "name": "社労士・顧問先対応",
+    "category": "士業・企業支援",
+    "tagline": "相談受付から顧問先対応・手続進捗・期限管理までを、一つの流れにつなぐ。",
+    "summary": "社会保険労務士向けに、相談を分岐、面談日程を整理、必要書類を安全に案内などの業務をまとめる業種特化型システム。",
+    "features": [
+      "労務相談受付",
+      "手続き依頼",
+      "面談予約",
+      "顧問先マイページ",
+      "期限・必要書類管理",
+      "担当者ワーク"
+    ],
+    "detail": "systems/sharoushi.html",
+    "lp": "lp-sharoushi.html",
+    "flyer": "flyer-sharoushi.html",
+    "official": "https://dpro-shop.com/systems/sharoushi",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-consult-line/consult-owner-demo.html?role=owner",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "オーナー管理 PC・iPad",
+        "description": "今日の確認事項・業務全体",
+        "url": "https://dpromstk2000-lab.github.io/dpro-consult-line/consult-owner-demo.html?role=owner&section=dashboard"
+      },
+      {
+        "label": "業務カレンダー",
+        "description": "日・週・月／面談・期限",
+        "url": "https://dpromstk2000-lab.github.io/dpro-consult-line/consult-owner-demo.html?role=owner&section=calendar"
+      },
+      {
+        "label": "労務相談",
+        "description": "新着・対応状況",
+        "url": "https://dpromstk2000-lab.github.io/dpro-consult-line/consult-owner-demo.html?role=owner&section=consultations"
+      },
+      {
+        "label": "顧問先企業",
+        "description": "顧問先別の案件確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-consult-line/consult-owner-demo.html?role=owner&section=companies"
+      },
+      {
+        "label": "手続き案件",
+        "description": "進捗・書類待ち",
+        "url": "https://dpromstk2000-lab.github.io/dpro-consult-line/consult-owner-demo.html?role=owner&section=procedures"
+      },
+      {
+        "label": "必要書類",
+        "description": "確認事項・提出状況（模擬）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-consult-line/consult-owner-demo.html?role=owner&section=documents"
+      },
+      {
+        "label": "期限タスク",
+        "description": "未完了・期限超過",
+        "url": "https://dpromstk2000-lab.github.io/dpro-consult-line/consult-owner-demo.html?role=owner&section=tasks"
+      },
+      {
+        "label": "担当者管理",
+        "description": "担当者一覧・未完了件数（参照）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-consult-line/consult-owner-demo.html?role=owner&section=staff"
+      },
+      {
+        "label": "事務所設定",
+        "description": "事務所表示名・受付設定",
+        "url": "https://dpromstk2000-lab.github.io/dpro-consult-line/consult-owner-demo.html?role=owner&section=settings"
+      },
+      {
+        "label": "対応履歴",
+        "description": "架空案件の更新記録",
+        "url": "https://dpromstk2000-lab.github.io/dpro-consult-line/consult-owner-demo.html?role=owner&section=history"
+      },
+      {
+        "label": "担当者ワーク",
+        "description": "担当Aの架空案件",
+        "url": "https://dpromstk2000-lab.github.io/dpro-consult-line/consult-owner-demo.html?role=staff"
+      },
+      {
+        "label": "顧問先マイページ",
+        "description": "架空顧問先の進捗確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-consult-line/consult-owner-demo.html?role=member"
+      },
+      {
+        "label": "顧問先受付",
+        "description": "相談・手続き・面談の模擬登録",
+        "url": "https://dpromstk2000-lab.github.io/dpro-consult-line/consult-owner-demo.html?role=intake"
+      },
+      {
+        "label": "受付iPad",
+        "description": "面談・来所対応",
+        "url": "https://dpromstk2000-lab.github.io/dpro-consult-line/consult-owner-demo.html?role=ipad"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/dpro-consult-line/demo-guide.html",
+    "preparing": false
+  },
+  "SODAN": {
+    "name": "相談支援事業所",
+    "category": "教育・生活サービス",
+    "tagline": "初回相談・面談から計画・モニタリング・書類管理までを、一つの流れにつなぐ。",
+    "summary": "相談支援事業所向けに、初回相談・面談希望、本人・家族ポータル、事業所PC管理などの業務をまとめる業種特化型システム。",
+    "features": [
+      "初回相談・面談希望",
+      "本人・家族ポータル",
+      "利用者・案件管理",
+      "アセスメント管理",
+      "計画・提出管理",
+      "モニタリング・書類管理"
+    ],
+    "detail": "systems/sodan.html",
+    "lp": "lp-sodan.html",
+    "flyer": "flyer-sodan.html",
+    "official": "https://dpro-shop.com/systems/sodan",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-sodan-line/owner-demo.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "オーナー管理PC・iPad",
+        "description": "本日の相談・期限・予定",
+        "url": "https://dpromstk2000-lab.github.io/dpro-sodan-line/owner-demo.html?view=dashboard"
+      },
+      {
+        "label": "管理カレンダー",
+        "description": "日・週・月の面談・予定",
+        "url": "https://dpromstk2000-lab.github.io/dpro-sodan-line/owner-demo.html?view=calendar"
+      },
+      {
+        "label": "相談受付",
+        "description": "初回相談・連絡状況",
+        "url": "https://dpromstk2000-lab.github.io/dpro-sodan-line/owner-demo.html?view=inquiries"
+      },
+      {
+        "label": "利用者・案件",
+        "description": "利用者・案件の進捗",
+        "url": "https://dpromstk2000-lab.github.io/dpro-sodan-line/owner-demo.html?view=cases"
+      },
+      {
+        "label": "アセスメント",
+        "description": "本人希望・支援課題・版管理（模擬）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-sodan-line/owner-demo.html?view=assessment"
+      },
+      {
+        "label": "計画・提出",
+        "description": "計画案・提出状況（模擬）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-sodan-line/owner-demo.html?view=plans"
+      },
+      {
+        "label": "モニタリング",
+        "description": "予定・実施・完了",
+        "url": "https://dpromstk2000-lab.github.io/dpro-sodan-line/owner-demo.html?view=monitorings"
+      },
+      {
+        "label": "書類・提出",
+        "description": "提出状況・期限",
+        "url": "https://dpromstk2000-lab.github.io/dpro-sodan-line/owner-demo.html?view=documents"
+      },
+      {
+        "label": "LINE連携申請",
+        "description": "承認状況（送信なし）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-sodan-line/owner-demo.html?view=lineLinks"
+      },
+      {
+        "label": "電話・来所受付",
+        "description": "相談受付・案件化",
+        "url": "https://dpromstk2000-lab.github.io/dpro-sodan-line/owner-demo.html?view=manual"
+      },
+      {
+        "label": "横断検索",
+        "description": "架空の利用者・案件検索",
+        "url": "https://dpromstk2000-lab.github.io/dpro-sodan-line/owner-demo.html?view=search"
+      },
+      {
+        "label": "事業所・担当者",
+        "description": "基本情報・担当者の参照（模擬）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-sodan-line/owner-demo.html?view=office"
+      },
+      {
+        "label": "職員専用",
+        "description": "担当案件の参照（模擬）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-sodan-line/owner-demo.html?view=staff"
+      },
+      {
+        "label": "本人・家族",
+        "description": "ポータル参照（模擬）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-sodan-line/owner-demo.html?view=member"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/dpro-sodan-line/demo-guide.html",
+    "preparing": false
+  },
+  "SHUTTLE": {
+    "name": "福祉施設送迎",
+    "category": "教育・生活サービス",
+    "tagline": "利用開始ポータルから変更依頼・履歴管理までを、一つの流れにつなぐ。",
+    "summary": "福祉送迎向けに、利用開始ポータル、管理・配車PC、iPad管理画面などの業務をまとめる業種特化型システム。",
+    "features": [
+      "利用者・家族情報",
+      "定期送迎予定",
+      "当日運行生成",
+      "車両・スタッフ管理",
+      "変更依頼・承認",
+      "運行イベント・履歴"
+    ],
+    "detail": "systems/welfare-shuttle.html",
+    "lp": "lp-welfare-shuttle.html",
+    "flyer": "flyer-welfare-shuttle.html",
+    "official": "https://dpro-shop.com/systems/shuttle",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-welfare-shuttle-line/shuttle-owner-demo.html?role=owner",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "当日運行・配車",
+        "description": "運行便・乗車予定・未完了",
+        "url": "https://dpromstk2000-lab.github.io/dpro-welfare-shuttle-line/shuttle-owner-demo.html?role=owner&section=today"
+      },
+      {
+        "label": "送迎カレンダー",
+        "description": "日・週・月／定期予定と確定便",
+        "url": "https://dpromstk2000-lab.github.io/dpro-welfare-shuttle-line/shuttle-owner-demo.html?role=owner&section=calendar"
+      },
+      {
+        "label": "利用者管理",
+        "description": "移動支援・引渡し条件",
+        "url": "https://dpromstk2000-lab.github.io/dpro-welfare-shuttle-line/shuttle-owner-demo.html?role=owner&section=riders"
+      },
+      {
+        "label": "家族・LINE連携",
+        "description": "家族情報・模擬連携承認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-welfare-shuttle-line/shuttle-owner-demo.html?role=owner&section=families"
+      },
+      {
+        "label": "定期送迎予定",
+        "description": "曜日・乗降場所・時刻",
+        "url": "https://dpromstk2000-lab.github.io/dpro-welfare-shuttle-line/shuttle-owner-demo.html?role=owner&section=schedules"
+      },
+      {
+        "label": "車両・スタッフ",
+        "description": "定員・車いす枠・担当者",
+        "url": "https://dpromstk2000-lab.github.io/dpro-welfare-shuttle-line/shuttle-owner-demo.html?role=owner&section=resources"
+      },
+      {
+        "label": "変更依頼・承認",
+        "description": "欠席・時刻変更・確認待ち",
+        "url": "https://dpromstk2000-lab.github.io/dpro-welfare-shuttle-line/shuttle-owner-demo.html?role=owner&section=changes"
+      },
+      {
+        "label": "運行履歴",
+        "description": "模擬操作の記録",
+        "url": "https://dpromstk2000-lab.github.io/dpro-welfare-shuttle-line/shuttle-owner-demo.html?role=owner&section=history"
+      },
+      {
+        "label": "事業所情報",
+        "description": "模擬事業所・参照専用",
+        "url": "https://dpromstk2000-lab.github.io/dpro-welfare-shuttle-line/shuttle-owner-demo.html?role=owner&section=settings"
+      },
+      {
+        "label": "管理iPad",
+        "description": "管理コード1234",
+        "url": "https://dpromstk2000-lab.github.io/dpro-welfare-shuttle-line/shuttle-owner-demo.html?role=ipad"
+      },
+      {
+        "label": "現場スタッフ",
+        "description": "担当便・乗降記録（模擬）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-welfare-shuttle-line/shuttle-owner-demo.html?role=staff"
+      },
+      {
+        "label": "ご家族",
+        "description": "送迎予定・変更依頼（模擬）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-welfare-shuttle-line/shuttle-owner-demo.html?role=member"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/dpro-welfare-shuttle-line/demo-guide.html",
+    "preparing": false
+  },
+  "SALESNAVI": {
+    "name": "営業支援・外回り営業",
+    "category": "士業・企業支援",
+    "tagline": "営業先の検索から訪問ルート・営業結果・再訪管理までを、一つの流れにつなぐ。",
+    "summary": "営業ナビ・訪問営業管理向けに、営業先検索、今日の営業先への追加、地図・ナビ連携、訪問結果・再訪管理などの業務をまとめる営業支援システム。",
+    "features": [
+      "Google営業先検索",
+      "今日の営業先",
+      "おすすめルート",
+      "営業結果・履歴",
+      "次回予定・再訪管理",
+      "複数スタッフ共有"
+    ],
+    "detail": "systems/salesnavi.html",
+    "lp": "lp-salesnavi.html",
+    "flyer": "flyer-salesnavi.html",
+    "official": "https://dpro-shop.com/systems/salesnavi",
+    "primary": {
+      "url": "https://dpro-salesnavi-demo.pages.dev/demo-guide.html",
+      "label": "公開DEMO・体験案内を開く",
+      "owner": false
+    },
+    "pin": "",
+    "cards": [],
+    "guide": "",
+    "preparing": false
+  },
+  "VISIT_AHAKI": {
+    "name": "訪問マッサージ・鍼灸",
+    "category": "医療・ペット",
+    "tagline": "毎日の訪問予定・患者・施術者・施術記録・家族連絡を、一つの流れで回す。",
+    "summary": "訪問マッサージ・訪問鍼灸向けに、新規問い合わせ、患者情報、訪問予定、施術者割当、継続予約、施術記録、家族連絡、変更・キャンセル、担当引継ぎを役割別権限でまとめるDPROシステム。",
+    "features": [
+      "問い合わせ・患者情報",
+      "訪問予定・継続予約",
+      "施術者割当・訪問ルート",
+      "施術記録・担当引継ぎ",
+      "家族連絡・変更受付",
+      "権限分離・監査・Demo/Production Guard"
+    ],
+    "detail": "systems/visit-ahaki.html",
+    "lp": "https://dpromstk2000-lab.github.io/dpro-visit-ahaki/lp.html",
+    "flyer": "systems/visit-ahaki.html#documents",
+    "official": "https://dpro-shop.com/systems/visit-ahaki",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-visit-ahaki/owner-demo.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "1234",
+    "cards": [
+      {
+        "label": "今日の訪問・確認事項",
+        "description": "未完了・未記録・未連絡",
+        "url": "https://dpromstk2000-lab.github.io/dpro-visit-ahaki/owner-demo.html?role=owner&section=dashboard"
+      },
+      {
+        "label": "訪問カレンダー",
+        "description": "日・週・月／日付別の訪問",
+        "url": "https://dpromstk2000-lab.github.io/dpro-visit-ahaki/owner-demo.html?role=owner&section=calendar"
+      },
+      {
+        "label": "訪問予定・担当割当",
+        "description": "訪問と担当の参照",
+        "url": "https://dpromstk2000-lab.github.io/dpro-visit-ahaki/owner-demo.html?role=owner&section=visits"
+      },
+      {
+        "label": "患者・家族情報",
+        "description": "架空患者と同意状況",
+        "url": "https://dpromstk2000-lab.github.io/dpro-visit-ahaki/owner-demo.html?role=owner&section=patients"
+      },
+      {
+        "label": "施術者一覧",
+        "description": "担当訪問の確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-visit-ahaki/owner-demo.html?role=owner&section=practitioners"
+      },
+      {
+        "label": "施術記録",
+        "description": "記録状況の確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-visit-ahaki/owner-demo.html?role=owner&section=records"
+      },
+      {
+        "label": "変更希望・継続訪問",
+        "description": "変更前の影響確認（模擬）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-visit-ahaki/owner-demo.html?role=owner&section=changes"
+      },
+      {
+        "label": "申し送り・家族連絡",
+        "description": "連絡状態の確認（模擬）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-visit-ahaki/owner-demo.html?role=owner&section=contacts"
+      },
+      {
+        "label": "同意・療養費準備",
+        "description": "期限確認・請求送信なし",
+        "url": "https://dpromstk2000-lab.github.io/dpro-visit-ahaki/owner-demo.html?role=owner&section=claim"
+      },
+      {
+        "label": "事業所設定",
+        "description": "基本情報・営業時間・休業日（模擬）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-visit-ahaki/owner-demo.html?role=owner&section=settings"
+      },
+      {
+        "label": "管理者 PC・iPad",
+        "description": "業務全体",
+        "url": "https://dpromstk2000-lab.github.io/dpro-visit-ahaki/owner-demo.html?role=owner"
+      },
+      {
+        "label": "事務スタッフ",
+        "description": "予定・連絡・準備",
+        "url": "https://dpromstk2000-lab.github.io/dpro-visit-ahaki/owner-demo.html?role=office"
+      },
+      {
+        "label": "施術者",
+        "description": "担当訪問・記録",
+        "url": "https://dpromstk2000-lab.github.io/dpro-visit-ahaki/owner-demo.html?role=staff"
+      },
+      {
+        "label": "患者本人",
+        "description": "訪問予定・変更希望",
+        "url": "https://dpromstk2000-lab.github.io/dpro-visit-ahaki/owner-demo.html?role=patient"
+      },
+      {
+        "label": "家族代理",
+        "description": "同意範囲の模擬表示",
+        "url": "https://dpromstk2000-lab.github.io/dpro-visit-ahaki/owner-demo.html?role=family"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/dpro-visit-ahaki/demo.html",
+    "preparing": false
+  },
+  "LANDSCAPE_EXTERIOR": {
+    "name": "造園・外構",
+    "category": "住まい・建築",
+    "tagline": "写真相談から現調・見積・施工・Before→After完了承認・季節アフターまでを、一つの現場カルテでつなぐ。",
+    "summary": "造園・外構向けに、写真相談、現地調査、見積、施工予定、担当者、作業前後写真、進捗、完了承認、季節フォローまでを案件単位でまとめるDPROシステム。",
+    "features": [
+      "写真相談・現地調査",
+      "見積・案件管理",
+      "施工予定・担当者管理",
+      "Before→After写真",
+      "完了承認",
+      "季節フォロー・再依頼"
+    ],
+    "detail": "systems/landscape-exterior.html",
+    "lp": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/lp.html",
+    "flyer": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/a4-flyer.html",
+    "official": "https://dpro-shop.com/systems/landscape-exterior",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/demo-guide.html",
+      "label": "公開DEMO・体験案内を開く",
+      "owner": false
+    },
+    "pin": "",
+    "cards": [],
+    "guide": "",
+    "preparing": false
+  },
+  "DPRO_PEST_ENV": {
+    "name": "ペストコントロール／環境衛生サービス",
+    "category": "教育・生活サービス",
+    "tagline": "最初の相談写真から、調査・施工・報告・次回点検までをEvidence Chainで一つにつなぐ。",
+    "summary": "害虫・害獣の単発相談から飲食店・施設・管理物件の定期防除まで、受付、写真、現地調査、施工、安全確認、報告、再訪・次回点検を一つの現場カルテで管理するDPROシステム。",
+    "features": [
+      "WEB・LINE相談受付",
+      "写真・PDF Evidence",
+      "現地調査・施工記録",
+      "Field Map・Trap PIN",
+      "薬剤・安全確認",
+      "報告・再訪・定期点検"
+    ],
+    "detail": "systems/pest-env.html",
+    "lp": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/lp.html",
+    "flyer": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/a4-flyer.html",
+    "official": "https://dpro-shop.com/systems/pest-env",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/owner.html?demo=1",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "",
+    "cards": [
+      {
+        "label": "顧客本人の案件画面",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/customer.html?demo=1"
+      },
+      {
+        "label": "Staff Field",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/staff.html?demo=1"
+      },
+      {
+        "label": "Property / Zone / Trap",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/owner-ipad.html?demo=1"
+      },
+      {
+        "label": "WEB相談受付",
+        "description": "",
+        "url": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/inquiry.html?demo=1"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/demo-prepare.html?demo=1",
+    "preparing": false
+  },
+  "CLINIC_SHUTTLE": {
+    "name": "診療所送迎予約",
+    "category": "医療・ペット",
+    "tagline": "予約・家族連絡から配車・通院・診療後の帰宅便までを、一つの送迎情報でつなぐ。",
+    "summary": "診療所の通院送迎向けに、WEB・LINE予約、電話代理登録、患者・ご家族画面、管理・配車PC、iPad、運転員画面、帰宅便・履歴までをまとめるDPROシステム。",
+    "features": [
+      "WEB・LINE送迎予約",
+      "電話代理登録",
+      "予約・変更一覧",
+      "車両・運転員割当",
+      "乗降・到着記録",
+      "診療後の帰宅便"
+    ],
+    "detail": "systems/clinic-shuttle.html",
+    "lp": "lp-clinic-shuttle.html",
+    "flyer": "flyer-clinic-shuttle.html",
+    "official": "https://dpro-shop.com/systems/clinic-shuttle",
+    "primary": {
+      "url": "https://dpromstk2000-lab.github.io/dpro-clinic-shuttle-line/owner.html",
+      "label": "管理DEMOを開く",
+      "owner": true
+    },
+    "pin": "",
+    "cards": [
+      {
+        "label": "管理iPad",
+        "description": "iPad画面を開く",
+        "url": "https://dpromstk2000-lab.github.io/dpro-clinic-shuttle-line/owner-ipad.html"
+      },
+      {
+        "label": "運転員画面",
+        "description": "送迎スタッフ向け",
+        "url": "https://dpromstk2000-lab.github.io/dpro-clinic-shuttle-line/staff.html"
+      },
+      {
+        "label": "家族画面",
+        "description": "家族向けの利用画面",
+        "url": "https://dpromstk2000-lab.github.io/dpro-clinic-shuttle-line/member.html"
+      }
+    ],
+    "guide": "https://dpromstk2000-lab.github.io/dpro-clinic-shuttle-line/",
+    "preparing": false
+  },
+  "MAINTENANCE": {
+    "name": "設備保守・定期点検",
+    "category": "士業・企業支援",
+    "tagline": "施設・設備の台帳から、点検予定・結果・是正までをひとつに。",
+    "summary": "施設・設備の台帳から、点検予定・結果・是正までをひとつに。",
+    "features": [
+      "施設・設備台帳",
+      "点検カレンダー",
+      "担当者の割当",
+      "点検結果の記録",
+      "未完了・期限超過",
+      "是正対応の管理"
+    ],
+    "detail": "maintenance.html",
+    "lp": "guide-maintenance.html",
+    "flyer": "flyer-maintenance.html",
+    "official": "https://dpro-shop.com/systems/maintenance.html",
+    "primary": {
+      "url": "https://dpro-maintenance-r57-prod.dpromstk2000.workers.dev/try/",
+      "label": "公開DEMO・体験案内を開く",
+      "owner": false
+    },
+    "pin": "1234",
+    "cards": [],
+    "guide": "",
+    "preparing": true,
+    "authNote": "公開DEMOを開き、画面内のメニューから業務を選択してください。商用本番は準備中です。"
+  },
+  "ORDER": {
+    "name": "卸売受発注・担当者別管理",
+    "category": "士業・企業支援",
+    "tagline": "電話・FAXからの転記を減らす、発注・受注・承認・分納管理。",
+    "summary": "電話・FAXからの転記を減らす、発注・受注・承認・分納管理。",
+    "features": [
+      "注文・受注一覧",
+      "購入者による発注",
+      "営業担当の承認",
+      "分納・出荷管理",
+      "商品・契約単価",
+      "管理者台帳"
+    ],
+    "detail": "order.html",
+    "lp": "order.html#flow",
+    "flyer": "flyer-order.html",
+    "official": "https://dpro-shop.com/systems/order.html",
+    "primary": {
+      "url": "https://dpro-shop.com/order/demo.html",
+      "label": "公開DEMO・体験案内を開く",
+      "owner": false
+    },
+    "pin": "1234",
+    "cards": [],
+    "guide": "",
+    "preparing": true,
+    "authNote": "公開DEMOを開き、画面内のメニューから業務を選択してください。商用本番は準備中です。"
+  },
+  "CONSTRUCTION": {
+    "name": "専門工事・現場管理",
+    "category": "住まい・建築",
+    "tagline": "現場・工期・進捗・検査・是正を、使いやすく一元管理。",
+    "summary": "現場・工期・進捗・検査・是正を、使いやすく一元管理。",
+    "features": [
+      "現場登録・一覧",
+      "進捗・工程管理",
+      "検査・是正管理",
+      "顧客・元請管理",
+      "会社・営業所設定",
+      "LINE受付体験"
+    ],
+    "detail": "systems/construction.html",
+    "lp": "systems/construction.html#introduction",
+    "flyer": "flyer-construction.html",
+    "official": "https://dpro-shop.com/systems/construction.html",
+    "primary": {
+      "url": "demo-construction.html",
+      "label": "公開DEMO・体験案内を開く",
+      "owner": false
+    },
+    "pin": "1234",
+    "cards": [],
+    "guide": "",
+    "preparing": true,
+    "authNote": "公開DEMOを開き、画面内のメニューから業務を選択してください。商用本番は準備中です。"
+  }
+};

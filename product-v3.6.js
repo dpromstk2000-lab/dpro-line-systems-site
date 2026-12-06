@@ -22,6 +22,7 @@
     SODAN:'sodan', SHUTTLE:'shuttle', SALESNAVI:'salesnavi', MEDICAL:'medical', VISIT_AHAKI:'visit-ahaki', LANDSCAPE_EXTERIOR:'landscape-exterior', DPRO_PEST_ENV:'pest-env', CLINIC_SHUTTLE:'clinic-shuttle'
   });
 
+  const productGuideUrl = (code, demo = false) => `product-guide.html?code=${encodeURIComponent(String(code || ""))}${demo ? "&view=demo" : ""}`;
   const esc = (value) => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const officialUrl = (code) => `${OFFICIAL_BASE}systems/${officialSlugs[code] || String(code || '').toLowerCase()}`;
   const proposalUrl = (code) => `${PROPOSAL_PAGE}?code=${encodeURIComponent(String(code || ''))}#proposals`;
@@ -68,8 +69,8 @@
         <p>${esc(s.tagline)}</p>
         <div class="p36-demo-card__tags">${(s.features || []).slice(0,3).map(f=>`<span>${esc(f)}</span>`).join('')}</div>
         <div class="p36-demo-card__actions">
-          <a href="${esc(s.systemPage)}">製品ページ</a>
-          ${s.demoUrl ? `<a class="is-demo" href="${esc(s.demoUrl)}" target="_blank" rel="noopener">無料操作体験 ↗</a>` : ''}
+          <a href="${esc(productGuideUrl(s.code))}">システムの詳しい紹介</a>
+          ${s.demoUrl ? `<a class="is-demo" href="${esc(productGuideUrl(s.code, true))}">無料操作体験</a>` : ''}
         </div>
       </article>`).join('');
   }
@@ -101,8 +102,8 @@
         <p class="p36-system-card__tagline">${esc(s.tagline)}</p>
         <ul class="p36-feature-list">${(s.features||[]).slice(0,3).map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
         <div class="p36-card-actions">
-          <a class="is-product" href="${esc(s.systemPage)}">システムの詳しい紹介</a>
-          ${s.demoUrl ? `<a class="is-demo" href="${esc(s.demoUrl)}" target="_blank" rel="noopener">無料操作体験 ↗</a>` : '<span></span>'}
+          <a class="is-product" href="${esc(productGuideUrl(s.code))}">システムの詳しい紹介</a>
+          ${s.demoUrl ? `<a class="is-demo" href="${esc(productGuideUrl(s.code, true))}">無料操作体験</a>` : '<span></span>'}
           <a class="is-official" href="${esc(officialUrl(s.code))}" target="_blank" rel="noopener">料金・導入相談 ↗</a>
         </div>
         ${`<div class="p36-card-resource">${s.lpUrl ? `<a class="is-proposal-link" href="${esc(s.lpUrl)}" target="_blank" rel="noopener">導入資料を見る ↗</a>` : ""}${s.flyerHtml ? `<a href="${esc(s.flyerHtml)}" target="_blank" rel="noopener">A4チラシ ↗</a>` : ""}${s.lpUrl ? `<button type="button" class="dpro-copy-resource" data-p36-copy-url="${esc(absoluteUrl(s.lpUrl))}">資料URLをコピー</button>` : ""}</div>`}
@@ -254,9 +255,9 @@
           ${s.lpUrl ? `<a class="is-primary" href="${esc(s.lpUrl)}" target="_blank" rel="noopener">導入資料を見る ↗</a>` : ''}
           ${s.lpUrl ? `<button type="button" data-p36-copy-url="${esc(absoluteUrl(s.lpUrl))}">資料URLをコピー</button>` : ''}
           ${s.flyerHtml ? `<a href="${esc(s.flyerHtml)}" target="_blank" rel="noopener">A4チラシ ↗</a>` : ''}
-          ${s.demoUrl ? `<a class="is-demo" href="${esc(s.demoUrl)}" target="_blank" rel="noopener">無料操作体験 ↗</a>` : ''}
+          ${s.demoUrl ? `<a class="is-demo" href="${esc(productGuideUrl(s.code, true))}">無料操作体験</a>` : ''}
         </div>
-        <div class="p36-proposal-card__foot"><a href="${esc(s.systemPage)}">システムの詳しい紹介</a><a class="is-official" href="${esc(officialUrl(s.code))}" target="_blank" rel="noopener">料金・導入相談 ↗</a></div>
+        <div class="p36-proposal-card__foot"><a href="${esc(productGuideUrl(s.code))}">システムの詳しい紹介</a><a class="is-official" href="${esc(officialUrl(s.code))}" target="_blank" rel="noopener">料金・導入相談 ↗</a></div>
       </article>`).join('');
 
     const filterHost = document.querySelector('[data-p36-proposal-filters]');
