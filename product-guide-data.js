@@ -364,19 +364,19 @@ window.DPROProductGuide = {
     "cards": [
       {
         "label": "患者・家族診察券 DEMO",
-        "description": "",
+        "description": "既存公開DEMO：患者・家族の診察券",
         "url": "https://dpromstk2000-lab.github.io/DEGITAL-QR/hybrid.html?t=demo-dental-patient-001",
         "kind": "business"
       },
       {
         "label": "診療予約 DEMO",
-        "description": "",
+        "description": "既存公開DEMO：日時指定予約の画面",
         "url": "https://dpromstk2000-lab.github.io/DEGITAL-QR/reservation.html?t=demo-dental-patient-001",
         "kind": "business"
       },
       {
         "label": "当日急患 DEMO",
-        "description": "",
+        "description": "既存公開DEMO：当日急患の受付画面",
         "url": "https://dpromstk2000-lab.github.io/DEGITAL-QR/urgent.html?t=demo-dental-patient-001",
         "kind": "business"
       }
@@ -5582,31 +5582,31 @@ window.DPROProductGuide = {
     "cards": [
       {
         "label": "巡回カレンダー",
-        "description": "",
+        "description": "巡回予定の日・週・月表示",
         "url": "https://dpromstk2000-lab.github.io/dpro-green-rental-line/owner.html?demo=1&view=visits",
         "kind": "business"
       },
       {
         "label": "植物・鉢台帳",
-        "description": "",
+        "description": "植物・鉢の台帳画面",
         "url": "https://dpromstk2000-lab.github.io/dpro-green-rental-line/owner.html?demo=1&view=assets",
         "kind": "business"
       },
       {
         "label": "スタッフ巡回",
-        "description": "",
+        "description": "担当巡回の役割画面",
         "url": "https://dpromstk2000-lab.github.io/dpro-green-rental-line/staff.html?demo=1",
         "kind": "role"
       },
       {
         "label": "お客様マイページ",
-        "description": "",
+        "description": "利用内容・設置植物・訪問予定の役割画面",
         "url": "https://dpromstk2000-lab.github.io/dpro-green-rental-line/member.html?demo=1",
         "kind": "role"
       },
       {
         "label": "ブログCMS",
-        "description": "",
+        "description": "公開DEMOのブログ・コラム画面",
         "url": "https://dpromstk2000-lab.github.io/dpro-green-rental-line/owner.html?demo=1&view=blog",
         "kind": "business"
       }
@@ -5646,7 +5646,8 @@ window.DPROProductGuide = {
         "kind": "check",
         "originalLabel": "System Check ↗"
       }
-    ]
+    ],
+    "modeNote": "公開DEMOはAPI接続型です。閲覧中心で利用し、共有データの変更・実写真・LINE送信は行わないでください。"
   },
   "HOMECARE": {
     "name": "訪問介護",
@@ -6853,29 +6854,97 @@ window.DPROProductGuide = {
       "owner": true
     },
     "pin": "1234",
-    "cards": [],
-    "guide": "",
-    "preparing": true,
-    "authNote": "1234で卸売管理者から開始します。画面上部の「画面切替」で担当を変更してください。",
-    "modeNote": "ブラウザ内の模擬DEMO。本番DB・実発注・LINE送信なし。再読込で初期化",
-    "steps": [
+    "cards": [
       {
         "label": "卸売管理者",
-        "description": "ログイン直後の管理画面。会社・取引先・商品・単価・在庫"
+        "description": "今日の状況・承認待ち・出荷対応",
+        "url": "https://dpro-shop.com/order/demo.html?r9=admin",
+        "kind": "business"
       },
       {
-        "label": "購入者",
-        "description": "画面切替から購入者を選択し、架空発注"
+        "label": "購入者A｜新規発注",
+        "description": "架空の購入者による商品選択・発注",
+        "url": "https://dpro-shop.com/order/demo.html?r9=buyer-order",
+        "kind": "business"
       },
       {
-        "label": "営業担当",
-        "description": "画面切替から営業担当を選択し、受注・承認"
+        "label": "購入者B｜注文一覧",
+        "description": "架空の購入者Bの注文状況",
+        "url": "https://dpro-shop.com/order/demo.html?r9=buyer-history",
+        "kind": "business"
       },
       {
-        "label": "出荷担当",
-        "description": "画面切替から出荷担当を選択し、出荷・分納"
+        "label": "購入者A｜商品・単価",
+        "description": "購入者別の契約単価",
+        "url": "https://dpro-shop.com/order/demo.html?r9=buyer-catalog",
+        "kind": "business"
+      },
+      {
+        "label": "営業担当｜受注・承認",
+        "description": "承認待ち・受注状況",
+        "url": "https://dpro-shop.com/order/demo.html?r9=sales",
+        "kind": "business"
+      },
+      {
+        "label": "出荷担当｜出荷・分納",
+        "description": "未出荷数・分納・出荷処理",
+        "url": "https://dpro-shop.com/order/demo.html?r9=ship",
+        "kind": "business"
+      },
+      {
+        "label": "管理者｜注文一覧",
+        "description": "取引先別注文・状態の確認",
+        "url": "https://dpro-shop.com/order/demo.html?r9=orders",
+        "kind": "business"
+      },
+      {
+        "label": "管理者｜商品・単価",
+        "description": "商品一覧・単価の確認",
+        "url": "https://dpro-shop.com/order/demo.html?r9=catalog",
+        "kind": "business"
+      },
+      {
+        "label": "管理台帳",
+        "description": "商品・在庫・契約単価の設定",
+        "url": "https://dpro-shop.com/order/demo.html?r9=settings",
+        "kind": "business"
+      },
+      {
+        "label": "取引先・顧客管理",
+        "description": "架空の取引先登録・検索",
+        "url": "https://dpro-shop.com/order/demo.html?r9=customers",
+        "kind": "business"
+      },
+      {
+        "label": "会社・営業所設定",
+        "description": "会社情報・配送条件・発注締切",
+        "url": "https://dpro-shop.com/order/demo.html?r9=company",
+        "kind": "business"
+      },
+      {
+        "label": "LINE連携（模擬）",
+        "description": "初回登録・通知設定（実送信なし）",
+        "url": "https://dpro-shop.com/order/demo.html?r9=line",
+        "kind": "business"
+      },
+      {
+        "label": "スタッフ・権限（模擬）",
+        "description": "担当画面・役割確認。本番権限変更なし",
+        "url": "https://dpro-shop.com/order/demo.html?r9=staff",
+        "kind": "business"
+      },
+      {
+        "label": "導入・顧客への案内",
+        "description": "既存画面内の導入・体験案内",
+        "url": "https://dpro-shop.com/order/demo.html?r9=guide",
+        "kind": "business"
       }
     ],
+    "guide": "",
+    "preparing": true,
+    "authNote": "共通コード1234を入力すると選択した担当・業務画面を表示します。架空の発注・承認・出荷は同じタブ内で共有し、再読み込みで初期化されます。本番DB・実発注・LINE送信なし。 通常ブラウザでの外部通信の完全遮断は未確認。",
+    "modeNote": "ブラウザ内の模擬DEMO。本番DB・実発注・LINE送信なし。再読込で初期化",
+    "steps": [],
     "checkNote": "模擬画面の確認に限定します。本番の権限・LINE・DBの検証は別工程です。",
     "support": []
   },
