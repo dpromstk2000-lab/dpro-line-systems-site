@@ -1,0 +1,228 @@
+name: DPRO R9-C isolated source and browser QA
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated browser tools
+        run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Create candidate patches and run isolated QA (never deploy)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/dpro-r9c"
+          cd "$RUNNER_TEMP/dpro-r9c"
+          git clone --no-local --no-tags --depth 1 "$GITHUB_WORKSPACE" site
+          for repo in dpro-houkago-dayservice-line dpro-btype-line-liff; do
+            git -c credential.helper= clone --depth 1 --branch main --no-tags "https://github.com/dpromstk2000-lab/$repo.git" "$repo"
+          done
+          mkdir -p r9c-result
+          cat > build_r9c.py <<'R9C_BUILD_PY'
+          import json, pathlib, subprocess, hashlib, re, html, csv, difflib, sys
+          ROOT=pathlib.Path.cwd()
+          SITE=ROOT/'site'; OUT=ROOT/'r9c-result'; OUT.mkdir(exist_ok=True)
+          ORG='dpromstk2000-lab'
+          BASE='https://'+ORG+'.github.io/'
+          PRODUCTS={
+          'HOUKAGO':dict(repo='dpro-houkago-dayservice-line',page='systems/houkago-dayservice.html',source='beaa0d3aa5abf117488634f27a4a760ff1b3a35a',page_sha='01d7540ea17051dd803dd88e7738b2b03079ca02',commit='bb61136f8cbccb5f51d26bcae39617bc1d5db846',note='タブ内の架空データで操作を体験します。同じタブ内で役割を切り替えると連動します。再読み込み後もタブ内の模擬データを保持します。本番API・LINE・写真登録には接続しません。',auth='1234を入力するか「1234で体験する」を押してください。選択した業務画面が開きます。',rows=[
+          ('owner','dashboard','施設管理者PC','ダッシュボード','架空の利用状況・未対応・期限'),('owner','calendar','利用予定カレンダー','利用予定カレンダー','日・週・月の予定確認'),('owner','schedules','利用予定・日常確認','利用予定・日常確認','利用予定・日常確認を操作'),('owner','requests','保護者連絡','保護者連絡','架空の欠席・送迎変更等の対応'),('owner','transport','送迎管理','送迎管理','乗車・出発・引渡しの模擬確認'),('owner','activity','5領域活動記録','5領域活動記録','架空の活動記録・共有'),('owner','children','児童・保護者台帳','児童・保護者台帳','児童・保護者の架空台帳'),('owner','plans','支援計画期限','支援計画期限','期限・確認状態の管理'),('owner','tasks','タスク・期限','タスク・期限','未完了・期限超過の確認'),('owner','incidents','事故・ヒヤリ','事故・ヒヤリ','架空の安全記録の確認'),('owner','settings','施設設定','施設設定','施設情報・定員・提供時間'),('owner','staff','職員管理','職員管理','架空の職員情報の確認'),('staff','schedules','職員：日常確認','利用予定・日常確認','現場スタッフの日常確認'),('staff','transport','職員：送迎','送迎管理','乗車・出発・引渡し'),('staff','activity','職員：5領域活動記録','5領域活動記録','現場スタッフの活動記録'),('family','family','保護者マイページ','保護者マイページ','利用予定・欠席・送迎変更・共有記録'),('public','support','公開支援プログラム','支援プログラム','5領域の架空公開情報'),('owner','system','SYSTEM CHECK（模擬）','SYSTEM CHECK','タブ内DEMOの状態。本番接続検査ではない'),('owner','guide','操作ガイド','操作ガイド','画面内の模擬操作案内')]),
+          'BTYPE':dict(repo='dpro-btype-line-liff',page='systems/btype.html',source='acf539a22ff5669470439ad2467a17293b93f180',page_sha='46a8c766dc4e6c4859065320a6f82285d7d5822c',commit='e39f9fd3391c64640a5f1cde47bec6d524831214',note='架空データ専用の独立DEMOです。同一タブで役割切替できます。再読み込み・ログアウトで初期化されます。本番API・LINE・実際の工賃支払には接続しません。既存の別画面DEMOとの同期は未確認です。',auth='1234を入力して「体験を開始」を押してください。選択した業務画面が開きます。既存の別画面では各画面の認証案内に従ってください。',rows=[
+          ('owner','dashboard','管理者ダッシュボード','ダッシュボード','架空の業務状況・確認事項'),('owner','calendar','通所カレンダー','通所カレンダー','日・週・月の通所予定'),('owner','users','利用者管理','利用者管理','架空の利用者一覧。正式な受給者証管理ではない'),('owner','staff','職員管理','職員管理','架空の職員一覧'),('owner','inquiries','利用相談・見学・体験','利用相談・見学・体験','相談から利用開始への模擬進行'),('owner','operations','出欠・送迎','出欠・送迎','架空の通所・退所確認'),('owner','work','作業・支援記録','作業・支援記録','作業数量・支援内容の模擬記録'),('owner','plans','個別支援計画','個別支援計画','架空の計画確認状況'),('owner','wages','工賃管理（模擬）','工賃管理','工賃確定・支払状態の模擬操作。実支払なし'),('owner','incidents','事故・安全','事故・安全','架空の安全記録'),('owner','handover','申し送り','申し送り','架空の申し送り確認'),('owner','notices','お知らせ','お知らせ','DEMO内のお知らせ。外部送信なし'),('owner','settings','事業所設定','事業所設定','架空の事業所名を変更'),('staff','operations','職員：出欠・送迎','出欠・送迎','職員役割の当日業務'),('staff','work','職員：作業・支援記録','作業・支援記録','職員役割の記録入力'),('member','member','利用者：利用予定・欠席連絡','利用予定・欠席連絡','架空の本人予定・欠席連絡'),('member','wages','利用者：工賃確認','工賃管理','架空の工賃確認'),('owner','guide','操作ガイド / SYSTEM CHECK（模擬）','操作ガイド / SYSTEM CHECK','画面内の操作案内・模擬状態確認')])}
+
+          def gitblob(b):return hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()
+          def checked(path,sha):
+           b=path.read_bytes(); actual=gitblob(b)
+           if actual!=sha: raise RuntimeError(f'対象ファイル変更あり: {path} expected={sha} actual={actual}。中央で再照合が必要')
+           return b.decode('utf-8')
+          def one(s,a,b):
+           if s.count(a)!=1:raise RuntimeError('差分適用箇所が一意でない: '+a[:100])
+           return s.replace(a,b,1)
+          def diff_and_write(path,old,new,outfile,relative):
+           if old==new:raise RuntimeError('no change')
+           path.write_bytes(new.encode())
+           outfile.parent.mkdir(parents=True,exist_ok=True)
+           outfile.write_bytes(''.join(difflib.unified_diff(old.splitlines(True),new.splitlines(True),fromfile='a/'+relative,tofile='b/'+relative)).encode())
+
+          def route_patch(code,src):
+           if code=='HOUKAGO':
+            a="function login(){logged=true;$('login').hidden=true;$('app').hidden=false;changeRole('owner')}"
+            b="function login(){logged=true;$('login').hidden=true;$('app').hidden=false;const q=new URLSearchParams(location.search),r=q.get('role'),v=q.get('view');const roleKey=Object.hasOwn(allowed,r)?r:'owner';changeRole(roleKey);if((r===null||Object.hasOwn(allowed,r))&&allowed[roleKey].includes(v))go(v)}"
+           else:
+            a="$('login').hidden=true;$('app').hidden=$('headActions').hidden=false;render()};$('logout').onclick="
+            b="$('login').hidden=true;$('app').hidden=$('headActions').hidden=false;const q=new URLSearchParams(location.search),r=q.get('role'),v=q.get('view');const roleKey=Object.hasOwn(menus,r)?r:'owner';setRole(roleKey);if((r===null||Object.hasOwn(menus,r))&&menus[roleKey].includes(v))go(v)};$('logout').onclick="
+           assert "connect-src 'none'" in src and "form-action 'none'" in src
+           return one(src,a,b)
+          CSS='''<style id="r9c-business-style">.r9c-entry{margin-top:1.2rem;padding:1rem;border:1px solid rgba(255,255,255,.25);border-radius:1rem;background:rgba(255,255,255,.06)}.r9c-entry h3{color:#fff}.r9c-entry p{color:#e4eee7;line-height:1.75}.r9c-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem}.r9c-card{display:flex;flex-direction:column;gap:.4rem;padding:.85rem;border:1px solid #d5e8db;border-radius:.8rem;min-height:76px;background:#fff;color:#16392b;text-decoration:none;overflow-wrap:anywhere}.r9c-card small{color:#395a4d;font-size:.82rem;line-height:1.5}.r9c-card:focus-visible,.r9c-card:hover{outline:3px solid #75e8b4;outline-offset:2px;color:#16392b}.r9c-preview{margin-top:1rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:1rem;align-items:center}.r9c-preview>div{min-width:0}@media(max-width:1000px){.r9c-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:680px){.r9c-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.r9c-preview{grid-template-columns:1fr}}@media(max-width:390px){.r9c-grid{grid-template-columns:1fr}}</style>'''
+          def cards_for(code,p):
+           return [dict(label=label,description=desc,url=f'{BASE}{p["repo"]}/owner-demo.html?role={r}&view={v}',kind='business') for r,v,label,heading,desc in p['rows']]
+          def patch_product(code,p,s):
+           i=s.index('id="live"'); start=s.rfind('<section',0,i); end=s.index('</section>',i)+len('</section>'); section=s[start:end]
+           cardhtml=''.join(f'<a class="r9c-card" href="{html.escape(c["url"],quote=True)}" target="_blank" rel="noopener"><strong>{html.escape(c["label"])}</strong><small>{html.escape(c["description"])}</small></a>' for c in cards_for(code,p))
+           entry=f'<div class="r9c-entry" id="r9c-{code.lower()}-entry"><h3>体験したい業務を選ぶ</h3><p>{html.escape(p["auth"])} {html.escape(p["note"])}</p><div class="r9c-grid">{cardhtml}</div></div>'
+           if code=='HOUKAGO':
+            # Existing role cards all go to the same mock; replace them with equivalent explicit role/operation routes. Preserve the guide and banner.
+            url=BASE+p['repo']+'/owner-demo.html'
+            preview=f'<div class="r9c-preview"><div><h3>施設管理者PC DEMO</h3><p>架空データ・管理コード1234</p><a class="dpro-button dpro-button--secondary" href="{url}" target="_blank" rel="noopener">管理DEMOを開く</a></div><div class="dpro-live-preview" id="r9c-houkago-preview" data-src="{url}" data-title="DPRO 放課後等デイサービス 管理DEMO"><div class="dpro-live-preview__placeholder"><div class="ps-live-placeholder"><h4>LIVE DEMO</h4><p>必要時だけDEMO画面を読み込みます。</p><button type="button" class="dpro-button dpro-button--demo" data-dpro-live-load="#r9c-houkago-preview" data-src="{url}" data-title="DPRO 放課後等デイサービス 管理DEMO">実画面を開く</button></div></div></div></div>'
+            marker='<div class="hk-role-grid">'
+            if section.count(marker)!=1 or not section.endswith('</article></div></div></section>'):raise RuntimeError('HOUKAGO role grid boundary changed')
+            section=section[:section.index(marker)]+preview+'</div></section>'
+           section=one(section,'</div></section>',entry+'</div></section>')
+           s=s[:start]+section+s[end:]
+           return one(s,'</head>',CSS+'</head>')
+
+          def main():
+           guide=(SITE/'product-guide-data.js').read_text(encoding='utf-8')
+           guide_obj=json.loads(guide[guide.index('{'):guide.rfind('}')+1])
+           integration={'group':'C','status':'CANDIDATE_NOT_DEPLOYED','base_commit':subprocess.check_output(['git','-C',str(SITE),'rev-parse','HEAD'],text=True).strip(),'products':[]}
+           qa=[]; evidence=[]; prepared=[]
+           for code,p in PRODUCTS.items():
+            path=ROOT/p['repo']/'owner-demo.html'; pg=SITE/p['page']; src=checked(path,p['source']); old=checked(pg,p['page_sha']); new=route_patch(code,src); prod=patch_product(code,p,old)
+            # Full source is inspected by syntax checking; all changes only inside isolated worktree.
+            for n,script in enumerate(re.findall(r'<script\b[^>]*>(.*?)</script>',new,re.S|re.I)):
+             if script.strip():
+              js=OUT/f'{code}-syntax-{n}.js';js.write_text(script,encoding='utf-8');subprocess.run(['node','--check',str(js)],check=True);js.unlink()
+            diff_and_write(path,src,new,OUT/'patches'/code/'owner-demo.diff','owner-demo.html');diff_and_write(pg,old,prod,OUT/'patches'/code/'product.diff',p['page'])
+            dest=OUT/'candidate'/code;dest.mkdir(parents=True,exist_ok=True);(dest/'owner-demo.html').write_text(new,encoding='utf-8');(dest/pg.name).write_text(prod,encoding='utf-8')
+            old_rec=guide_obj[code]; new_cards=cards_for(code,p)+old_rec.get('cards',[])
+            fields={'cards':new_cards,'authNote':p['auth'],'modeNote':p['note']}
+            if code=='HOUKAGO':fields['steps']=[]
+            integration['products'].append({'code':code,'product_path':p['page'],'system_repo':p['repo'],'source_commit':subprocess.check_output(['git','-C',str(ROOT/p['repo']),'rev-parse','HEAD'],text=True).strip(),'old_product_blob':p['page_sha'],'old_demo_blob':p['source'],'new_product_blob':gitblob(prod.encode()),'new_demo_blob':gitblob(new.encode()),'proposed_data_patch':{'expected_old':{k:old_rec.get(k) for k in fields},'new':fields},'qa_status':'BROWSER_PENDING','deploy_order':'DEMO first, central page and data only after published QA and central approval'})
+            for r,v,label,heading,desc in p['rows']:
+             evidence.append(dict(code=code,role=r,feature=label,source_url=f'https://github.com/{ORG}/{p["repo"]}/blob/{p["commit"]}/owner-demo.html',commit_or_blob=p['source'],implementation_evidence=f'existing menu {r}/{v}; existing renderer and login; proposed allowlisted route',demo_mode='isolated mock',route=f'?role={r}&view={v}',expected_screen=heading,safety_evidence="CSP connect-src none; form-action none; no real auth",listing_decision='candidate only, browser and public QA required',status='SOURCE_REVIEWED',notes=desc))
+            qa.append({'code':code,'test':'source hash/patch anchor/inline JS syntax/CSP','status':'PASS','environment':'isolated checked-out source'})
+            prepared.append({'code':code,'page':p['page'],'repo':p['repo'],'rows':p['rows']})
+           for code,repo,page,reason in [('GAKUDO','dpro-gakudo-line','systems/gakudo.html','Owner login uses real POST /owner/login and shared demo data; actual isolation/login and screen restore not verified. Keep existing 3 role cards. No new route.'),('YAKINIKU','dpro-yakiniku-line-liff','systems/yakiniku.html','Existing 5 registered role cards and product card section preserved. Worker R1.03 read-only policy source confirmed; actual gateway/DB/read-only and authenticated page operation not verified. No new route.')]:
+            integration['products'].append({'code':code,'product_path':page,'system_repo':repo,'proposed_data_patch':None,'demo_source_patch':None,'qa_status':'HOLD','reason':reason})
+            qa.append({'code':code,'test':'public login/role/safety','status':'HOLD','environment':'source only','notes':reason})
+           (OUT/'LINK_INTEGRATION.json').write_text(json.dumps(integration,ensure_ascii=False,indent=2),encoding='utf-8');(OUT/'browser-input.json').write_text(json.dumps(prepared,ensure_ascii=False),encoding='utf-8');(OUT/'source-qa.json').write_text(json.dumps(qa,ensure_ascii=False,indent=2),encoding='utf-8')
+           with (OUT/'FUNCTION_EVIDENCE.csv').open('w',encoding='utf-8-sig',newline='') as f:w=csv.DictWriter(f,fieldnames=list(evidence[0]));w.writeheader();w.writerows(evidence)
+           print('Prepared',sum(len(p['rows']) for p in PRODUCTS.values()),'isolated routes; GAKUDO/YAKINIKU held; no deploy')
+          if __name__=='__main__':main()
+          R9C_BUILD_PY
+          cat > qa_r9c.py <<'R9C_QA_PY'
+          import pathlib, json, csv, urllib.parse, mimetypes, traceback, re, sys
+          from playwright.sync_api import sync_playwright
+          ROOT=pathlib.Path.cwd(); OUT=ROOT/'r9c-result'; DATA=json.loads((OUT/'browser-input.json').read_text()); INTEGRATION=json.loads((OUT/'LINK_INTEGRATION.json').read_text()); HOST='dpromstk2000-lab.github.io'; BASE='https://'+HOST+'/'; logs=[]
+          REPOS={'dpro-line-systems-site':ROOT/'site',**{p['repo']:ROOT/p['repo'] for p in DATA}}
+
+          def record(code,test,status,actual,viewport='1440x900',notes=''):
+           logs.append(dict(code=code,test=test,viewport=viewport,expected='指定画面・隔離動作・既存導線維持',actual=str(actual),environment='isolated local source / browser network intercepted',source_commit=next((p.get('source_commit','') for p in INTEGRATION['products'] if p['code']==code),''),evidence_url='',status=status,notes=notes))
+           print(code,test,status,actual,flush=True)
+
+          def check(code,test,fn,viewport='1440x900'):
+           try:actual=fn();record(code,test,'PASS',actual or 'OK',viewport)
+           except Exception as e:record(code,test,'FAIL',str(e).splitlines()[0][:500],viewport)
+
+          def intercept(route):
+           req=route.request; u=urllib.parse.urlsplit(req.url)
+           if req.method not in ('GET','HEAD') or u.scheme!='https' or u.netloc!=HOST:
+            route.abort();return
+           parts=urllib.parse.unquote(u.path).lstrip('/').split('/',1)
+           if not parts or parts[0] not in REPOS:route.abort();return
+           root=REPOS[parts[0]].resolve();rel=parts[1] if len(parts)>1 else ''
+           p=(root/(rel or 'index.html')).resolve()
+           if p.is_dir():p=p/'index.html'
+           if not p.is_relative_to(root) or not p.is_file() or '.git' in p.parts:route.fulfill(status=404,body='Not found');return
+           content_type=mimetypes.guess_type(str(p))[0] or 'application/octet-stream'
+           if content_type.startswith('text/') or p.suffix in ('.js','.json'):content_type+='; charset=utf-8'
+           route.fulfill(status=200,content_type=content_type,path=str(p))
+
+          def login(page,code,pin='1234'):
+           page.locator('#login').wait_for(state='visible',timeout=5000)
+           if code=='HOUKAGO':page.locator('#pin').fill(pin);page.locator('#loginForm button[type="submit"]').click()
+           else:page.locator('#code').fill(pin);page.locator('#enter').click()
+           if pin=='1234':page.locator('#app').wait_for(state='visible',timeout=5000)
+           else:assert page.locator('#login').is_visible() and not page.locator('#app').is_visible()
+
+          def assert_view(page,code,r,heading):
+           assert page.locator('#heading').inner_text(timeout=5000).strip()==heading, f'heading={page.locator("#heading").inner_text()} expected={heading}'
+           if code=='HOUKAGO':assert page.locator(f'#roles [data-role="{r}"]').get_attribute('aria-pressed')=='true'
+           else:
+            role={'owner':'管理者','staff':'職員','member':'利用者A'}[r];assert role in page.locator('#sub').inner_text()
+
+          def main():
+           with sync_playwright() as pw:
+            browser=pw.chromium.launch(headless=True,args=['--no-sandbox'])
+            for d in DATA:
+             code=d['code']; repo=d['repo']; page_url=BASE+'dpro-line-systems-site/'+d['page']; demo=BASE+repo+'/owner-demo.html'; rows=d['rows']
+             ctx=browser.new_context(viewport={'width':1440,'height':900},service_workers='block');ctx.route('**/*',intercept)
+             product=ctx.new_page();product.goto(page_url,wait_until='domcontentloaded'); cards=product.locator(f'#r9c-{code.lower()}-entry .r9c-card')
+             check(code,'product card count and unique href',lambda: (len(set(cards.evaluate_all('(els)=>els.map(e=>e.href)')))==len(rows)==cards.count()) or (_ for _ in ()).throw(AssertionError('count mismatch')))
+             for r,v,label,heading,desc in rows:
+              def run(r=r,v=v,label=label,heading=heading):
+               link=cards.filter(has=product.get_by_text(label,exact=True));assert link.count()==1, 'missing or duplicate '+label
+               assert link.get_attribute('href')==demo+f'?role={r}&view={v}'
+               with product.expect_popup(timeout=5000) as pop:link.click(timeout=5000)
+               p=pop.value
+               try:
+                p.wait_for_load_state('domcontentloaded');assert p.locator('#login').is_visible() and not p.locator('#app').is_visible(), 'login bypass'
+                login(p,code);assert_view(p,code,r,heading);return heading
+               finally:p.close()
+              check(code,'card click → login → '+r+'/'+v,run)
+             for r,v,heading in [('owner','nonexistent','ダッシュボード'),('staff','settings','ダッシュボード'),('__proto__','settings','施設設定' if code=='HOUKAGO' else '事業所設定')]:
+              # Unrecognized role falls back to the existing owner default; do not allow its requested target through.
+              if r=='__proto__':heading='ダッシュボード'
+              def invalid(r=r,v=v,heading=heading):
+               p=ctx.new_page()
+               try:p.goto(demo+f'?role={r}&view={v}',wait_until='domcontentloaded');login(p,code);assert_view(p,code,'staff' if r=='staff' else 'owner',heading);return heading
+               finally:p.close()
+              check(code,'invalid route '+r+'/'+v,invalid)
+             def verify_login():
+              p=ctx.new_page()
+              try:
+               p.goto(demo+'?role=owner&view=calendar',wait_until='domcontentloaded');login(p,code,'0000');login(p,code);assert_view(p,code,'owner',rows[1][3]);p.reload(wait_until='domcontentloaded');assert p.locator('#login').is_visible();login(p,code);assert_view(p,code,'owner',rows[1][3]);p.locator('#logout').click();assert p.locator('#login').is_visible();login(p,code);assert_view(p,code,'owner',rows[1][3]);return 'wrong code rejected; reload and logout preserve route after valid login'
+              finally:p.close()
+             check(code,'login rejection / reload / logout',verify_login)
+             def verify_back():
+              p=ctx.new_page()
+              try:p.goto(demo+'?role=owner&view=calendar',wait_until='domcontentloaded');login(p,code);p.locator('#back').click();assert_view(p,code,'owner','ダッシュボード');return 'dashboard'
+              finally:p.close()
+             check(code,'back to dashboard',verify_back)
+             def preview():
+              sel='#r9c-houkago-preview' if code=='HOUKAGO' else '#live-demo'
+              item=product.locator(sel);assert item.count()==1 and item.locator('iframe').count()==0
+              item.locator('button[data-dpro-live-load]').click();item.locator('iframe').wait_for(state='attached',timeout=6000);return 'lazy-loaded iframe (local source)'
+             check(code,'existing lazy preview',preview)
+             for w in (1440,768,390,320):
+              product.set_viewport_size({'width':w,'height':900});product.reload(wait_until='domcontentloaded')
+              def layout(w=w):
+               el=product.locator(f'#r9c-{code.lower()}-entry');el.scroll_into_view_if_needed();
+               ok=el.evaluate('(e)=>{const r=e.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&e.scrollWidth<=e.clientWidth+1&&[...e.querySelectorAll("a")].every(a=>a.getBoundingClientRect().right<=innerWidth+1&&a.scrollWidth<=a.clientWidth+1)}');assert ok,'card section overflows viewport';a=el.locator('a').first;a.focus();assert a.evaluate('(e)=>document.activeElement===e');(OUT/'screenshots').mkdir(exist_ok=True);el.screenshot(path=str(OUT/'screenshots'/f'{code}-{w}.png'),timeout=8000);return 'card bounds + keyboard focus + screenshot'
+              check(code,'responsive cards',layout,f'{w}x900')
+             ctx.close()
+            browser.close()
+           with (OUT/'QA_RESULT.csv').open('w',encoding='utf-8-sig',newline='') as f:
+            writer=csv.DictWriter(f,fieldnames=list(logs[0]));writer.writeheader();writer.writerows(logs)
+           for p in INTEGRATION['products']:
+            if p['code'] in {d['code'] for d in DATA}:
+             subset=[x for x in logs if x['code']==p['code']];p['qa_status']='ISOLATED_BROWSER_PASS_PUBLIC_PENDING' if subset and all(x['status']=='PASS' for x in subset) else 'ISOLATED_BROWSER_FAIL'
+           (OUT/'LINK_INTEGRATION.json').write_text(json.dumps(INTEGRATION,ensure_ascii=False,indent=2),encoding='utf-8')
+           n=sum(x['status']=='PASS' for x in logs);fail=sum(x['status']=='FAIL' for x in logs);print('ISOLATED QA:',n,'PASS',fail,'FAIL; public/authenticated API QA NOT RUN; GAKUDO/YAKINIKU HOLD')
+           if fail:sys.exit(1)
+          if __name__=='__main__':main()
+          R9C_QA_PY
+          python build_r9c.py 2>&1 | tee r9c-result/build.log
+          python qa_r9c.py 2>&1 | tee r9c-result/browser.log
+      - name: Save source and browser QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dpro-r9-c-isolated-qa
+          path: ${{ runner.temp }}/dpro-r9c/r9c-result/
+          if-no-files-found: warn
+          retention-days: 7
