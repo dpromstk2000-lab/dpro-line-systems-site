@@ -6634,10 +6634,59 @@ window.DPROProductGuide = {
       "owner": true
     },
     "pin": "1234",
-    "cards": [],
+    "cards": [
+      {
+        "label": "オーナー管理",
+        "description": "現場数・進捗・未完了是正の状況",
+        "url": "demo-construction.html?view=home",
+        "kind": "business"
+      },
+      {
+        "label": "現場一覧・進捗",
+        "description": "架空現場の登録・工期表示・進捗変更",
+        "url": "demo-construction.html?view=sites",
+        "kind": "business"
+      },
+      {
+        "label": "検査・是正",
+        "description": "検査記録・要是正・完了確認",
+        "url": "demo-construction.html?view=checks",
+        "kind": "business"
+      },
+      {
+        "label": "顧客管理",
+        "description": "元請・施主台帳の登録・編集",
+        "url": "demo-construction.html?view=customers",
+        "kind": "business"
+      },
+      {
+        "label": "会社・営業所設定",
+        "description": "会社情報・営業時間・休業日",
+        "url": "demo-construction.html?view=office",
+        "kind": "business"
+      },
+      {
+        "label": "LINE公式連携（説明）",
+        "description": "未接続状況・送信しない通知文プレビュー",
+        "url": "demo-construction.html?view=line",
+        "kind": "description"
+      },
+      {
+        "label": "LINE受付体験（模擬）",
+        "description": "架空の相談入力・同じタブの入力引継ぎ",
+        "url": "demo-construction.html?view=inquiry",
+        "kind": "role"
+      },
+      {
+        "label": "デモの仕様・安全条件（説明）",
+        "description": "模擬DEMOの制限。実APIのSYSTEM CHECKではありません",
+        "url": "demo-construction.html?view=about",
+        "kind": "description"
+      }
+    ],
     "guide": "",
     "preparing": true,
-    "authNote": "1234でホームに入り、左メニューから業務を選びます。",
+    "authNote": "体験コード1234。カードから開くと入力後に指定画面を表示します。左メニューで他の業務を選べます。",
     "modeNote": "ブラウザのメモリ内だけの模擬DEMO。本番Worker・D1・LINE非接続。再読込で初期化",
     "steps": [
       {
