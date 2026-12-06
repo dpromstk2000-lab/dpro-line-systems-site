@@ -1,37 +1,19 @@
-/* DPRO PRODUCT SITE | Product Opening R1 | 2026-12-06 */
+/* DPRO PRODUCT SITE | Product Opening R1.1 | 2026-12-06 */
 (()=>{
 'use strict';
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 if(motion.matches||document.visibilityState==='hidden'||document.querySelector('.dpro-prod-open-r1')||!Element.prototype.animate)return;
 if(location.hash||scrollY>20)return;
 const key='dpro-product-opening-r1';
+// Deep links and operation-mode entries must go directly to the requested content.
+if(new URLSearchParams(location.search).get('view')==='demo')return;
+try{if(document.referrer&&new URL(document.referrer).hostname==='dpro-shop.com')return;}catch(e){}
 try{if(sessionStorage.getItem(key))return;}catch(e){return;}
 
-const selectors=[
-  '#top .or-brand',
-  'header .or-brand',
-  'header .site-brand',
-  'header .brand',
-  'header .logo',
-  'header a[aria-label*="DPRO"]',
-  'header a[title*="DPRO"]',
-  'header a[href="./"]',
-  'header a[href="/"]',
-  'header a'
-];
-let brand=null;
-for(const sel of selectors){
-  const nodes=[...document.querySelectorAll(sel)];
-  const found=nodes.find(el=>{
-    const t=(el.textContent||'').replace(/\s+/g,' ').trim();
-    const r=el.getBoundingClientRect();
-    return r.width>24&&r.height>18&&((/DPRO|PRODUCT|SYSTEM/i.test(t))||el.querySelector('img,svg'));
-  });
-  if(found){brand=found;break;}
-}
+const brand=document.querySelector('#top .p36-brand');
 if(!brand)return;
 const brandRect=brand.getBoundingClientRect();
-if(!brandRect.width||!brandRect.height||brandRect.top>180||brandRect.left>260)return;
+if(!brandRect.width||!brandRect.height||brandRect.top>180||brandRect.bottom<0)return;
 
 const css=`
 .dpro-prod-open-r1{position:fixed;inset:0;z-index:2147483000;isolation:isolate;overflow:hidden;pointer-events:none;color:#fff;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -39,6 +21,7 @@ const css=`
  radial-gradient(circle at 50% 40%,rgba(43,106,88,.36),transparent 24%),
  radial-gradient(circle at 50% 60%,rgba(65,116,221,.20),transparent 26%),
  linear-gradient(180deg,#081010 0%,#05090b 58%,#030507 100%)}
+.dpro-prod-open-r1 canvas{position:absolute;inset:0;width:100%;height:100%}
 .dpro-prod-open-r1 .dp-grid{position:absolute;inset:48% -25% -72%;background:linear-gradient(rgba(100,223,179,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(100,223,179,.12) 1px,transparent 1px);background-size:42px 42px;transform:perspective(420px) rotateX(62deg);mask-image:linear-gradient(transparent,rgba(0,0,0,.95));opacity:.6}
 .dpro-prod-open-r1 .dp-stage{position:absolute;inset:0;display:grid;place-items:center;perspective:1000px}
 .dpro-prod-open-r1 .dp-ring,.dpro-prod-open-r1 .dp-ring::before,.dpro-prod-open-r1 .dp-ring::after{position:absolute;border-radius:50%;border:1px solid rgba(109,215,174,.22);content:''}
@@ -65,6 +48,7 @@ const css=`
 .dpro-prod-open-r1 .dp-caption{position:absolute;left:0;right:0;top:calc(50% + clamp(82px,12vw,110px));text-align:center;font-size:clamp(10px,1.3vw,13px);letter-spacing:.28em;color:#aaf8bf;animation:dp-caption 1.2s .5s both}
 .dpro-prod-open-r1 .dp-skip{pointer-events:auto;position:absolute;right:18px;bottom:max(18px,env(safe-area-inset-bottom));padding:10px 16px;border-radius:999px;border:1px solid rgba(129,164,155,.45);background:rgba(10,19,17,.84);color:#dcefe5;font:inherit;font-size:13px;cursor:pointer;backdrop-filter:blur(8px);z-index:5}
 .dpro-prod-open-r1 .dp-logo{position:absolute!important;left:0!important;top:0!important;margin:0!important;transform-origin:0 0!important;white-space:nowrap;opacity:0;z-index:4;pointer-events:none;filter:drop-shadow(0 12px 26px rgba(0,0,0,.22))}
+.dpro-prod-open-r1 .dp-logo strong{color:#f4fff8!important;text-shadow:0 1px #9badb9,0 2px #617d8f,0 3px #344d60,0 5px 7px #000b;transition:color .42s,text-shadow .42s}.dpro-prod-open-r1 .dp-logo small{color:#aaf8bf!important;transition:color .42s}.dpro-prod-open-r1.dp-leave .dp-logo strong{color:#16221d!important;text-shadow:none}.dpro-prod-open-r1.dp-leave .dp-logo small{color:var(--p36-red,#a51743)!important}.dpro-prod-open-r1 .dp-core{animation:dp-core-brief .65s .35s both}@keyframes dp-core-brief{0%{opacity:0;transform:translateZ(-100px) scale(.74)}35%{opacity:1;transform:translateZ(0) scale(1)}100%{opacity:0;transform:translateZ(0) scale(.8)}}
 .dpro-prod-open-r1.dp-leave .dp-bg,.dpro-prod-open-r1.dp-leave .dp-grid,.dpro-prod-open-r1.dp-leave .dp-stage,.dpro-prod-open-r1.dp-leave .dp-caption,.dpro-prod-open-r1.dp-leave .dp-skip{opacity:0;transition:opacity .42s ease;pointer-events:none}
 @keyframes dp-card{0%{opacity:0;transform:translate(-50%,-50%) translate3d(var(--x),var(--y),-320px) rotateX(var(--rx)) rotateY(var(--ry)) scale(.56)}40%{opacity:1}82%,100%{opacity:0;transform:translate(-50%,-50%) translate3d(calc(var(--x)*.08),calc(var(--y)*.08),80px) rotateX(calc(var(--rx)*.2)) rotateY(calc(var(--ry)*.2)) scale(.12)}}
 @keyframes dp-ring{0%{opacity:0;transform:rotateX(73deg) rotateZ(-32deg) scale(.66)}38%{opacity:1}100%{opacity:0;transform:rotateX(68deg) rotateZ(28deg) scale(1.08)}}
@@ -82,13 +66,13 @@ overlay.innerHTML=`<div class="dp-bg" aria-hidden="true"></div>
 <div class="dp-grid" aria-hidden="true"></div>
 <div class="dp-stage" aria-hidden="true">
   <div class="dp-ring"></div>
-  <div class="dp-card dp-card--1"><b>BEAUTY</b><span>美容室</span><small>予約・顧客</small></div>
-  <div class="dp-card dp-card--2 dp-card--blue"><b>MEDICAL</b><span>医療</span><small>受付・問診</small></div>
-  <div class="dp-card dp-card--3"><b>SALON</b><span>サロン</span><small>再来店促進</small></div>
-  <div class="dp-card dp-card--4 dp-card--blue"><b>CARE</b><span>介護</span><small>記録・連携</small></div>
-  <div class="dp-card dp-card--5"><b>GREEN</b><span>植物</span><small>巡回・相談</small></div>
-  <div class="dp-card dp-card--6 dp-card--blue"><b>ORDER</b><span>受発注</span><small>在庫・履歴</small></div>
-  <div class="dp-card dp-card--7"><b>58+</b><span>業務別</span><small>PRODUCTS</small></div>
+  <div class="dp-card dp-card--1"><b>BEAUTY</b><span>美容室</span><small>業種別システム</small></div>
+  <div class="dp-card dp-card--2 dp-card--blue"><b>MEDICAL</b><span>医療</span><small>業種別システム</small></div>
+  <div class="dp-card dp-card--3"><b>SALON</b><span>サロン</span><small>業種別システム</small></div>
+  <div class="dp-card dp-card--4 dp-card--blue"><b>CARE</b><span>介護</span><small>業種別システム</small></div>
+  <div class="dp-card dp-card--5"><b>GREEN</b><span>植物</span><small>業種別システム</small></div>
+  <div class="dp-card dp-card--6 dp-card--blue"><b>ORDER</b><span>受発注</span><small>業種別システム</small></div>
+  <div class="dp-card dp-card--7"><b>DPRO</b><span>業務別</span><small>PRODUCTS</small></div>
   <div class="dp-core"><div><strong>DPRO</strong><small>PRODUCT SITE</small><i></i></div></div>
   <div class="dp-pulse"></div>
 </div>
@@ -97,6 +81,8 @@ overlay.innerHTML=`<div class="dp-bg" aria-hidden="true"></div>
 const style=document.createElement('style');
 style.textContent=css;
 const logo=brand.cloneNode(true);
+logo.style.width=brandRect.width+'px';
+logo.style.height=brandRect.height+'px';
 logo.classList.add('dp-logo');
 logo.removeAttribute('href');
 logo.removeAttribute('aria-label');
@@ -137,7 +123,7 @@ try{
   const w=innerWidth,h=innerHeight;
   const lw=logo.offsetWidth, lh=logo.offsetHeight;
   if(!lw||!lh) throw new Error('logo geometry unavailable');
-  const big=Math.min(4.2,Math.max(1,Math.min((w-40)/lw,(h-90)/lh)));
+  const big=Math.min(4.2,Math.max(.4,Math.min((w-40)/lw,(h-90)/lh)));
   const center=(s)=>`translate(${(w-lw*s)/2}px,${(h-lh*s)/2}px) scale(${s})`;
   brand.style.visibility='hidden';
   try{sessionStorage.setItem(key,'1');}catch(e){}
