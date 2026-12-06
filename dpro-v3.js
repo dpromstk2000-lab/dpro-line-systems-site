@@ -664,3 +664,6 @@
     initComparisonEntry();
   }
 })();
+
+/* DPRO R3 product-detail-only navigation loader */
+(()=>{const src=document.currentScript?.src;if(!src)return;const base=new URL('./',src);const prefix=new URL('systems/',base).pathname;if(location.origin!==base.origin||!location.pathname.startsWith(prefix)||!location.pathname.endsWith('.html'))return;const s=document.createElement('script');s.src=new URL('product-page-nav.js?v=20261206-nav-r3',base).href;s.defer=true;document.head.append(s);})();

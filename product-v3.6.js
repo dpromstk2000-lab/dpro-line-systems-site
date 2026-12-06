@@ -69,8 +69,8 @@
         <p>${esc(s.tagline)}</p>
         <div class="p36-demo-card__tags">${(s.features || []).slice(0,3).map(f=>`<span>${esc(f)}</span>`).join('')}</div>
         <div class="p36-demo-card__actions">
-          <a href="${esc(productGuideUrl(s.code))}">システムの詳しい紹介</a>
-          ${s.demoUrl ? `<a class="is-demo" href="${esc(productGuideUrl(s.code, true))}">無料操作体験</a>` : ''}
+          <a href="${esc(s.systemPage)}">製品紹介を見る</a>
+          ${s.demoUrl ? `<a class="is-demo" href="${esc(productGuideUrl(s.code, true))}">無料操作体験を選ぶ</a>` : ''}
         </div>
       </article>`).join('');
   }
@@ -102,8 +102,8 @@
         <p class="p36-system-card__tagline">${esc(s.tagline)}</p>
         <ul class="p36-feature-list">${(s.features||[]).slice(0,3).map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
         <div class="p36-card-actions">
-          <a class="is-product" href="${esc(productGuideUrl(s.code))}">システムの詳しい紹介</a>
-          ${s.demoUrl ? `<a class="is-demo" href="${esc(productGuideUrl(s.code, true))}">無料操作体験</a>` : '<span></span>'}
+          <a class="is-product" href="${esc(s.systemPage)}">製品紹介を見る</a>
+          ${s.demoUrl ? `<a class="is-demo" href="${esc(productGuideUrl(s.code, true))}">無料操作体験を選ぶ</a>` : '<span></span>'}
           <a class="is-official" href="${esc(officialUrl(s.code))}" target="_blank" rel="noopener">料金・導入相談 ↗</a>
         </div>
         ${`<div class="p36-card-resource">${s.lpUrl ? `<a class="is-proposal-link" href="${esc(s.lpUrl)}" target="_blank" rel="noopener">導入資料を見る ↗</a>` : ""}${s.flyerHtml ? `<a href="${esc(s.flyerHtml)}" target="_blank" rel="noopener">A4チラシ ↗</a>` : ""}${s.lpUrl ? `<button type="button" class="dpro-copy-resource" data-p36-copy-url="${esc(absoluteUrl(s.lpUrl))}">資料URLをコピー</button>` : ""}</div>`}
@@ -134,7 +134,23 @@
     const filterHost = document.querySelector('[data-p36-filters]');
     let finderCodes = null;
     const demoMode = new URLSearchParams(location.search).get("view") === "demo";
-    if (demoMode) { document.body.classList.add("dpro-demo-mode"); const title=document.querySelector("[data-dpro-list-title]"); if(title) title.textContent="無料操作体験できるシステム"; }
+    if (demoMode) {
+      document.body.classList.add("dpro-demo-mode");
+      document.title="無料操作体験一覧｜DPRO LINE SYSTEMS";
+      const set=(selector,value)=>{const node=document.querySelector(selector);if(node)node.textContent=value;};
+      set("[data-dpro-list-title]","無料操作体験一覧");
+      set("[data-dpro-list-caption]","業種を選んで、管理者・スタッフ・お客様などの操作画面を開きます。");
+      set("[data-dpro-mode-title]","無料操作体験を選ぶ");
+      set("[data-dpro-mode-note]","緑色のボタンから、業務や画面を選んで操作できます。");
+      set("[data-dpro-hero-title]","無料で操作を体験する。");
+      set("[data-dpro-hero-copy]","業種を選んで体験画面へ。公開DEMOでは架空情報のみをご利用ください。");
+      set(".p36-catalog-hero .p36-site-chip","LIVE DEMO");
+      set(".p36-catalog-hero .p36-kicker","無料操作体験");
+      set(".p36-brand small","LIVE DEMO");
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content","#12634d");
+      document.querySelectorAll(".p36-card-actions .is-demo").forEach(a=>a.textContent="操作体験を選ぶ →");
+      document.querySelectorAll(".p36-card-actions .is-product").forEach(a=>a.textContent="製品紹介を見る");
+    }
     const modeLink=document.querySelector(".dpro-list-mode a"+(demoMode?":last-child":":first-child")); if(modeLink) modeLink.setAttribute("aria-current","page");
     if(demoMode){const nav=document.querySelector(".p36-nav"); nav?.querySelector("[aria-current]")?.removeAttribute("aria-current"); nav?.querySelector(".p36-nav__demo")?.setAttribute("aria-current","page");}
     grid.addEventListener("click", e => { const button=e.target.closest("[data-p36-copy-url]"); if(button) copyText(button.getAttribute("data-p36-copy-url") || "", button); });
@@ -255,9 +271,9 @@
           ${s.lpUrl ? `<a class="is-primary" href="${esc(s.lpUrl)}" target="_blank" rel="noopener">導入資料を見る ↗</a>` : ''}
           ${s.lpUrl ? `<button type="button" data-p36-copy-url="${esc(absoluteUrl(s.lpUrl))}">資料URLをコピー</button>` : ''}
           ${s.flyerHtml ? `<a href="${esc(s.flyerHtml)}" target="_blank" rel="noopener">A4チラシ ↗</a>` : ''}
-          ${s.demoUrl ? `<a class="is-demo" href="${esc(productGuideUrl(s.code, true))}">無料操作体験</a>` : ''}
+          ${s.demoUrl ? `<a class="is-demo" href="${esc(productGuideUrl(s.code, true))}">無料操作体験を選ぶ</a>` : ''}
         </div>
-        <div class="p36-proposal-card__foot"><a href="${esc(productGuideUrl(s.code))}">システムの詳しい紹介</a><a class="is-official" href="${esc(officialUrl(s.code))}" target="_blank" rel="noopener">料金・導入相談 ↗</a></div>
+        <div class="p36-proposal-card__foot"><a href="${esc(s.systemPage)}">製品紹介を見る</a><a class="is-official" href="${esc(officialUrl(s.code))}" target="_blank" rel="noopener">料金・導入相談 ↗</a></div>
       </article>`).join('');
 
     const filterHost = document.querySelector('[data-p36-proposal-filters]');
