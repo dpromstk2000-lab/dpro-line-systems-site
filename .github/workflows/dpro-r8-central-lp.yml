@@ -1,0 +1,196 @@
+name: DPRO R8 Central LP integration and public QA
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: integrate = guarded patch and local QA; live-qa = public read-only full 58 audit after Pages deployment
+        required: true
+        default: integrate
+        type: choice
+        options:
+          - integrate
+          - live-qa
+permissions:
+  contents: write
+concurrency:
+  group: dpro-r8-central-lp
+  cancel-in-progress: false
+jobs:
+  central:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Prepare guarded patch and read-only browser tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/r8-run /tmp/r8-qa
+          cat > /tmp/r8-run/patch.py <<'PY_R8'
+          import json,re,hashlib,subprocess,os,xml.etree.ElementTree as ET
+          from pathlib import Path
+          BASE='https://dpromstk2000-lab.github.io/dpro-line-systems-site/'
+          TARGETS={'MAINTENANCE':('57','guide-maintenance.html','lp-maintenance.html','maintenance.html','professional_business'),'ORDER':('58','order.html#flow','lp-order.html','order.html','professional_business'),'CONSTRUCTION':('59','systems/construction.html#introduction','lp-construction.html','systems/construction.html','home_building')}
+          EXPECTED={'systems.html':'a9612d1d0d62ac524cf69cd01dd75531060a7b32','product-guide-data.js':'6feaa6cd869f64599a72bf268a3c946ecc23969e','product-page-nav.js':'5d1be4568f69c9cec5c608eb5b0e370df1228d04','product-guide.js':'d23f26e94bf4914838fbeb259f477442ec40ff56','product-v3.6.js':'189591b2f955d2a4fdcb1b6372f32a51dcfb94d2','proposal.html':'4651785b9f6d37dbd4ec8d641c7b79dc4a331b8a','product-guide.html':'c3ffc9df3e7f75e21bb431219de33b407e4c7170','systems-data.js':'3f0f7a447976e2d1156306b701228bd3a83f4be9','sitemap.xml':'d6f6f8b0d14058cba3433fb8505d59e15185bcf2','maintenance.html':'63dac73ef3f99674a84017ef07378935297ddc3f','order.html':'42adf6fcf389f8a9cfa8b8601d584483d08a3d59','systems/construction.html':'30ffe827b6ab0d019e0188217ffd8493efa1d5ec'}
+          LP_BLOBS={'lp-maintenance.html':'130c2d52031788b2b8cd91dc04f82870c8e1e216','lp-order.html':'12c363d7bcd90d2afb1350d93e67ba5bce636041','lp-construction.html':'9214bf2774ecf1e37c3c2abb864ac86541d54f49','construction-r8-owner-dashboard.webp':'9f41b23bfaa57adff982348657c2ad9d4efe2e6c','construction-r8-public-demo-home.webp':'ea4135fa4ecaa757152ad1c181486834d57ede91','construction-r8-site-detail.webp':'f692670664080c96500e13bcdc0f0b740520ff6d','construction-r8-site-photo.jpg':'0860bbbe6179ad0c2151ffdcfcf8fa1ffc0eab47','order-demo-overview.webp':'b5612145586e570052e95582f0805aaebe2923bc','order-warehouse-hero.webp':'e90c06ae66c96154c8b65ceeda954a46f9e0e214'}
+          REV='20261206-r8-central'
+          def sha(b):return hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()
+          def once(s,a,b):
+           assert s.count(a)==1, f'Expected exactly one marker: {a[:100]}, got {s.count(a)}'
+           return s.replace(a,b,1)
+          def read(p):return Path(p).read_bytes().decode('utf-8')
+          def apply():
+           for p,h in {**EXPECTED,**LP_BLOBS}.items():assert sha(Path(p).read_bytes())==h, f'Source changed; no patch: {p}'
+           src={p:read(p) for p in EXPECTED}; src['product-guide.html']=read('product-guide.html'); new=dict(src)
+           # Three fixed catalog cards, no other links touched.
+           s=src['systems.html']
+           for code,(num,old,lp,detail,cat) in TARGETS.items():
+            start=f'<!-- DPRO_{code}_{num}_CATALOG_LINK_START -->'; end=f'<!-- DPRO_{code}_{num}_CATALOG_LINK_END -->'
+            assert s.count(start)==s.count(end)==1
+            i=s.index(start);j=s.index(end,i);block=s[i:j]
+            block=once(block,f'<a class="is-proposal-link" href="{old}">導入資料を見る ↗</a>',f'<a class="is-proposal-link" href="{lp}" target="_blank" rel="noopener noreferrer">導入資料を見る ↗</a>')
+            block=once(block,'A4チラシ ↗</a></div>',f'A4チラシ ↗</a><button type="button" class="dpro-copy-resource" data-p36-copy-url="{BASE+lp}">資料URLをコピー</button></div>')
+            s=s[:i]+block+s[j:]
+           new['systems.html']=once(s,'product-v3.6.js?v=20261206-nav-r3',f'product-v3.6.js?v={REV}')
+           # Guide data: change only lp property; compare whole object excluding those properties.
+           s=src['product-guide-data.js']; start=s.index('window.DPROProductGuide = ')+len('window.DPROProductGuide = '); original=json.loads(s[start:].strip().rstrip(';')); expected=json.loads(json.dumps(original))
+           for code,(_,old,lp,_,_) in TARGETS.items():
+            assert original[code]['lp']==old
+            s=once(s,f'"lp": "{old}"',f'"lp": "{lp}"');expected[code]['lp']=lp
+           assert json.loads(s[start:].strip().rstrip(';'))==expected
+           new['product-guide-data.js']=s
+           # Product navigation: parse route map and check every other property unchanged.
+           s=src['product-page-nav.js'];m=re.search(r'^const routes=(\{.*\});$',s,re.M); assert m
+           routes=json.loads(m.group(1)); expected_routes=json.loads(json.dumps(routes))
+           for code,(_,old,lp,detail,_) in TARGETS.items():
+            assert routes[detail]['code']==code and routes[detail]['lp']==old
+            s=once(s,f'"lp":"{old}"',f'"lp":"{lp}"');expected_routes[detail]['lp']=lp
+           assert json.loads(re.search(r'^const routes=(\{.*\});$',s,re.M).group(1))==expected_routes
+           new['product-page-nav.js']=s
+           # Explicit direct LP resource in green guide, only for three products.
+           s=src['product-guide.js']; old='${supportSection}<div class="demo-bottom">'; new_markup='${supportSection}${["MAINTENANCE","ORDER","CONSTRUCTION"].includes(code)?`<section class="section" aria-label="導入資料"><h2>導入資料・A4チラシ</h2><div class="resources">${resource(item.lp,"導入資料を見る","業種別の機能・導入メリット・料金条件",true)}${resource(item.flyer,"A4チラシを見る","既存の印刷資料",true)}</div></section>`:""}<div class="demo-bottom">'
+           new['product-guide.js']=once(s,old,new_markup)
+           # Cache revisions limited to relevant pages.
+           s=src['product-guide.html'];s=once(s,'product-guide-data.js?v=20261206-r5',f'product-guide-data.js?v={REV}');new['product-guide.html']=once(s,'product-guide.js?v=20261206-r5',f'product-guide.js?v={REV}')
+           for _,(_,_,_,detail,_) in TARGETS.items():new[detail]=once(src[detail],f'product-page-nav.js?v=20261206-nav-r3',f'product-page-nav.js?v={REV}')
+           # Proposal hub: supplement the canonical 55 only in this view. Keep catalog registration/count model intact.
+           extras=[]
+           for code,(_,_,lp,detail,cat) in TARGETS.items():
+            d=expected[code];extras.append(dict(code=code,name=d['name'],assetSlug=code.lower(),category=cat,tagline=d['tagline']+'（公開DEMO・商用本番準備中）',summary=d['summary'],features=d['features'],systemPage=detail,lpUrl=lp,flyerHtml=d['flyer'],demoUrl=d['primary']['url']))
+           s=src['product-v3.6.js'];marker='  function renderProposalHub(){'; i=s.index(marker); before=s[:i];after=s[i:]
+           after=once(after,'const systems = DATA().systems || [];','const systems = [...(DATA().systems || []), ...'+json.dumps(extras,ensure_ascii=False,separators=(',',':'))+'];')
+           # Correct count only on proposal page. Bind static extra buttons outside the main grid.
+           before=once(before,'const count = (DATA().systems.length || 55) + document.querySelectorAll("[data-dpro-new-code]").length;', 'const count = (DATA().systems.length || 55) + (document.querySelector("[data-p36-proposals]") ? 3 : document.querySelectorAll("[data-dpro-new-code]").length);')
+           marker='    const newEntries = Array.from(document.querySelectorAll(\'[data-dpro-new-code]\'));'
+           before=once(before,marker,marker+'\n    newEntries.forEach(node=>node.addEventListener("click", e=>{const b=e.target.closest("[data-p36-copy-url]");if(b)copyText(b.getAttribute("data-p36-copy-url")||"",b);}));')
+           new['product-v3.6.js']=before+after
+           s=src['proposal.html'];s=once(s,'product-v3.6.js?v=20261206-nav-r3',f'product-v3.6.js?v={REV}')
+           for old,newtext in [('55業種別システム導入例','58業種別システム導入例'),('55システム対応','58システム対応'),('55のDPROシステム','58のDPROシステム'),('"numberOfItems":55','"numberOfItems":58'),('55件の業種別の導入例','58件の業種別の導入例'),('55の業種別システム','58の業種別システム')]:s=once(s,old,newtext)
+           s=s.replace('data-p36-count>55','data-p36-count>58').replace('data-p36-proposal-visible>55','data-p36-proposal-visible>58');new['proposal.html']=s
+           # Only indexable LPs enter sitemap. Preserve CONSTRUCTION noindex.
+           s=src['sitemap.xml']; assert re.search(r'name="robots" content="noindex,follow"',read('lp-construction.html'))
+           for lp in ['lp-maintenance.html','lp-order.html']:
+            assert BASE+lp not in s;s=once(s,'</urlset>',f'<url><loc>{BASE+lp}</loc><lastmod>2026-12-06</lastmod></url>\n</urlset>')
+           ET.fromstring(s);new['sitemap.xml']=s
+           changes={p:s for p,s in new.items() if s!=src[p]};assert 'systems-data.js' not in changes and len(changes)==11, list(changes)
+           for p,s in changes.items():Path(p).write_bytes(s.encode('utf-8'))
+           for p in changes:
+            if p.endswith('.js'):subprocess.run(['node','--check',p],check=True)
+           report={'changed':list(changes),'new_blob_sha':{p:sha(s.encode()) for p,s in changes.items()},'unchanged_lp':LP_BLOBS,'guide_and_route_other_fields':'PASS','registered':58,'construction_noindex':'preserved','business_changes':False}
+           Path('/tmp/r8-source-qa.json').write_text(json.dumps(report,ensure_ascii=False,indent=2));print(json.dumps(report,ensure_ascii=False,indent=2))
+          if __name__=='__main__':apply()
+          PY_R8
+          cat > /tmp/r8-run/browser.cjs <<'JS_R8'
+          const { chromium } = require('playwright');
+          const fs=require('fs'); const assert=require('node:assert/strict');
+          const base=process.env.QA_BASE || 'http://127.0.0.1:8765/';
+          const live=base.startsWith('https:');const out=process.env.QA_OUT||'/tmp/r8-qa';fs.mkdirSync(out,{recursive:true});
+          const T={MAINTENANCE:['lp-maintenance.html','maintenance.html','flyer-maintenance.html',11],ORDER:['lp-order.html','order.html','flyer-order.html',2],CONSTRUCTION:['lp-construction.html','systems/construction.html','flyer-construction.html',4]};
+          let results=[];const test=async(name,fn)=>{try{const detail=await fn();results.push({name,status:'PASS',detail});console.log('PASS',name)}catch(e){results.push({name,status:'FAIL',detail:String(e).slice(0,2000)});console.error('FAIL',name,String(e).slice(0,500));}};
+          const url=(p)=>new URL(p,base).href;const origin=new URL(base).origin;
+          (async()=>{
+           const browser=await chromium.launch({headless:true});
+           // No form submission, API/XHR/fetch, worker, websocket or business operation. Only public HTML/static resources.
+           async function context(width){const c=await browser.newContext({viewport:{width,height:900},acceptDownloads:true,serviceWorkers:'block'});await c.grantPermissions(['clipboard-read','clipboard-write'],{origin});await c.route('**/*',async r=>{const q=r.request(),u=q.url(),type=q.resourceType();if(q.method()!=='GET'||['xhr','fetch','websocket','eventsource','ping','manifest','media'].includes(type)||/workers\.dev|supabase\.(co|in)|\/api\/|\/auth\/|\/rest\/|\/functions\/|\/webhook/i.test(u))return r.abort();if(type==='document'&&!q.isNavigationRequest())return r.abort();if(type==='document'&&q.frame().parentFrame())return r.abort();if(!live&&new URL(u).origin!==origin&&!u.startsWith('data:')&&!u.startsWith('blob:'))return r.abort();if(type==='script'&&new URL(u).origin!==origin&&!u.startsWith('data:')&&!/\.github\.io$/.test(new URL(u).hostname))return r.abort();return r.continue();});return c;}
+           async function open(p,loc){let r=await p.goto(loc,{waitUntil:'domcontentloaded',timeout:25000});assert(r&&r.ok(),`HTTP ${r?.status()} ${loc}`);}
+           async function copy(p,card,lp){const b=card.locator('[data-p36-copy-url]');assert.equal(await b.count(),1);let expected=live?url(lp):url(lp); // static extra catalog copy always uses canonical public URL
+           const attr=await b.getAttribute('data-p36-copy-url');assert.equal(new URL(attr).pathname.split('/').at(-1),lp);await p.bringToFront();await b.click();await p.waitForTimeout(200);assert.equal(await p.evaluate(()=>navigator.clipboard.readText()),attr);return attr;}
+           let all=[];
+           for(const width of [1440,390]){
+            let c=await context(width),p=await c.newPage();
+            for(const q of ['systems.html#browse','systems.html?view=demo#browse'])await test(`${width} ${q} catalog 58 LPs and 3 copies`,async()=>{await open(p,url(q));await p.waitForSelector('[data-p36-catalog] [data-p36-system-card]',{timeout:15000});const reg=p.locator('[data-p36-catalog] [data-p36-system-card]');assert.equal(await reg.count(),55);assert.equal(await p.locator('[data-dpro-new-code]').count(),3);const rows=await reg.evaluateAll(nodes=>nodes.map(n=>({code:n.dataset.code,lp:n.querySelector('.is-proposal-link')?.href,copy:n.querySelector('[data-p36-copy-url]')?.dataset.p36CopyUrl})));assert.equal(rows.filter(x=>x.lp&&x.lp===x.copy).length,55);if(width===1440&&q==='systems.html#browse')all=[...rows];
+             for(const [code,[lp,detail,flyer]] of Object.entries(T)){const card=p.locator(`[data-dpro-new-code="${code}"]`);assert.equal(await card.locator('.is-proposal-link').evaluate(a=>a.href),url(lp));assert.equal(await card.locator('.is-product').evaluate(a=>a.href),url(detail));assert.equal(await card.locator('a[href="'+flyer+'"]').count(),1);assert.match(await card.innerText(),/商用本番準備中/);const copied=await copy(p,card,lp);assert.equal(copied,'https://dpromstk2000-lab.github.io/dpro-line-systems-site/'+lp);if(width===1440&&q==='systems.html#browse')all.push({code,lp:url(lp),copy:copied});}assert.equal(new Set(rows.map(x=>x.code)).size,55);return {regular:55,new:3};});
+            await test(`${width} proposal hub 58 and exact 3 links/copy`,async()=>{await open(p,url('proposal.html'));await p.waitForSelector('[data-p36-proposal-card]');assert.equal(await p.locator('[data-p36-proposal-card]').count(),58);assert.equal(await p.locator('[data-p36-proposal-visible]').innerText(),'58');for(const [code,[lp]] of Object.entries(T)){await open(p,url('proposal.html?code='+code+'#proposals'));const card=p.locator(`[data-p36-proposal-card][data-code="${code}"]`);await card.waitFor();assert.equal(await p.locator('[data-p36-proposal-card]:not([hidden])').count(),1);assert.equal(await card.locator('.is-primary').evaluate(a=>a.href),url(lp));assert.equal(await copy(p,card,lp),url(lp));assert.match(await card.innerText(),/商用本番準備中/);}return 58;});
+            for(const [code,[lp,detail,flyer,n]] of Object.entries(T)){
+             await test(`${width} ${code} product introduction LP`,async()=>{await open(p,url(detail));const res=p.locator('#dpro-r6-resources');await res.waitFor();assert.equal(await res.locator('a').filter({hasText:'導入資料（LP）'}).evaluate(a=>a.href),url(lp));assert.equal(await res.locator('a').filter({hasText:'A4チラシ'}).evaluate(a=>a.href),url(flyer));});
+             await test(`${width} ${code} green portal LP`,async()=>{await open(p,url(`product-guide.html?code=${code}&view=demo`));const res=p.locator('section[aria-label="導入資料"]');await res.waitFor();assert.equal(await res.locator('a').filter({hasText:'導入資料を見る'}).evaluate(a=>a.href),url(lp));assert.equal(await res.locator('a').filter({hasText:'A4チラシを見る'}).evaluate(a=>a.href),url(flyer));assert.match(await p.locator('.status').innerText(),/商用本番準備中/);if(code==='MAINTENANCE')assert.ok(await p.locator('a[href="guide-maintenance.html"]').count());});
+             await test(`${width} ${code} LP pictures and width`,async()=>{await open(p,url(lp));let detail=await inspect(p,width);assert.equal(detail.images,n);assert.equal(detail.bad.length,0,JSON.stringify(detail.bad));assert.ok(detail.width<=width+2,JSON.stringify(detail));assert.ok(detail.title.includes(code));await p.evaluate(()=>scrollTo(0,0));await p.screenshot({path:`${out}/${code}-${width}.png`});if(code==='MAINTENANCE'){assert.equal(await p.locator('a[download]').count(),10);const download=p.waitForEvent('download',{timeout:10000});await p.locator('a[download]').first().click();const d=await download;assert.match(d.suggestedFilename(),/\.webp$/i);await d.delete();await p.locator('a[download]').last().scrollIntoViewIfNeeded();await p.screenshot({path:`${out}/${code}-${width}-gallery.png`});if(width===1440)await p.pdf({path:`${out}/${code}-print.pdf`,format:'A4',printBackground:true});}return detail;});
+            }await c.close();
+           }
+           // Every registered LP: public browser load at both widths; existing unrelated defects are recorded, not silently fixed.
+           if(live){assert.equal(all.length,58);const todo=all.filter(x=>!Object.hasOwn(T,x.code));for(const width of [1440,390]){let c=await context(width);let index=0;await Promise.all(Array.from({length:3},async()=>{const p=await c.newPage();while(index<todo.length){const item=todo[index++];await test(`${width} existing ${item.code} public LP`,async()=>{await open(p,item.lp);const d=await inspect(p,width);assert.ok(d.title&&d.h1,'missing title/h1');assert.equal(d.bad.length,0,JSON.stringify(d.bad));assert.ok(d.width<=width+2,JSON.stringify(d));return {url:p.url(),...d};});}await p.close();}));await c.close();}}
+           await browser.close();fs.writeFileSync(`${out}/browser-results.json`,JSON.stringify({base,results,pass:results.filter(x=>x.status==='PASS').length,fail:results.filter(x=>x.status==='FAIL').length,limits:['Read-only public static UI; no business operations','Semantic content, photographic rights and whole print visual review not automatically certified','Third-party dynamic requests blocked']},null,2));if(results.some(x=>x.status==='FAIL'))process.exitCode=1;
+          })().catch(e=>{console.error(e);fs.writeFileSync(`${out}/browser-fatal.json`,JSON.stringify({error:String(e),results},null,2));process.exitCode=1;});
+          async function inspect(p,width){return await p.evaluate(async()=>{const images=[...document.images].filter(i=>i.getClientRects().length);for(const i of images){i.scrollIntoView({block:'center'});i.loading='eager';}await Promise.race([Promise.allSettled(images.map(i=>i.decode())),new Promise(r=>setTimeout(r,12000))]);return {title:document.title,h1:document.querySelector('h1')?.textContent?.trim(),width:Math.max(document.body.scrollWidth,document.documentElement.scrollWidth),images:images.length,bad:images.filter(i=>!i.complete||!i.naturalWidth).map(i=>({alt:i.alt,src:(i.currentSrc||i.src).slice(0,160)}))};});}
+          JS_R8
+          python3 -m py_compile /tmp/r8-run/patch.py
+          node --check /tmp/r8-run/browser.cjs
+      - name: Verify pinned sources and change only targeted resources
+        if: inputs.mode == 'integrate'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 /tmp/r8-run/patch.py
+          cp /tmp/r8-source-qa.json /tmp/r8-qa/
+          git diff --check
+          git diff --stat
+          git diff > /tmp/r8-qa/central.patch
+      - name: Install public static UI test runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd /tmp/r8-run
+          npm install --no-save --ignore-scripts playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Pre-commit local browser QA of catalog and three products
+        if: inputs.mode == 'integrate'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/r8-server.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for i in {1..10}; do curl -fsS http://127.0.0.1:8765/systems.html -o /dev/null && break; sleep 1; done
+          QA_BASE=http://127.0.0.1:8765/ QA_OUT=/tmp/r8-qa node /tmp/r8-run/browser.cjs
+      - name: Commit only validated marketing navigation changes
+        if: inputs.mode == 'integrate'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- systems.html product-guide-data.js product-page-nav.js product-guide.js product-guide.html product-v3.6.js proposal.html sitemap.xml maintenance.html order.html systems/construction.html
+          test "$(git diff --cached --name-only | wc -l)" -eq 11
+          test -z "$(git diff --name-only)"
+          git commit -m 'DPRO R8: integrate three dedicated LPs and 58-product proposal hub'
+          git push origin HEAD:main
+          git rev-parse HEAD | tee /tmp/r8-qa/commit.txt
+      - name: Public full-catalog browser QA (after Pages success, no changes)
+        if: inputs.mode == 'live-qa'
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL 'https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems.html?qa=r8' -o /tmp/r8-live.html
+          grep -F 'product-v3.6.js?v=20261206-r8-central' /tmp/r8-live.html
+          QA_BASE=https://dpromstk2000-lab.github.io/dpro-line-systems-site/ QA_OUT=/tmp/r8-qa node /tmp/r8-run/browser.cjs
+      - name: Preserve QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DPRO_R8_CENTRAL_QA_${{ inputs.mode }}
+          path: /tmp/r8-qa/
+          if-no-files-found: warn
+          retention-days: 30
