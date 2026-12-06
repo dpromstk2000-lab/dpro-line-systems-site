@@ -120,7 +120,7 @@ jobs:
            def restore():
             w=ctx.new_page()
             try:
-             w.goto(DEMO+'&view=queue',wait_until='domcontentloaded');view(w,'queue');w.locator('#ykBack').click();view(w,'dashboard');w.reload(wait_until='domcontentloaded');view(w,'queue');w.locator('#clearBtn').click();assert not w.locator('#ownerArea').is_visible();w.locator('#connectBtn').click();view(w,'queue')
+             w.goto(DEMO+'&view=queue',wait_until='domcontentloaded');view(w,'queue');w.locator('#ykBack').click();view(w,'dashboard');w.reload(wait_until='domcontentloaded');view(w,'queue');w.locator('#ykTopLogout').click();w.locator('#ownerArea').wait_for(state='hidden',timeout=10000);w.locator('#connectBtn').click();view(w,'queue')
             finally:w.close()
            check('back/reload/logout/reconnect',restore)
            for width in (1440,768,390,320):
