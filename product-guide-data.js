@@ -47,6 +47,114 @@ window.DPROProductGuide = {
         "description": "現場の施術業務",
         "url": "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/staff.html",
         "kind": "role"
+      },
+      {
+        "label": "模擬｜オーナー管理",
+        "description": "本日の予約・対応状況／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/hair.html?view=dashboard",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜予約カレンダー",
+        "description": "日・週・月の予約を確認／閲覧・画面切替（予約操作は別画面）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/hair.html?view=calendar",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜予約・施術進行",
+        "description": "来店から施術完了まで／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/hair.html?view=reservations",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜電話・店頭予約",
+        "description": "予約登録・日程変更／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/hair.html?view=booking",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜顧客管理・360°美容カルテ",
+        "description": "顧客履歴・施術記録／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/hair.html?view=customers",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜カラー・薬剤履歴",
+        "description": "配合・施術履歴・次回提案／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/hair.html?view=formula",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜カルテ写真（見本）",
+        "description": "施術前後の見本・写真履歴／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/hair.html?view=photos",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜再来店フォロー",
+        "description": "期限到来・対応済み／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/hair.html?view=followups",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜スタッフ・メニュー管理",
+        "description": "担当者・施術メニュー／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/hair.html?view=staff",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜店舗設定・営業時間",
+        "description": "店舗・営業日・受付条件／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/hair.html?view=settings",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜簡易集計",
+        "description": "予約・対応件数の見本／閲覧・説明",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/hair.html?view=analytics",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜顧客CSV取込（説明のみ）",
+        "description": "実ファイル取込は不可／説明のみ",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/hair.html?view=migration",
+        "kind": "description"
+      },
+      {
+        "label": "模擬｜店内iPad相当（模擬）",
+        "description": "来店受付・予約ボード／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/hair.html?view=ipad",
+        "kind": "role"
+      },
+      {
+        "label": "模擬｜スタッフ施術相当（模擬）",
+        "description": "担当予約・施術カルテ／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/hair.html?view=staffrole",
+        "kind": "role"
+      },
+      {
+        "label": "模擬｜お客様用 LINE予約（模擬）",
+        "description": "メニュー・担当・30分枠／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/hair.html?view=customer",
+        "kind": "role"
+      },
+      {
+        "label": "模擬｜お客様用 予約確認・再予約（模擬）",
+        "description": "予約・来店履歴・変更／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/hair.html?view=member",
+        "kind": "role"
+      },
+      {
+        "label": "模擬｜SYSTEM CHECK（模擬環境）",
+        "description": "通信遮断・体験範囲／説明のみ",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/hair.html?view=system",
+        "kind": "description"
+      },
+      {
+        "label": "模擬｜操作ガイド",
+        "description": "体験の進め方／閲覧・説明",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/hair.html?view=guide",
+        "kind": "business"
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-hair-salon-line/demo-guide.html",
@@ -85,7 +193,8 @@ window.DPROProductGuide = {
         "originalLabel": "Detailed Manual PDF｜詳しい操作を確認"
       }
     ],
-    "checkStatus": "既存のSYSTEM CHECKソースを確認済み。営業前準備・認証・実APIなどを含む管理用画面のため、一般の公開体験入口には追加していません。"
+    "checkStatus": "既存のSYSTEM CHECKソースを確認済み。営業前準備・認証・実APIなどを含む管理用画面のため、一般の公開体験入口には追加していません。",
+    "modeNote": " 追加の「模擬」カードは独立した簡略体験です。模擬コード1234。既存の管理DEMO・認証とは別です。"
   },
   "NAIL": {
     "name": "ネイルサロン",
@@ -128,6 +237,102 @@ window.DPROProductGuide = {
         "description": "施術進行・カルテ・写真",
         "url": "https://dpromstk2000-lab.github.io/liff-nail-reserve/owner-ipad.html",
         "kind": "role"
+      },
+      {
+        "label": "模擬｜オーナー管理",
+        "description": "本日の予約・対応状況／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/nail.html?view=dashboard",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜予約カレンダー",
+        "description": "日・週・月の予約を確認／閲覧・画面切替（予約操作は別画面）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/nail.html?view=calendar",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜予約・施術進行",
+        "description": "来店から施術完了まで／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/nail.html?view=reservations",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜電話・店頭・Instagram予約",
+        "description": "30分単位の予約受付／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/nail.html?view=booking",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜顧客管理・ネイルカルテ",
+        "description": "予約履歴・爪の形・ジェル／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/nail.html?view=customers",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜施術カルテ一覧",
+        "description": "前回施術・カルテ記録／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/nail.html?view=treatments",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜デザインカタログ",
+        "description": "デザイン・公開状態／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/nail.html?view=designs",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜施術写真（見本）",
+        "description": "架空イラストのみ／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/nail.html?view=photos",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜再来店フォロー",
+        "description": "期限到来・対応済み／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/nail.html?view=followups",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜スタッフ・メニュー管理",
+        "description": "担当者・施術メニュー／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/nail.html?view=staff",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜店舗設定・営業時間",
+        "description": "店舗・営業日・受付条件／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/nail.html?view=settings",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜店頭iPad相当（模擬）",
+        "description": "施術進行・カルテ・写真／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/nail.html?view=ipad",
+        "kind": "role"
+      },
+      {
+        "label": "模擬｜お客様用 LINE予約（模擬）",
+        "description": "メニュー・担当・30分枠／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/nail.html?view=customer",
+        "kind": "role"
+      },
+      {
+        "label": "模擬｜お客様用 予約確認・再予約（模擬）",
+        "description": "予約・来店履歴・変更／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/nail.html?view=member",
+        "kind": "role"
+      },
+      {
+        "label": "模擬｜SYSTEM CHECK（模擬環境）",
+        "description": "通信遮断・体験範囲／説明のみ",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/nail.html?view=system",
+        "kind": "description"
+      },
+      {
+        "label": "模擬｜操作ガイド",
+        "description": "体験の進め方／閲覧・説明",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/nail.html?view=guide",
+        "kind": "business"
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/liff-nail-reserve/demo-guide.html",
@@ -158,7 +363,8 @@ window.DPROProductGuide = {
         "originalLabel": "Detailed Manual PDF LIVE画面付きA4 6ページの詳細操作マニュアル"
       }
     ],
-    "checkStatus": "既存のSYSTEM CHECKソースを確認済み。営業前準備・認証・実APIなどを含む管理用画面のため、一般の公開体験入口には追加していません。"
+    "checkStatus": "既存のSYSTEM CHECKソースを確認済み。営業前準備・認証・実APIなどを含む管理用画面のため、一般の公開体験入口には追加していません。",
+    "modeNote": " 追加の「模擬」カードは独立した簡略体験です。模擬コード1234。既存の管理DEMO・認証とは別です。"
   },
   "ESTHE": {
     "name": "エステ",
@@ -207,6 +413,102 @@ window.DPROProductGuide = {
         "description": "店頭での進行",
         "url": "https://dpromstk2000-lab.github.io/dpro-esthe-relax-line-liff/owner-ipad.html",
         "kind": "role"
+      },
+      {
+        "label": "模擬｜オーナー管理",
+        "description": "本日の予約・対応状況／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/esthe.html?view=dashboard",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜予約カレンダー",
+        "description": "日・週・月の予約を確認／閲覧・画面切替（予約操作は別画面）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/esthe.html?view=calendar",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜予約・施術進行",
+        "description": "来店から施術完了まで／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/esthe.html?view=reservations",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜顧客管理・顧客カルテ",
+        "description": "来店履歴・施術後メモ／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/esthe.html?view=customers",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜事前カウンセリング・同意",
+        "description": "最新内容・施術前確認／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/esthe.html?view=consultation",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜回数券管理",
+        "description": "残回数・利用確認／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/esthe.html?view=tickets",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜再来店フォロー",
+        "description": "期限到来・対応済み／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/esthe.html?view=followups",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜フォロー文面（見本）",
+        "description": "個別文面確認・送信なし／説明のみ",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/esthe.html?view=templates",
+        "kind": "description"
+      },
+      {
+        "label": "模擬｜スタッフ・メニュー管理",
+        "description": "メニュー・スタッフ・設備の確認／閲覧・説明",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/esthe.html?view=staff",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜店舗設定・営業時間",
+        "description": "店舗基本情報・曜日別営業時間の確認／閲覧・説明",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/esthe.html?view=settings",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜店舗iPad相当（模擬）",
+        "description": "今日の予約・施術進捗／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/esthe.html?view=ipad",
+        "kind": "role"
+      },
+      {
+        "label": "模擬｜スタッフ施術相当（模擬）",
+        "description": "本日の担当・施術状況／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/esthe.html?view=staffrole",
+        "kind": "role"
+      },
+      {
+        "label": "模擬｜お客様用 予約・事前カウンセリング（模擬）",
+        "description": "メニュー・日時・確認／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/esthe.html?view=customer",
+        "kind": "role"
+      },
+      {
+        "label": "模擬｜お客様用 予約確認・再予約（模擬）",
+        "description": "予約・来店履歴・変更／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/esthe.html?view=member",
+        "kind": "role"
+      },
+      {
+        "label": "模擬｜SYSTEM CHECK（模擬環境）",
+        "description": "通信遮断・体験範囲／説明のみ",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/esthe.html?view=system",
+        "kind": "description"
+      },
+      {
+        "label": "模擬｜操作ガイド",
+        "description": "体験の進め方／閲覧・説明",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/esthe.html?view=guide",
+        "kind": "business"
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-esthe-relax-line-liff/demo-guide.html",
@@ -246,7 +548,8 @@ window.DPROProductGuide = {
         "originalLabel": "Detailed Manual PDF｜詳細版"
       }
     ],
-    "checkStatus": "既存のSYSTEM CHECKソースを確認済み。営業前準備・認証・実APIなどを含む管理用画面のため、一般の公開体験入口には追加していません。"
+    "checkStatus": "既存のSYSTEM CHECKソースを確認済み。営業前準備・認証・実APIなどを含む管理用画面のため、一般の公開体験入口には追加していません。",
+    "modeNote": " 追加の「模擬」カードは独立した簡略体験です。模擬コード1234。既存の管理DEMO・認証とは別です。"
   },
   "SEITAI": {
     "name": "整体・整骨院",
@@ -295,6 +598,96 @@ window.DPROProductGuide = {
         "description": "履歴・回数券・次回来院",
         "url": "https://dpromstk2000-lab.github.io/dpro-seitai-line/member.html",
         "kind": "role"
+      },
+      {
+        "label": "模擬｜オーナー管理",
+        "description": "本日の予約・対応状況／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/seitai.html?view=dashboard",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜予約カレンダー",
+        "description": "日・週・月の予約を確認／閲覧・画面切替（予約操作は別画面）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/seitai.html?view=calendar",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜予約・来院管理",
+        "description": "来院・施術・完了／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/seitai.html?view=reservations",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜電話・店頭予約",
+        "description": "予約登録・日程変更／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/seitai.html?view=booking",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜患者履歴",
+        "description": "来院・予約・次回来院目安／閲覧・説明",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/seitai.html?view=customers",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜回数券注意・残回数",
+        "description": "回数券残数の確認（閲覧）／閲覧・説明",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/seitai.html?view=tickets",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜再来院フォロー",
+        "description": "期限・対応済み／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/seitai.html?view=followups",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜スタッフ・メニュー管理",
+        "description": "担当者・施術メニュー／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/seitai.html?view=staff",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜店舗設定・営業日",
+        "description": "基本情報・営業時間／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/seitai.html?view=settings",
+        "kind": "business"
+      },
+      {
+        "label": "模擬｜受付iPad相当（模擬）",
+        "description": "来院受付・優先リスト／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/seitai.html?view=ipad",
+        "kind": "role"
+      },
+      {
+        "label": "模擬｜スタッフスマホ相当（模擬）",
+        "description": "担当患者・施術開始・完了／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/seitai.html?view=staffrole",
+        "kind": "role"
+      },
+      {
+        "label": "模擬｜患者用 来院予約（模擬）",
+        "description": "メニュー・日時・30分枠／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/seitai.html?view=customer",
+        "kind": "role"
+      },
+      {
+        "label": "模擬｜患者用 会員ホーム（模擬）",
+        "description": "予約・履歴・回数券／模擬操作",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/seitai.html?view=member",
+        "kind": "role"
+      },
+      {
+        "label": "模擬｜SYSTEM CHECK（模擬環境）",
+        "description": "通信遮断・体験範囲／説明のみ",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/seitai.html?view=system",
+        "kind": "description"
+      },
+      {
+        "label": "模擬｜操作ガイド",
+        "description": "体験の進め方／閲覧・説明",
+        "url": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/r9-sample/seitai.html?view=guide",
+        "kind": "business"
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-seitai-line/demo-guide.html",
@@ -336,7 +729,8 @@ window.DPROProductGuide = {
       }
     ],
     "checkStatus": "既存のSYSTEM CHECKソースを確認済み。営業前準備・認証・実APIなどを含む管理用画面のため、一般の公開体験入口には追加していません。",
-    "guideStatus": "既存の公開案内を維持します。公開用管理コードは未確認のため推測して表示しません。"
+    "guideStatus": "既存の公開案内を維持します。公開用管理コードは未確認のため推測して表示しません。",
+    "modeNote": " 追加の「模擬」カードは独立した簡略体験です。模擬コード1234。既存の管理DEMO・認証とは別です。"
   },
   "DENTAL": {
     "name": "歯科",
