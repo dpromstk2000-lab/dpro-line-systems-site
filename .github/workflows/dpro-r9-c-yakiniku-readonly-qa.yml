@@ -1,0 +1,147 @@
+name: DPRO R9-C YAKINIKU live read-only candidate QA
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install QA tools
+        run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Prepare candidate and run allowlisted GET QA (no deploy)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/dpro-r9c-yakiniku"
+          cd "$RUNNER_TEMP/dpro-r9c-yakiniku"
+          git clone --no-local --no-tags --depth 1 "$GITHUB_WORKSPACE" site
+          git -c credential.helper= clone --depth 1 --branch main --no-tags https://github.com/dpromstk2000-lab/dpro-yakiniku-line-liff.git dpro-yakiniku-line-liff
+          mkdir -p r9c-yakiniku-result
+          cat > build.py <<'R9C_YK_BUILD'
+          import pathlib as P,json,hashlib,subprocess,re,html,difflib
+          R=P.Path.cwd(); S=R/'site'; Y=R/'dpro-yakiniku-line-liff'; O=R/'r9c-yakiniku-result';O.mkdir(exist_ok=True)
+          BASE='https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/owner.html?demo=1'
+          ROWS=[('dashboard','','営業ダッシュボード','本日の営業状況・予約・順番'),('reservations','','予約・カレンダー','日・週・月の予約件数・予約一覧'),('queue','','順番受付','待ち状況・取消履歴の閲覧'),('tables','','テーブル・卓回転','空席・使用中・会計・清掃状況'),('customers','','顧客検索画面','検索画面の確認。実在情報は入力しない'),('analytics','','営業分析','予約・待ち時間・卓回転の集計'),('settings','shop','店舗基本情報','店舗情報の閲覧'),('settings','operation','予約・順番設定','受付条件・営業運用設定の閲覧'),('settings','hours','営業時間','営業時間帯の閲覧'),('settings','tables','テーブル設定','席種・人数・連結設定の閲覧'),('settings','courses','コース・料金設定','登録済みコースの閲覧'),('settings','staff','スタッフ設定','スタッフ設定画面の閲覧'),('settings','special','臨時営業・休業','特別営業日の閲覧')]
+          def blob(s):
+           b=s.encode();return hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()
+          def read(p,sha):
+           s=p.read_bytes().decode();assert blob(s)==sha,(str(p),blob(s),sha);return s
+          def one(s,a,b):
+           assert s.count(a)==1, 'nonunique anchor '+a[:60];return s.replace(a,b,1)
+          def write(p,old,new,rel,name):
+           p.write_bytes(new.encode());(O/'candidate').mkdir(exist_ok=True);(O/'patches').mkdir(exist_ok=True);(O/'candidate'/name).write_bytes(new.encode());(O/'patches'/(name+'.diff')).write_text(''.join(difflib.unified_diff(old.splitlines(True),new.splitlines(True),fromfile='a/'+rel,tofile='b/'+rel)),encoding='utf-8')
+          old=read(Y/'owner.html','f4de02433759cecfa192d9400202748a12cb249d');read(Y/'common.js','bae1d650002b529cfc15a44500c095684dcd73fb');read(Y/'config.js','8d855d837f7d162ab2216ae92a75ed347aa0e29a');read(Y/'owner-brushup.js','48116b445e1dc5772d8809462dd3f1ea565eb164');page=read(S/'systems/yakiniku.html','8c640fd5d6a552d31669a2165a89b384e0cac9ab')
+          for t,s,_,_ in ROWS:
+           assert f'data-tab="{t}"' in old and f'id="tab-{t}"' in old
+           if s:assert f'data-settings="{s}"' in old and f'id="settings-{s}"' in old
+          # Apply once after the existing authenticated dashboard succeeds. Never apply in non-demo or another shop. Keep manual reconnect and logout behavior.
+          js='''\n// R9-C: allowlisted, read-only public DEMO navigation; no auth changes.\nconst r9cTabs=['dashboard','reservations','queue','tables','customers','analytics','settings'];\nconst r9cSettings=['shop','operation','hours','tables','courses','staff','special'];\nlet r9cPending=true;\nfunction r9cApply(){\n if(!r9cPending||!connected||!YK.demoView||YK.shopCode!=='dpro_yakiniku_demo'||YK.C.shopCode!=='dpro_yakiniku_demo')return;\n r9cPending=false;const q=new URLSearchParams(location.search);\n const v=q.get('view'),s=q.get('section');\n if(!v||q.getAll('view').length!==1||!r9cTabs.includes(v))return;\n if(s!==null&&(v!=='settings'||q.getAll('section').length!==1||!r9cSettings.includes(s)))return;\n const tab=YK.queryAll('.yk-side [data-tab]').find(b=>b.dataset.tab===v);if(!tab)return;tab.click();\n if(s!==null){const sub=YK.queryAll('.settings-link').find(b=>b.dataset.settings===s);if(sub)sub.click();}\n}\n'''
+          new=one(old,'YK.ensureAdminInput($("adminCode"));',js+'YK.ensureAdminInput($("adminCode"));')
+          new=one(new,'renderDashboard();if(showToast)','renderDashboard();r9cApply();if(showToast)')
+          new=one(new,'$("clearBtn").onclick=()=>{ykDashSeq++;','$("clearBtn").onclick=()=>{r9cPending=true;ykDashSeq++;')
+          # Existing auto-connect in demo is maintained; invalid routes fall back to existing dashboard. New routes do not add API calls other than existing tab callbacks.
+          css='<style id="r9c-yakiniku-business-style">.r9c-yk-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem;margin:1rem 0}.r9c-yk-card{display:flex;flex-direction:column;gap:.4rem;padding:.85rem;border:1px solid #d5e8db;border-radius:.8rem;min-height:76px;background:#fff;color:#16392b;text-decoration:none;overflow-wrap:anywhere}.r9c-yk-card small{color:#395a4d;font-size:.82rem;line-height:1.5}.r9c-yk-card:hover,.r9c-yk-card:focus-visible{outline:3px solid #75e8b4;outline-offset:2px;color:#16392b}@media(max-width:1000px){.r9c-yk-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:680px){.r9c-yk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:390px){.r9c-yk-grid{grid-template-columns:1fr}}</style>'
+          cards=[dict(label=l,description=d+'（閲覧専用）',url=BASE+'&view='+t+('&section='+s if s else ''),kind='business') for t,s,l,d in ROWS]
+          entry='<p class="yk-role-note">管理コード1234の公開DEMO（閲覧専用）です。認証済み管理画面の指定業務を開きます。登録・保存・LINE通知・初期化は行いません。</p><div class="r9c-yk-grid">'+''.join(f'<a class="r9c-yk-card" href="{html.escape(c["url"],quote=True)}" target="_blank" rel="noopener"><strong>{html.escape(c["label"])}</strong><small>{html.escape(c["description"])}</small></a>' for c in cards)+'</div><h4>役割別の既存体験入口</h4>'
+          prod=one(page,'<div class="yk-role-grid">',entry+'<div class="yk-role-grid">');prod=one(prod,'</head>',css+'</head>')
+          write(Y/'owner.html',old,new,'owner.html','owner.html');write(S/'systems/yakiniku.html',page,prod,'systems/yakiniku.html','yakiniku.html')
+          for i,script in enumerate(re.findall(r'<script\b[^>]*>(.*?)</script>',new,re.S|re.I)):
+           if script.strip():
+            p=O/'syntax.js';p.write_text(script);subprocess.run(['node','--check',str(p)],check=True);p.unlink()
+          g=(S/'product-guide-data.js').read_text();rec=json.loads(g[g.index('{'):g.rfind('}')+1])['YAKINIKU'];fields={'cards':cards+rec['cards'],'authNote':'公開DEMOの管理コード1234で接続後、指定業務画面を開きます。既存の役割別入口は各画面の認証案内をご確認ください。','modeNote':'閲覧・プレビュー専用。登録・変更・取消・通知・初期化は行いません。'}
+          meta={'code':'YAKINIKU','system_repo':'dpro-yakiniku-line-liff','product_path':'systems/yakiniku.html','source_commit':subprocess.check_output(['git','-C',str(Y),'rev-parse','HEAD'],text=True).strip(),'site_commit':subprocess.check_output(['git','-C',str(S),'rev-parse','HEAD'],text=True).strip(),'old_product_blob':blob(page),'new_product_blob':blob(prod),'old_demo_blob':blob(old),'new_demo_blob':blob(new),'proposed_data_patch':{'expected_old':{k:rec.get(k) for k in fields},'new':fields},'qa_status':'PENDING','deploy_order':'owner.html first; central page and data after public QA and central approval'}
+          (O/'LINK_INTEGRATION_YAKINIKU.json').write_text(json.dumps(meta,ensure_ascii=False,indent=2));(O/'routes.json').write_text(json.dumps(ROWS,ensure_ascii=False));print('YAKINIKU 13 route candidates; source hash and JS syntax passed; no deploy')
+          R9C_YK_BUILD
+          cat > qa.py <<'R9C_YK_QA'
+          import pathlib as P,json,urllib.parse as U,mimetypes,csv,sys
+          from playwright.sync_api import sync_playwright
+          R=P.Path.cwd();O=R/'r9c-yakiniku-result';Y=R/'dpro-yakiniku-line-liff';S=R/'site';ROWS=json.loads((O/'routes.json').read_text());M=json.loads((O/'LINK_INTEGRATION_YAKINIKU.json').read_text());HOST='dpromstk2000-lab.github.io';API='cbknucemarcpbscirzyv.supabase.co';PREFIX='/functions/v1/yakiniku-product-ready';DEMO=f'https://{HOST}/dpro-yakiniku-line-liff/owner.html?demo=1';PRODUCT=f'https://{HOST}/dpro-line-systems-site/systems/yakiniku.html';SAFE={'/api/admin/dashboard','/api/admin/reservations','/api/admin/wait','/api/admin/settings','/api/admin/analytics'};tests=[];net=[];blocked=[]
+          def check(name,f):
+           try:f();tests.append(dict(code='YAKINIKU',test=name,status='PASS',environment='candidate static source + live allowlisted GET only',notes='No record contents stored'));print(name,'PASS',flush=True)
+           except Exception as e:tests.append(dict(code='YAKINIKU',test=name,status='FAIL',environment='candidate static source + live allowlisted GET only',notes=type(e).__name__));print(name,'FAIL',type(e).__name__,flush=True)
+          def intercept(route):
+           req=route.request;u=U.urlsplit(req.url)
+           if u.scheme=='https' and u.netloc==API and u.path.startswith(PREFIX):
+            p=u.path[len(PREFIX):];q=U.parse_qs(u.query,keep_blank_values=True)
+            if p in SAFE and req.method in ('GET','OPTIONS') and q.get('shop_code')==['dpro_yakiniku_demo'] and not(set(q)&{'admin_code','admin_key','line_user_id'}):
+             # Continue only audited read routes, never follow redirects to other endpoints.
+             try:
+              response=route.fetch(max_redirects=0,timeout=30000);net.append({'method':req.method,'path':p,'status':response.status});
+              if 300<=response.status<400:route.abort();return
+              route.fulfill(response=response)
+             except Exception:net.append({'method':req.method,'path':p,'status':'network_error'});route.abort()
+             return
+            blocked.append({'method':req.method,'path':p});route.abort();return
+           if req.method not in ('GET','HEAD') or u.scheme!='https' or u.netloc!=HOST:route.abort();return
+           parts=U.unquote(u.path).lstrip('/').split('/',1);roots={'dpro-yakiniku-line-liff':Y,'dpro-line-systems-site':S};root=roots.get(parts[0]);
+           if not root:route.abort();return
+           root=root.resolve();p=(root/(parts[1] if len(parts)>1 and parts[1] else 'index.html')).resolve()
+           if not p.is_relative_to(root) or not p.is_file() or '.git' in p.parts:route.fulfill(status=404,body='Not found');return
+           mime=mimetypes.guess_type(str(p))[0] or 'application/octet-stream';route.fulfill(status=200,content_type=mime+('; charset=utf-8' if mime.startswith('text/') or p.suffix=='.js' else ''),path=str(p))
+          def view(p,t,s=''):
+           p.locator('#ownerArea').wait_for(state='visible',timeout=45000);p.locator('#tab-'+t+'.active').wait_for(state='visible',timeout=15000);assert p.locator('.yk-side [data-tab="'+t+'"].active').count()==1
+           if s:p.locator('#settings-'+s+'.active').wait_for(state='visible',timeout=15000)
+           if t=='reservations':p.locator('#ykCalStatus').wait_for(state='visible');p.wait_for_function("document.getElementById('ykCalStatus').textContent.includes('取得時刻')",timeout=45000)
+           if t=='analytics':p.locator('#analyticsSummary .analytics-card').first.wait_for(state='visible',timeout=45000)
+           if t=='settings':p.wait_for_function("settingsData!==null",timeout=45000)
+           if t=='queue':assert p.locator('#ownerQueue').is_visible()
+           if t=='tables':assert p.locator('#ownerTables').is_visible()
+           if t=='customers':assert p.locator('#customerSearchBtn').is_visible() # no actual customer search / no PII input
+          with sync_playwright() as pw:
+           b=pw.chromium.launch(headless=True,args=['--no-sandbox']);ctx=b.new_context(service_workers='block',viewport={'width':1440,'height':900});ctx.route('**/*',intercept);p=ctx.new_page();p.goto(PRODUCT,wait_until='domcontentloaded');cards=p.locator('.r9c-yk-card')
+           check('13 unique business cards',lambda: (_ for _ in ()).throw(AssertionError()) if cards.count()!=13 or len(set(cards.evaluate_all('(els)=>els.map(e=>e.href)')))!=13 else None)
+           for t,s,l,d in ROWS:
+            def run(t=t,s=s,l=l):
+             a=cards.filter(has=p.get_by_text(l,exact=True));assert a.count()==1;assert a.get_attribute('href')==DEMO+'&view='+t+('&section='+s if s else '')
+             with p.expect_popup(timeout=5000) as pop:a.click(timeout=5000)
+             w=pop.value
+             try:w.wait_for_load_state('domcontentloaded');view(w,t,s)
+             finally:w.close()
+            check('card → authenticated GET → '+t+('/'+s if s else ''),run)
+           for suffix in ['&view=nonexistent','&view=__proto__','&view=settings&section=nonexistent','&view=queue&view=settings']:
+            def invalid(suffix=suffix):
+             w=ctx.new_page()
+             try:w.goto(DEMO+suffix,wait_until='domcontentloaded');view(w,'dashboard')
+             finally:w.close()
+            check('invalid route '+suffix,invalid)
+           def restore():
+            w=ctx.new_page()
+            try:
+             w.goto(DEMO+'&view=queue',wait_until='domcontentloaded');view(w,'queue');w.locator('#ykBack').click();view(w,'dashboard');w.reload(wait_until='domcontentloaded');view(w,'queue');w.locator('#clearBtn').click();assert not w.locator('#ownerArea').is_visible();w.locator('#connectBtn').click();view(w,'queue')
+            finally:w.close()
+           check('back/reload/logout/reconnect',restore)
+           for width in (1440,768,390,320):
+            def responsive(width=width):
+             p.set_viewport_size({'width':width,'height':900});assert cards.evaluate_all('(els)=>els.every(e=>{const r=e.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&r.width>0})');cards.first.focus();assert cards.first.evaluate('(e)=>e===document.activeElement')
+            check(f'card layout and keyboard {width}px',responsive)
+           def auth_negative():
+            # Explicit GET only; no session issuance. Do not print bodies or headers.
+            url='https://'+API+PREFIX+'/api/admin/dashboard?shop_code=dpro_yakiniku_demo';resp=ctx.request.get(url,headers={'x-admin-code':'9999','Origin':'https://'+HOST},max_redirects=0,timeout=30000);net.append({'method':'GET','path':'/api/admin/dashboard (negative code)','status':resp.status});assert resp.status in (401,403)
+           check('wrong admin code rejected by live gateway',auth_negative)
+           check('no unexpected API method or path allowed',lambda: (_ for _ in ()).throw(AssertionError()) if any(x['method'] not in ('GET','OPTIONS') for x in net) or blocked else None)
+           ctx.close();b.close()
+          with (O/'QA_YAKINIKU.csv').open('w',encoding='utf-8-sig',newline='') as f:w=csv.DictWriter(f,fieldnames=list(tests[0]));w.writeheader();w.writerows(tests)
+          (O/'api-status-only.json').write_text(json.dumps({'requests':net,'blocked':blocked},ensure_ascii=False,indent=2));M['qa_status']='CANDIDATE_LIVE_GET_PASS_PUBLIC_DEPLOY_PENDING' if all(t['status']=='PASS' for t in tests) else 'FAIL_OR_UNVERIFIED';(O/'LINK_INTEGRATION_YAKINIKU.json').write_text(json.dumps(M,ensure_ascii=False,indent=2));n=sum(t['status']=='PASS' for t in tests);print(f'YAKINIKU QA {n}/{len(tests)} PASS; NO DEPLOY. GAKUDO HOLD: auth RPC writes staff and audit metadata, shared DEMO business write guard not established.');sys.exit(0 if n==len(tests) else 1)
+          R9C_YK_QA
+          python build.py | tee r9c-yakiniku-result/build.log
+          python qa.py | tee r9c-yakiniku-result/qa.log
+      - name: Save candidate and QA evidence (no response data)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dpro-r9-c-yakiniku-live-readonly-qa
+          path: ${{ runner.temp }}/dpro-r9c-yakiniku/r9c-yakiniku-result/
+          if-no-files-found: error
