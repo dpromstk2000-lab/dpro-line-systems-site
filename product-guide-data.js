@@ -7006,26 +7006,44 @@ window.DPROProductGuide = {
     "pin": "",
     "cards": [
       {
-        "label": "WEB相談受付",
-        "description": "症状・場所・相談フォーム",
+        "label": "案件ボード（管理画面内）",
+        "description": "案件・状態・担当・次回表示。同じ画面内の指定位置へ",
+        "url": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/owner.html?demo=1&view=cases",
+        "kind": "business"
+      },
+      {
+        "label": "現場カルテ（管理画面内）",
+        "description": "Evidence Chain・Next Action・状態変更。同じ画面内の指定位置へ",
+        "url": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/owner.html?demo=1&view=detail",
+        "kind": "business"
+      },
+      {
+        "label": "報告承認（管理画面内）",
+        "description": "確認待ち報告の模擬承認。同じ画面内の指定位置へ",
+        "url": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/owner.html?demo=1&view=reports",
+        "kind": "business"
+      },
+      {
+        "label": "WEB相談受付（模擬）",
+        "description": "相談フォームと受付完了表示。実送信・案件登録なし",
         "url": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/inquiry.html?demo=1",
         "kind": "role"
       },
       {
         "label": "お客様マイページ",
-        "description": "本人案件・相談履歴・次回予定",
+        "description": "架空案件・相談メモ・次回予定・Evidence",
         "url": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/customer.html?demo=1",
         "kind": "role"
       },
       {
         "label": "現場スタッフ",
-        "description": "担当案件・現調・施工・安全確認",
+        "description": "担当案件・所見メモ・下書き・薬剤・安全確認・報告作成（模擬）",
         "url": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/staff.html?demo=1",
         "kind": "role"
       },
       {
-        "label": "現場iPad",
-        "description": "物件・区画・トラップ地点",
+        "label": "現場iPad（閲覧・説明）",
+        "description": "物件・区画・トラップ捕獲数。図面PIN編集は説明のみ",
         "url": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/owner-ipad.html?demo=1",
         "kind": "role"
       }
@@ -7034,7 +7052,7 @@ window.DPROProductGuide = {
     "preparing": false,
     "authLabel": "DEMOモード：登録・コード不要",
     "authNote": "demo=1 の架空データモードを使用します。本番ログインへ切り替えないでください。",
-    "modeNote": "ブラウザ内の架空データDEMO（DEMO時のAPI通信ブロックをソースで確認）",
+    "modeNote": "ブラウザ内の架空データDEMO（DEMO時のAPI通信ブロックをソースで確認）。管理3カードは同じ画面内の位置移動。図面PIN編集は説明のみ。",
     "support": [
       {
         "label": "操作ガイド",
