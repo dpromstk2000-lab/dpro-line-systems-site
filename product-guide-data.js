@@ -6823,17 +6823,90 @@ window.DPROProductGuide = {
     "flyer": "flyer-salesnavi.html",
     "official": "https://dpro-shop.com/systems/salesnavi",
     "primary": {
-      "url": "https://dpro-salesnavi-demo.pages.dev/demo-guide.html",
-      "label": "公開DEMO・体験案内を開く",
-      "owner": false
+      "url": "https://dpro-salesnavi-demo.pages.dev/?r9=owner-dashboard",
+      "label": "管理DEMOを開く",
+      "owner": true
     },
     "pin": "",
-    "cards": [],
-    "guide": "",
+    "cards": [
+      {
+        "label": "管理ホーム",
+        "description": "会社・営業状況の概要",
+        "url": "https://dpro-salesnavi-demo.pages.dev/?r9=owner-dashboard",
+        "kind": "business"
+      },
+      {
+        "label": "会社・拠点",
+        "description": "会社情報・拠点設定",
+        "url": "https://dpro-salesnavi-demo.pages.dev/?r9=owner-company",
+        "kind": "business"
+      },
+      {
+        "label": "商品・検索設定",
+        "description": "商品マスター・検索条件",
+        "url": "https://dpro-salesnavi-demo.pages.dev/?r9=owner-products",
+        "kind": "business"
+      },
+      {
+        "label": "結果・ステージ・再訪設定",
+        "description": "営業結果・段階・フォロールール",
+        "url": "https://dpro-salesnavi-demo.pages.dev/?r9=owner-sales",
+        "kind": "business"
+      },
+      {
+        "label": "スタッフ・権限",
+        "description": "担当者と役割設定（閲覧確認）",
+        "url": "https://dpro-salesnavi-demo.pages.dev/?r9=owner-users",
+        "kind": "business"
+      },
+      {
+        "label": "ルート・機能設定",
+        "description": "移動条件・機能設定（Google実通信は停止中）",
+        "url": "https://dpro-salesnavi-demo.pages.dev/?r9=owner-route",
+        "kind": "business"
+      },
+      {
+        "label": "分析・CSV",
+        "description": "営業分析・CSV画面（機能有効時）",
+        "url": "https://dpro-salesnavi-demo.pages.dev/?r9=owner-analytics",
+        "kind": "business"
+      },
+      {
+        "label": "スマホ営業ホーム",
+        "description": "本日の営業・再訪状況",
+        "url": "https://dpro-salesnavi-demo.pages.dev/?r9=staff-home",
+        "kind": "business"
+      },
+      {
+        "label": "営業先一覧・検索",
+        "description": "登録済み架空営業先の検索（Google実検索停止中）",
+        "url": "https://dpro-salesnavi-demo.pages.dev/?r9=staff-prospects",
+        "kind": "business"
+      },
+      {
+        "label": "今日の営業・訪問ルート",
+        "description": "今日の営業先・手動訪問順・営業結果の閲覧（自動計算停止中）",
+        "url": "https://dpro-salesnavi-demo.pages.dev/?r9=staff-queue",
+        "kind": "business"
+      },
+      {
+        "label": "再訪・フォロー",
+        "description": "予定・期限超過の確認",
+        "url": "https://dpro-salesnavi-demo.pages.dev/?r9=staff-followups",
+        "kind": "business"
+      },
+      {
+        "label": "営業履歴",
+        "description": "営業結果・次回予定の確認",
+        "url": "https://dpro-salesnavi-demo.pages.dev/?r9=staff-history",
+        "kind": "business"
+      }
+    ],
+    "guide": "https://dpro-salesnavi-demo.pages.dev/demo-guide.html",
     "preparing": false,
-    "authNote": "既存の公開DEMO入口を維持しています。接続先・管理者の直接入口・公開用認証は未確認です。本番の認証情報は入力しないでください。",
-    "authLabel": "ログイン案内：確認中",
-    "modeNote": "公開先の取得ができなかったため、実際の操作・資料の接続は未確認です。",
+    "authNote": "既存のDEMO専用管理者／スタッフ認証を使用します。画面のDEMO入力ボタンからログインしてください。架空営業先・訪問順・営業記録の閲覧体験です。Google実検索・自動ルート計算・共有初期化・スタッフ認証変更は停止中。実情報入力・実連絡は禁止。",
+    "authLabel": "既存DEMO専用ログイン（管理者／スタッフ）",
+    "modeNote": "共有架空DEMO・閲覧体験。業務更新・Google実通信・LINE送信・共有初期化は禁止。管理画面は別タブで表示。",
     "support": [
       {
         "url": "https://dpro-salesnavi-demo.pages.dev/demo-guide#guideCenter",
