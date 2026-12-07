@@ -5901,27 +5901,81 @@ window.DPROProductGuide = {
     "pin": "1234",
     "cards": [
       {
+        "label": "今日やること",
+        "description": "本日の受付・入庫・整備の状況",
+        "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1&r9=today",
+        "kind": "business"
+      },
+      {
+        "label": "相談一覧",
+        "description": "受付・相談内容の確認",
+        "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1&r9=inquiries",
+        "kind": "business"
+      },
+      {
+        "label": "入庫予定・カレンダー",
+        "description": "予約・入庫予定・整備進捗の確認",
+        "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1&r9=reservations",
+        "kind": "business"
+      },
+      {
+        "label": "営業候補",
+        "description": "営業候補・次回案内の確認",
+        "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1&r9=opportunities",
+        "kind": "business"
+      },
+      {
+        "label": "チャット候補",
+        "description": "車検・オイル交換・見積のフォロー候補（送信なし）",
+        "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1&r9=followups",
+        "kind": "business"
+      },
+      {
+        "label": "オーナー確認",
+        "description": "完了売上・月次集計の確認",
+        "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1&r9=ownerSales",
+        "kind": "business"
+      },
+      {
+        "label": "顧客・車両",
+        "description": "顧客・車両の台帳",
+        "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1&r9=customers",
+        "kind": "business"
+      },
+      {
+        "label": "店舗設定",
+        "description": "店舗・営業日・臨時休業の閲覧",
+        "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1&r9=settings",
+        "kind": "business"
+      },
+      {
+        "label": "HP・予約設定",
+        "description": "公開サービス・お知らせ・受付設定の閲覧",
+        "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1&r9=website",
+        "kind": "business"
+      },
+      {
         "label": "お客様受付・車両情報",
-        "description": "受付相談・希望内容",
+        "description": "既存受付画面・架空情報のみ。実予約・実送信なし",
         "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/index-product-demo.html",
         "kind": "role"
       },
       {
         "label": "マイカーページ",
-        "description": "見積確認・承認・整備履歴",
+        "description": "既存マイカーページ・表示例。見積の実承認や本番履歴ではない",
         "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/member.html?demo=1",
         "kind": "role"
       },
       {
         "label": "受付iPad",
-        "description": "整備進捗・現場対応",
+        "description": "既存受付iPad・整備進捗の閲覧用DEMO",
         "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/owner-ipad.html?embed_demo=1",
         "kind": "role"
       }
     ],
     "guide": "https://dpromstk2000-lab.github.io/line-shaken-liff/demo-guide.html",
     "preparing": false,
-    "authNote": "製品紹介用の画面です。管理系は更新を抑止する体験モードです。",
+    "authNote": "閲覧専用の公開DEMOは自動開始します。架空データで、実際の予約・設定変更・LINE送信は行いません。各カードは別タブで開きます。",
     "support": [
       {
         "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1#dpro-tutorial-guide-center-entry",
