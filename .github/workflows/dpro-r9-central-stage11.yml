@@ -1,0 +1,73 @@
+name: DPRO R9 Central Stage 11 - KSH public post-QA and ALL58 read-only regression
+'on':
+  workflow_dispatch: null
+permissions:
+  contents: read
+concurrency:
+  group: dpro-r9-stage11-readonly
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+        persist-credentials: false
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+    - name: Public read-only regression, no business requests
+      shell: bash
+      run: |
+        set -euo pipefail
+        mkdir -p /tmp/r9-stage11-evidence /tmp/r9-stage11-browser
+        git merge-base --is-ancestor 8bd62b2a2626bbbe5467c9f47234d2d76c564369 HEAD
+        for file in product-guide-data.js product-guide.html systems/car-service.html; do test -f "$file"; done
+        cat > /tmp/r9-stage11-browser/qa.cjs <<'JS'
+        const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),cp=require('node:child_process'),assert=require('node:assert/strict');
+        const {chromium,request}=require('playwright');
+        const ROOT=process.cwd(),BASE='https://dpromstk2000-lab.github.io/dpro-line-systems-site/',OUT='/tmp/r9-stage11-evidence';
+        fs.mkdirSync(OUT,{recursive:true});
+        const report={commit:cp.execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),checkedAt:new Date().toISOString(),scope:'Public catalog and document regression; external DEMO links inspected/intercepted only, no external auth or business requests',tests:[],holds:['CAREPLAN','CLINIC_SHUTTLE','GAKUDO','YAKINIKU','SALESNAVI','GREEN','DENTAL','KSH commercial'],pass:false};
+        const save=()=>fs.writeFileSync(OUT+'/STAGE11_QA.json',JSON.stringify(report,null,2));
+        async function check(group,name,fn){const t={group,name,pass:false};report.tests.push(t);try{await fn();t.pass=true;console.log('PASS',group,name)}catch(e){t.error=String(e.message).slice(0,800);console.error('FAIL',group,name,t.error)}finally{save()}}
+        function parse(s){return JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1))}
+        const current=parse(fs.readFileSync('product-guide-data.js','utf8')),baseline=parse(cp.execFileSync('git',['show','0cf7a54f31b390877f2653b36e0e434e630a35cf:product-guide-data.js'],{encoding:'utf8',maxBuffer:8e6}));
+        const u=v=>new URL(v,BASE).href;
+        const local=v=>u(v).startsWith(BASE);
+        const canon=v=>{const x=new URL(u(v));assert.equal(x.protocol,'https:');assert.ok(!x.username&&!x.password);return x};
+        function rel(v){const x=canon(v);assert.ok(x.href.startsWith(BASE));return decodeURIComponent(x.pathname.slice(new URL(BASE).pathname.length));}
+        const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
+        const catalogKeys=['name','category','tagline','summary','features','detail','lp','flyer','official','preparing'];
+        async function exact(api,v){const x=canon(v);x.hash='';const r=await api.get(x.href,{timeout:25000,maxRedirects:0});assert.equal(r.status(),200,x.href);const body=await r.body();assert.ok(body.length>300,x.href);if(local(v)){const f=rel(v);assert.ok(fs.existsSync(f),f);assert.equal(sha(body),sha(fs.readFileSync(f)),f+' differs from checkout');}else{assert.match(r.headers()['content-type']||'',/text\/html|application\/pdf/i);}}
+        async function safeContext(browser,w){const ctx=await browser.newContext({viewport:{width:w,height:900},serviceWorkers:'block',permissions:[]});await ctx.route('**/*',r=>{const q=r.request();if(q.method()!=='GET'||!q.url().startsWith(BASE))return r.abort();return r.continue()});return ctx;}
+        async function portal(browser,code,item,w){const ctx=await safeContext(browser,w);try{const p=await ctx.newPage();const resp=await p.goto(BASE+'product-guide.html?code='+encodeURIComponent(code)+'&view=demo',{waitUntil:'domcontentloaded',timeout:30000});assert.equal(resp.status(),200);await p.locator('#experience').waitFor({timeout:15000});assert.equal(await p.locator('#title').innerText(),item.name);const links=await p.locator('#experience a.task').evaluateAll(els=>els.map(e=>({url:e.href,target:e.target,label:e.querySelector('strong')?.textContent})));assert.equal(links.length,(item.cards||[]).length);for(const c of item.cards||[])assert.ok(links.some(a=>a.url===u(c.url)&&a.label===c.label&&a.target==='_blank'),c.label);const prim=p.locator('#experience .management a');assert.equal(await prim.evaluate(e=>e.href),u(item.primary.url));assert.equal(await prim.getAttribute('target'),'_blank');const bottom=await p.locator('.demo-bottom a').evaluateAll(es=>es.map(e=>e.href));assert.ok(bottom.includes(u(item.detail))&&bottom.includes(u(item.official)));assert.ok(await p.locator('#operation-guide').isVisible());assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow');if(item.pin)assert.ok((await p.locator('.management .code').innerText()).includes(item.pin));if(code==='KSH')await p.screenshot({path:OUT+'/KSH-'+w+'-portal.png'});}finally{await ctx.close();}}
+        async function listing(browser,w,demo){const ctx=await safeContext(browser,w);try{const p=await ctx.newPage();const r=await p.goto(BASE+'systems.html'+(demo?'?view=demo':'')+'#browse',{waitUntil:'domcontentloaded',timeout:30000});assert.equal(r.status(),200);await p.locator('[data-p36-system-card]').first().waitFor({timeout:15000});const all=await p.locator('a').evaluateAll(es=>es.map(e=>e.href));for(const [code,item] of Object.entries(current)){assert.ok(all.includes(u('product-guide.html?code='+encodeURIComponent(code)+'&view=demo')),code+' green entry');assert.ok(all.includes(u(item.detail))||all.includes(u('product-guide.html?code='+encodeURIComponent(code))),code+' red entry');assert.ok(all.includes(u(item.lp)),code+' LP');assert.ok(all.includes(u(item.flyer)),code+' A4');assert.ok(all.includes(u(item.official)),code+' blue entry');}assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow');await p.screenshot({path:OUT+'/listing-'+w+'-'+demo+'.png'});}finally{await ctx.close()}}
+        async function centralUI(browser,row,w,portal,live){const ctx=await browser.newContext({viewport:{width:w,height:900},serviceWorkers:'block',permissions:[]});let expectedPopup=null;const found=[];try{await ctx.route('**/*',r=>{const q=r.request(),u=new URL(q.url());if(q.method()!=='GET')return r.abort();if(expectedPopup&&u.href===expectedPopup&&q.resourceType()==='document'){found.push(u.href);return r.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>QA intercepted destination</title>'})}if(!u.href.startsWith(BASE))return r.abort();return r.continue();});const p=await ctx.newPage(),res=await p.goto(BASE+(portal?'product-guide.html?code='+row.code+'&view=demo':row.path),{waitUntil:'domcontentloaded'});assert.equal(res.status(),200);const block=p.locator(portal?'#experience':row.selector);await block.waitFor({timeout:15000});for(const c of row.cards){const a=block.locator('a').filter({hasText:c.label});const matched=await a.evaluateAll((els,u)=>els.filter(e=>e.href===u).length,c.url);assert.equal(matched,1,c.label);const link=block.locator('a[href='+JSON.stringify(c.url)+']');assert.equal(await link.count(),1,c.label);assert.ok(await link.isVisible());assert.equal(await link.getAttribute('target'),'_blank');expectedPopup=c.url;const popup=ctx.waitForEvent('page',{timeout:10000});await link.click();const next=await popup;await next.waitForLoadState('domcontentloaded');assert.equal(next.url(),c.url);await next.close();assert.equal(found.pop(),c.url);expectedPopup=null;}assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow');await block.scrollIntoViewIfNeeded();await p.screenshot({path:OUT+'/'+row.code+'-'+w+(portal?'-portal':'-detail')+'.png'});}finally{await ctx.close()}}
+        (async()=>{const api=await request.newContext();const browser=await chromium.launch();try{
+        await check('CATALOG','58 unique codes and unchanged R8 registration fields',async()=>{assert.equal(Object.keys(current).length,58);assert.deepEqual(Object.keys(current).sort(),Object.keys(baseline).sort());for(const [code,row] of Object.entries(current)){for(const k of catalogKeys)assert.deepEqual(row[k],baseline[code][k],code+' '+k);for(const v of [row.detail,row.lp,row.flyer,row.official,row.primary.url,...(row.cards||[]).map(c=>c.url)])canon(v);}});
+        for(const file of ['product-guide-data.js','product-guide.html','product-guide.js','systems.html','systems-data.js','product-v3.6.js','proposal.html'])await check('PUBLIC',file,()=>exact(api,file));
+        for(const [code,row] of Object.entries(current)){await check('R8',code+' detail/LP/A4 public static',async()=>{for(const v of new Set([row.detail,row.lp,row.flyer]))await exact(api,v);for(const v of [row.lp,row.flyer])if(local(v)&&rel(v)!==rel(row.detail)){const f=rel(v);const prior=cp.execFileSync('git',['show','0cf7a54f31b390877f2653b36e0e434e630a35cf:'+f],{maxBuffer:16e6});assert.equal(sha(prior),sha(fs.readFileSync(f)),code+' R8 document source changed '+f);}});}
+        for(const w of [1440,390])for(const demo of [false,true])await check('LIST',w+' '+(demo?'green':'red'),()=>listing(browser,w,demo));
+        for(const [code,item] of Object.entries(current))for(const w of [1440,390])await check('PORTAL',code+' '+w,()=>portal(browser,code,item,w));
+        assert.equal(current.KSH.cards.length,12);for(const w of [1440,390])for(const p of [false,true])await check('KSH',w+' '+(p?'portal':'detail')+' public intercepted clicks',()=>centralUI(browser,{code:'KSH',path:current.KSH.detail,selector:'#r9-stage10-ksh',cards:current.KSH.cards},w,p,true));
+        }finally{await browser.close();await api.dispose();report.pass=report.tests.length>0&&report.tests.every(x=>x.pass);save();console.log('STAGE11',report.tests.filter(t=>t.pass).length+'/'+report.tests.length,report.pass?'PASS':'CHECK_FAILURES');if(!report.pass)process.exitCode=1;}})().catch(e=>{console.error(e);save();process.exitCode=1});
+
+        JS
+        node --check /tmp/r9-stage11-browser/qa.cjs
+        cd /tmp/r9-stage11-browser
+        npm init -y >/dev/null
+        npm install --no-save --package-lock=false playwright@1.55.0
+        npx playwright install --with-deps chromium
+        cd "$GITHUB_WORKSPACE"
+        node /tmp/r9-stage11-browser/qa.cjs
+    - name: Preserve QA evidence
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: DPRO_R9_STAGE11_EVIDENCE
+        path: /tmp/r9-stage11-evidence/
+        if-no-files-found: warn
