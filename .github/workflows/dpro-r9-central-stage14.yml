@@ -1,0 +1,63 @@
+name: DPRO R9 Central Stage 14 - SALESNAVI post-publication QA and hold preservation
+'on':
+  workflow_dispatch: null
+permissions:
+  contents: read
+concurrency:
+  group: dpro-r9-central-stage14
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+    - name: Read-only post-publication QA; no business requests
+      shell: bash
+      run: |
+        set -euo pipefail
+        mkdir -p /tmp/r9-stage14 /tmp/r9-stage14-evidence
+        cat > /tmp/r9-stage14/qa.cjs <<'JS'
+        const fs=require('fs'),crypto=require('crypto'),assert=require('assert/strict');
+        const {chromium,request}=require('playwright');
+        const BASE='https://dpromstk2000-lab.github.io/dpro-line-systems-site/', SALES='https://dpro-salesnavi-demo.pages.dev';
+        const OUT='/tmp/r9-stage14-evidence', W='/tmp/r9-stage14';fs.mkdirSync(OUT,{recursive:true});
+        const raw=fs.readFileSync('product-guide-data.js','utf8');const current=JSON.parse(raw.slice(raw.indexOf('{'),raw.lastIndexOf('}')+1));
+        const report={sha:process.env.GITHUB_SHA,tests:[],pass:false};
+        const save=()=>fs.writeFileSync(OUT+'/STAGE14_QA.json',JSON.stringify(report,null,2));
+        async function check(name,fn){try{await fn();report.tests.push({name,pass:true});console.log('PASS',name)}catch(e){report.tests.push({name,pass:false,error:String(e.message).slice(0,250)});console.error('FAIL',name,report.tests.at(-1).error);save();throw e}save()}
+        const blob=b=>crypto.createHash('sha1').update(Buffer.from('blob '+b.length+'\0')).update(b).digest('hex');
+        const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
+        async function get(api,url){let u=new URL(url);const origin=u.origin;for(let i=0;i<4;i++){const r=await api.get(u.href,{timeout:25000,maxRedirects:0});if([301,302,303,307,308].includes(r.status())){u=new URL(r.headers().location,u);assert.equal(u.origin,origin,'redirect origin mismatch');continue}assert.equal(r.status(),200,url);return r}throw Error('redirect limit')}
+        async function centralUI(browser,row,w,portal){const ctx=await browser.newContext({viewport:{width:w,height:900},serviceWorkers:'block',permissions:[]});let expectedPopup=null;const found=[];try{await ctx.route('**/*',r=>{const q=r.request(),u=new URL(q.url());if(q.method()!=='GET')return r.abort();if(expectedPopup&&u.href===expectedPopup&&q.resourceType()==='document'){found.push(u.href);return r.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>QA intercepted destination</title>'})}if(!u.href.startsWith(BASE))return r.abort();return r.continue();});const p=await ctx.newPage(),res=await p.goto(BASE+(portal?'product-guide.html?code='+row.code+'&view=demo':row.path),{waitUntil:'domcontentloaded'});assert.equal(res.status(),200);const block=p.locator(portal?'#experience':row.selector);await block.waitFor({timeout:15000});async function verifyLink(link,url,label){assert.equal(await link.count(),1,label+' link count');assert.ok(await link.isVisible(),label+' visible');assert.equal(await link.getAttribute('target'),'_blank',label+' target');assert.equal(await link.evaluate(e=>e.href),url,label+' href');expectedPopup=url;const popup=ctx.waitForEvent('page',{timeout:10000});await link.click();const next=await popup;await next.waitForLoadState('domcontentloaded');assert.equal(next.url(),url,label+' popup URL');await next.close();assert.equal(found.pop(),url,label+' intercepted destination');expectedPopup=null;}if(portal&&row.code==='SALESNAVI'){const primary=block.locator('.management a.button.primary');assert.match(await primary.innerText(),/管理DEMOを開く/);await verifyLink(primary,current.SALESNAVI.primary.url,'SALESNAVI primary management CTA');}for(const c of row.cards){const link=block.locator((portal?'a.task':'a')+'[href='+JSON.stringify(c.url)+']');assert.equal(await link.count(),1,c.label+' card count');assert.ok((await link.innerText()).includes(c.label),c.label+' card label');await verifyLink(link,c.url,c.label);}assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow');await block.scrollIntoViewIfNeeded();await p.screenshot({path:OUT+'/'+row.code+'-'+w+(portal?'-portal':'-detail')+'.png'});}finally{await ctx.close()}}
+
+        const pins={"product-guide-data.js": "ddb73565573f0fdecc6699cb7878367cc38ec1db", "product-guide.html": "6182de2a1a1f0df65f92e4be3eb47546645764fb", "systems/salesnavi.html": "631348b855da3eb28c8f72e8f288820a74d0f5e3", "systems/careplan.html": "a717b7d02548eca6944601aac090286282ddbc57", "systems/clinic-shuttle.html": "80305264d99e6eee4b9c1c974f594b334ac576ee", "systems/gakudo.html": "cc1b09ec0fb60aba8bbfb84b52be3a769d7dbcba"};
+        (async()=>{const api=await request.newContext();let browser;try{
+         await check('58 records; SALESNAVI 12; YAKINIKU 18; existing holds retained',async()=>{assert.equal(Object.keys(current).length,58);assert.equal(current.SALESNAVI.cards.length,12);assert.equal(current.YAKINIKU.cards.length,18);for(const k of ['CAREPLAN','CLINIC_SHUTTLE','GAKUDO'])assert.equal(current[k].cards.length,3,k);});
+         for(const [f,expected] of Object.entries(pins))await check('source and published bytes '+f,async()=>{assert.equal(blob(fs.readFileSync(f)),expected,f+' checkout changed');const r=await get(api,BASE+f);assert.equal(blob(await r.body()),expected,f+' published differs');});
+         browser=await chromium.launch();
+         for(const w of [1440,390])for(const portal of [false,true])await check('SALESNAVI public '+w+' '+(portal?'portal':'detail'),()=>centralUI(browser,{code:'SALESNAVI',path:current.SALESNAVI.detail,selector:'#r9-stage13-salesnavi',cards:current.SALESNAVI.cards},w,portal));
+         report.pass=report.tests.length===11&&report.tests.every(t=>t.pass);
+         assert.ok(report.pass,'incomplete QA');
+         }finally{if(browser)await browser.close();await api.dispose();save();console.log('STAGE14',report.tests.filter(t=>t.pass).length+'/'+report.tests.length,report.pass?'PASS':'HOLD');}})().catch(e=>{console.error('Stage14 failed',e.message);save();process.exitCode=1});
+
+        JS
+        node --check /tmp/r9-stage14/qa.cjs
+        cd /tmp/r9-stage14
+        npm init -y >/dev/null
+        npm install --no-save --package-lock=false playwright@1.55.0
+        npx playwright install --with-deps chromium
+        cd "$GITHUB_WORKSPACE"
+        node /tmp/r9-stage14/qa.cjs
+    - name: Preserve QA evidence
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: DPRO_R9_STAGE14_EVIDENCE
+        path: /tmp/r9-stage14-evidence/
+        if-no-files-found: warn
+        retention-days: 90
