@@ -1,0 +1,55 @@
+name: DPRO BRAND R7A - Prepare PRODUCT cache fix
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/dpro-brand-r7a-product-prepare.yml'
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify and prepare root ZIP
+        shell: bash
+        run: |
+          python3 - <<'PYTHON_R7A'
+          from pathlib import Path
+          import os, hashlib, zipfile
+          assert os.environ['GITHUB_REPOSITORY'].lower() == 'dpromstk2000-lab/dpro-line-systems-site'
+          paths = ('index.html', 'systems.html')
+          changes = [(b'href="dpro-v3.css?v=3.5"', b'href="dpro-v3.css?v=3.5-brand-r7a"'), (b'href="favicon.svg"', b'href="favicon.svg?v=brand-r7a"'), (b'href="apple-touch-icon.png"', b'href="apple-touch-icon.png?v=brand-r7a"')]
+          assert b'DPRO BRAND IDENTITY R7' in Path('dpro-v3.css').read_bytes(), 'R7 CSS missing'
+          assert b'DPRO D mark' in Path('favicon.svg').read_bytes(), 'R7 icon missing'
+          assert Path('apple-touch-icon.png').read_bytes().startswith(b'\x89PNG\r\n\x1a\n')
+          outputs = {}
+          for name in paths:
+              original = Path(name).read_bytes()
+              revised = original
+              for old,new in changes:
+                  assert revised.count(old)==1, f'{name}: reference changed or duplicate; stop safely'
+                  revised = revised.replace(old,new)
+              restored = revised
+              for old,new in reversed(changes):
+                  assert restored.count(new)==1
+                  restored = restored.replace(new,old)
+              assert restored==original
+              outputs[name]=revised
+              print(name, '3 asset references only; all other bytes unchanged', 'original SHA256:', hashlib.sha256(original).hexdigest())
+          with zipfile.ZipFile('DPRO_BRAND_R7A_PRODUCT_ROOT.zip','w',zipfile.ZIP_DEFLATED) as z:
+              for n,b in outputs.items(): z.writestr(n,b)
+          with zipfile.ZipFile('DPRO_BRAND_R7A_PRODUCT_ROOT.zip') as z:
+              assert z.testzip() is None and set(z.namelist())==set(paths)
+              assert all(z.read(n)==outputs[n] for n in paths)
+          print('PASS: 2 HTML files, root only; no repo writes; source commit:',os.environ.get('GITHUB_SHA'))
+          PYTHON_R7A
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DPRO_BRAND_R7A_PRODUCT_ROOT
+          path: DPRO_BRAND_R7A_PRODUCT_ROOT.zip
+          if-no-files-found: error
+          retention-days: 7
