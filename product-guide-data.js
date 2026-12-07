@@ -5215,6 +5215,84 @@ window.DPROProductGuide = {
     "pin": "1234",
     "cards": [
       {
+        "label": "営業ダッシュボード",
+        "description": "本日の営業状況・予約・順番（閲覧専用）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/owner.html?demo=1&view=dashboard",
+        "kind": "business"
+      },
+      {
+        "label": "予約・カレンダー",
+        "description": "日・週・月の予約件数・予約一覧（閲覧専用）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/owner.html?demo=1&view=reservations",
+        "kind": "business"
+      },
+      {
+        "label": "順番受付",
+        "description": "待ち状況・取消履歴の閲覧（閲覧専用）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/owner.html?demo=1&view=queue",
+        "kind": "business"
+      },
+      {
+        "label": "テーブル・卓回転",
+        "description": "空席・使用中・会計・清掃状況（閲覧専用）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/owner.html?demo=1&view=tables",
+        "kind": "business"
+      },
+      {
+        "label": "顧客検索画面",
+        "description": "検索画面の確認。実在情報は入力しない（閲覧専用）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/owner.html?demo=1&view=customers",
+        "kind": "business"
+      },
+      {
+        "label": "営業分析",
+        "description": "予約・待ち時間・卓回転の集計（閲覧専用）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/owner.html?demo=1&view=analytics",
+        "kind": "business"
+      },
+      {
+        "label": "店舗基本情報",
+        "description": "店舗情報の閲覧（閲覧専用）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/owner.html?demo=1&view=settings&section=shop",
+        "kind": "business"
+      },
+      {
+        "label": "予約・順番設定",
+        "description": "受付条件・営業運用設定の閲覧（閲覧専用）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/owner.html?demo=1&view=settings&section=operation",
+        "kind": "business"
+      },
+      {
+        "label": "営業時間",
+        "description": "営業時間帯の閲覧（閲覧専用）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/owner.html?demo=1&view=settings&section=hours",
+        "kind": "business"
+      },
+      {
+        "label": "テーブル設定",
+        "description": "席種・人数・連結設定の閲覧（閲覧専用）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/owner.html?demo=1&view=settings&section=tables",
+        "kind": "business"
+      },
+      {
+        "label": "コース・料金設定",
+        "description": "登録済みコースの閲覧（閲覧専用）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/owner.html?demo=1&view=settings&section=courses",
+        "kind": "business"
+      },
+      {
+        "label": "スタッフ設定",
+        "description": "スタッフ設定画面の閲覧（閲覧専用）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/owner.html?demo=1&view=settings&section=staff",
+        "kind": "business"
+      },
+      {
+        "label": "臨時営業・休業",
+        "description": "特別営業日の閲覧（閲覧専用）",
+        "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/owner.html?demo=1&view=settings&section=special",
+        "kind": "business"
+      },
+      {
         "label": "お客様向け受付",
         "description": "日時予約・順番受付・待ち状況 予約・受付のプレビュー",
         "url": "https://dpromstk2000-lab.github.io/dpro-yakiniku-line-liff/index.html?demo=1",
@@ -5288,7 +5366,9 @@ window.DPROProductGuide = {
         "kind": "check",
         "originalLabel": "SYSTEM CHECK 接続・設定の読み取り確認 管理コード 1234・運用テストは実行不要"
       }
-    ]
+    ],
+    "authNote": "公開DEMOの管理コード1234で接続後、指定業務画面を開きます。既存の役割別入口は各画面の認証案内をご確認ください。",
+    "modeNote": "閲覧・プレビュー専用。登録・変更・取消・通知・初期化は行いません。"
   },
   "HOUKAGO": {
     "name": "放課後等デイサービス",
