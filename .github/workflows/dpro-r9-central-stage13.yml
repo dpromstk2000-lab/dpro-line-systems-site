@@ -1,0 +1,339 @@
+name: DPRO R9 Central Stage 13 - YAKINIKU post-QA and SALESNAVI scoped integration
+'on':
+  workflow_dispatch:
+    inputs:
+      demo_auth_approved:
+        description: Allow existing DEMO-only auth sessions (12 routes); no business writes or LINE; integrate only on pass
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: dpro-r9-central-stage13
+  cancel-in-progress: false
+jobs:
+  integrate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      DEMO_AUTH_APPROVED: ${{ inputs.demo_auth_approved }}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+    - name: Guard and prepare candidate
+      shell: bash
+      run: |
+        set -euo pipefail
+        mkdir -p /tmp/r9-stage13 /tmp/r9-stage13-evidence
+        # Prevent stale checkout before touching candidate files.
+        git fetch origin main
+        test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
+        cat > /tmp/r9-stage13/plan.json <<'PLAN'
+        {
+          "expected_old": {
+            "cards": [],
+            "primary": {
+              "url": "https://dpro-salesnavi-demo.pages.dev/demo-guide.html",
+              "label": "公開DEMO・体験案内を開く",
+              "owner": false
+            },
+            "pin": "",
+            "authNote": "既存の公開DEMO入口を維持しています。接続先・管理者の直接入口・公開用認証は未確認です。本番の認証情報は入力しないでください。",
+            "authLabel": "ログイン案内：確認中",
+            "modeNote": "公開先の取得ができなかったため、実際の操作・資料の接続は未確認です。"
+          },
+          "proposed_new": {
+            "cards": [
+              {
+                "label": "管理ホーム",
+                "description": "会社・営業状況の概要",
+                "url": "https://dpro-salesnavi-demo.pages.dev/?r9=owner-dashboard",
+                "kind": "business"
+              },
+              {
+                "label": "会社・拠点",
+                "description": "会社情報・拠点設定",
+                "url": "https://dpro-salesnavi-demo.pages.dev/?r9=owner-company",
+                "kind": "business"
+              },
+              {
+                "label": "商品・検索設定",
+                "description": "商品マスター・検索条件",
+                "url": "https://dpro-salesnavi-demo.pages.dev/?r9=owner-products",
+                "kind": "business"
+              },
+              {
+                "label": "結果・ステージ・再訪設定",
+                "description": "営業結果・段階・フォロールール",
+                "url": "https://dpro-salesnavi-demo.pages.dev/?r9=owner-sales",
+                "kind": "business"
+              },
+              {
+                "label": "スタッフ・権限",
+                "description": "担当者と役割設定（閲覧確認）",
+                "url": "https://dpro-salesnavi-demo.pages.dev/?r9=owner-users",
+                "kind": "business"
+              },
+              {
+                "label": "ルート・機能設定",
+                "description": "移動条件・機能設定（Google実通信は停止中）",
+                "url": "https://dpro-salesnavi-demo.pages.dev/?r9=owner-route",
+                "kind": "business"
+              },
+              {
+                "label": "分析・CSV",
+                "description": "営業分析・CSV画面（機能有効時）",
+                "url": "https://dpro-salesnavi-demo.pages.dev/?r9=owner-analytics",
+                "kind": "business"
+              },
+              {
+                "label": "スマホ営業ホーム",
+                "description": "本日の営業・再訪状況",
+                "url": "https://dpro-salesnavi-demo.pages.dev/?r9=staff-home",
+                "kind": "business"
+              },
+              {
+                "label": "営業先一覧・検索",
+                "description": "登録済み架空営業先の検索（Google実検索停止中）",
+                "url": "https://dpro-salesnavi-demo.pages.dev/?r9=staff-prospects",
+                "kind": "business"
+              },
+              {
+                "label": "今日の営業・訪問ルート",
+                "description": "今日の営業先・手動訪問順・営業結果の閲覧（自動計算停止中）",
+                "url": "https://dpro-salesnavi-demo.pages.dev/?r9=staff-queue",
+                "kind": "business"
+              },
+              {
+                "label": "再訪・フォロー",
+                "description": "予定・期限超過の確認",
+                "url": "https://dpro-salesnavi-demo.pages.dev/?r9=staff-followups",
+                "kind": "business"
+              },
+              {
+                "label": "営業履歴",
+                "description": "営業結果・次回予定の確認",
+                "url": "https://dpro-salesnavi-demo.pages.dev/?r9=staff-history",
+                "kind": "business"
+              }
+            ],
+            "primary": {
+              "url": "https://dpro-salesnavi-demo.pages.dev/?r9=owner-dashboard",
+              "label": "管理DEMOを開く",
+              "owner": true
+            },
+            "pin": "",
+            "authLabel": "既存DEMO専用ログイン（管理者／スタッフ）",
+            "authNote": "既存のDEMO専用管理者／スタッフ認証を使用します。画面のDEMO入力ボタンからログインしてください。架空営業先・訪問順・営業記録の閲覧体験です。Google実検索・自動ルート計算・共有初期化・スタッフ認証変更は停止中。実情報入力・実連絡は禁止。",
+            "modeNote": "共有架空DEMO・閲覧体験。業務更新・Google実通信・LINE送信・共有初期化は禁止。管理画面は別タブで表示。",
+            "guide": "https://dpro-salesnavi-demo.pages.dev/demo-guide.html"
+          },
+          "product_path": "systems/salesnavi.html",
+          "baseline_product_blob": "e162fa7e81abd30eff53633605afa1b87c150246",
+          "assets": {
+            "app.js": "8dc0c5b5247c70a93825c4268d93f2f89648773a18452e87f79697b14207af45",
+            "config.js": "d98a415dd6a634b6a51c73a6c516a2fe3a69c7be13bb2ca6540babd814c3efda",
+            "demo-guide.html": "6190287706d06825f1b01ed36628919e74781e1e82aead0ee795846eabe1d855",
+            "index.html": "ae32c299c991056e8f685b401d5201381f9764ad6f171b5b378dc32e573f6ed1",
+            "owner.html": "e306caf974a0b90e8c22579d0899b5f19edf6722359bbc71bf7534acff6c549f",
+            "owner.js": "87d01bc85bbf839c08217584f4e2f42a76f6de13717f7662383db6f7e55b33f0",
+            "staff.html": "0611cf77c2e501beb7b2941245b9f5ff8ab09b34b311cddeeb46e86d8196e5a8",
+            "staff.js": "8ab699ddc2c8b1f3eb37eca5d259900678c630b6d8779d857acf871be1370e1a",
+            "tutorial.js": "893f8c583a98a04c082a42ccf4c22d694e0765d162eef16e08e79c17c7947388"
+          },
+          "central_before": {
+            "product-guide-data.js": "18aa65949e59785c8b15fb17ddb8162452b8b8c3",
+            "product-guide.html": "fc4cbd2b3b5c8f77dfedafe9db8044be96c7f618",
+            "systems/salesnavi.html": "e162fa7e81abd30eff53633605afa1b87c150246",
+            "systems/yakiniku.html": "3245c74488421e3ea4fc0a721af3c194a883320f"
+          }
+        }
+        PLAN
+        cat > /tmp/r9-stage13/prepare.py <<'PYCODE'
+        import pathlib,json,hashlib,copy,html,re,subprocess,os
+        W=pathlib.Path('/tmp/r9-stage13'); plan=json.loads((W/'plan.json').read_text()); p=pathlib.Path('product-guide-data.js'); h=pathlib.Path('product-guide.html'); d=pathlib.Path(plan['product_path'])
+        blob=lambda b:hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()
+        s=p.read_text(); a=s.index('{'); b=s.rindex('}')+1; old=json.loads(s[a:b]); new=copy.deepcopy(old); row=new['SALESNAVI']
+        assert len(old)==58 and len(old['YAKINIKU']['cards'])==18
+        assert blob(pathlib.Path('systems/yakiniku.html').read_bytes())==plan['central_before']['systems/yakiniku.html']
+        if all(row.get(k)==v for k,v in plan['proposed_new'].items()) and 'id="r9-stage13-salesnavi"' in d.read_text():
+            assert 'product-guide-data.js?v=20261207-r9-stage13' in h.read_text()
+            (W/'already').touch(); print('Already integrated; no repeat commit')
+        else:
+            for f,expected in plan['central_before'].items(): assert blob(pathlib.Path(f).read_bytes())==expected, f+' changed since review; stop safely'
+            for k,v in plan['expected_old'].items(): assert row.get(k)==v,k
+            row.update(plan['proposed_new']); assert len(row['cards'])==12
+            assert all(new[k]==old[k] for k in old if k!='SALESNAVI')
+            assert all(row.get(k)==old['SALESNAVI'].get(k) for k in set(row)|set(old['SALESNAVI']) if k not in plan['proposed_new'])
+            if os.environ['DEMO_AUTH_APPROVED']=='true':
+                p.write_text(s[:a]+json.dumps(new,ensure_ascii=False,indent=2)+s[b:])
+                t=h.read_text(); marker='product-guide-data.js?v=20261207-r9-stage12';assert t.count(marker)==1;h.write_text(t.replace(marker,'product-guide-data.js?v=20261207-r9-stage13'))
+                t=d.read_text(); owner=html.escape(row['primary']['url'],quote=True)
+                # Cloudflare Pages refuses iframe embedding. Replace only the two iframe launch buttons by external links.
+                for key in ['hero-live-preview','live-demo']:
+                    pat=r'<button\b[^>]*data-dpro-live-load="#'+key+r'"[^>]*>実画面を開く</button>'
+                    t,n=re.subn(pat,'<a class="dpro-button dpro-button--demo" href="'+owner+'" target="_blank" rel="noopener noreferrer">管理DEMOを別タブで開く</a>',t);assert n==1,key
+                cards=''.join('<a class="r9-sales-card" href="'+html.escape(c['url'],quote=True)+'" target="_blank" rel="noopener noreferrer"><strong>'+html.escape(c['label'])+'</strong><small>'+html.escape(c['description'])+'</small></a>' for c in row['cards'])
+                block='<div id="r9-stage13-salesnavi"><h3>体験したい業務を選ぶ</h3><p>'+html.escape(row['authNote'])+'</p><div class="r9-sales-grid">'+cards+'</div></div>'
+                # Insert into the existing LIVE section, preserving all original content outside it.
+                start=t.index(' id="live"'); end=t.index('</section>',start); anchor='</article></div></div>'; pos=t.rfind(anchor,start,end);assert pos>=start
+                t=t[:pos]+ '</article></div>'+block+'</div>'+t[pos+len(anchor):]
+                style='<style id="r9-stage13-sales-style">#r9-stage13-salesnavi{margin:24px 0 0;padding:18px;border-radius:14px;background:#f4faf6;color:#173129}.r9-sales-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.r9-sales-card{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid #bbd9c8;border-radius:10px;background:#fff;color:#173129;text-decoration:none;overflow-wrap:anywhere;min-width:0}.r9-sales-card small{font-size:.88rem;line-height:1.5}.r9-sales-card:focus-visible{outline:3px solid #168453;outline-offset:2px}@media(max-width:850px){.r9-sales-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.r9-sales-grid{grid-template-columns:1fr}}</style>'
+                assert t.count('</head>')==1;t=t.replace('</head>',style+'</head>');d.write_text(t)
+                assert set(subprocess.check_output(['git','diff','--name-only'],text=True).splitlines())=={str(p),str(h),str(d)}
+        print('PASS scoped central guard')
+
+        PYCODE
+        python /tmp/r9-stage13/prepare.py
+    - name: Read-only public and scoped central browser QA
+      shell: bash
+      run: |
+        set -euo pipefail
+        cat > /tmp/r9-stage13/qa.cjs <<'JS'
+        const fs=require('fs'),crypto=require('crypto'),assert=require('assert/strict');
+        const {chromium,request}=require('playwright');
+        const BASE='https://dpromstk2000-lab.github.io/dpro-line-systems-site/', SALES='https://dpro-salesnavi-demo.pages.dev';
+        const OUT='/tmp/r9-stage13-evidence', W='/tmp/r9-stage13';fs.mkdirSync(OUT,{recursive:true});
+        const plan=JSON.parse(fs.readFileSync(W+'/plan.json'));const raw=fs.readFileSync('product-guide-data.js','utf8');const current=JSON.parse(raw.slice(raw.indexOf('{'),raw.lastIndexOf('}')+1));
+        const report={sha:process.env.GITHUB_SHA,approved:process.env.DEMO_AUTH_APPROVED==='true',tests:[],pass:false};
+        const save=()=>fs.writeFileSync(OUT+'/STAGE13_QA.json',JSON.stringify(report,null,2));
+        async function check(name,fn){try{await fn();report.tests.push({name,pass:true});console.log('PASS',name)}catch(e){report.tests.push({name,pass:false,error:String(e.message).slice(0,250)});console.error('FAIL',name);save();throw e}save()}
+        const blob=b=>crypto.createHash('sha1').update(Buffer.from('blob '+b.length+'\0')).update(b).digest('hex');
+        const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
+        async function get(api,url){let u=new URL(url);const origin=u.origin;for(let i=0;i<4;i++){const r=await api.get(u.href,{timeout:25000,maxRedirects:0});if([301,302,303,307,308].includes(r.status())){u=new URL(r.headers().location,u);assert.equal(u.origin,origin,'redirect origin mismatch');continue}assert.equal(r.status(),200,url);return r}throw Error('redirect limit')}
+        async function centralUI(browser,row,w,portal,live){const ctx=await browser.newContext({viewport:{width:w,height:900},serviceWorkers:'block',permissions:[]});let expectedPopup=null;const found=[];try{await ctx.route('**/*',r=>{const q=r.request(),u=new URL(q.url());if(q.method()!=='GET')return r.abort();if(expectedPopup&&u.href===expectedPopup&&q.resourceType()==='document'){found.push(u.href);return r.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>QA intercepted destination</title>'})}if(!u.href.startsWith(BASE))return r.abort();if(live)return r.continue();const f=decodeURIComponent(u.pathname.slice(new URL(BASE).pathname.length));if(!f||f.split('/').includes('..')||!fs.existsSync(f)||!fs.statSync(f).isFile())return r.abort();const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml'}[require('path').extname(f)]||'application/octet-stream';return r.fulfill({status:200,contentType:mime,body:fs.readFileSync(f)});});const p=await ctx.newPage(),res=await p.goto(BASE+(portal?'product-guide.html?code='+row.code+'&view=demo':row.path),{waitUntil:'domcontentloaded'});assert.equal(res.status(),200);const block=p.locator(portal?'#experience':row.selector);await block.waitFor({timeout:15000});for(const c of row.cards){const a=block.locator('a').filter({hasText:c.label});const matched=await a.evaluateAll((els,u)=>els.filter(e=>e.href===u).length,c.url);assert.equal(matched,1,c.label);const link=block.locator('a[href='+JSON.stringify(c.url)+']');assert.equal(await link.count(),1,c.label);assert.ok(await link.isVisible());assert.equal(await link.getAttribute('target'),'_blank');expectedPopup=c.url;const popup=ctx.waitForEvent('page',{timeout:10000});await link.click();const next=await popup;await next.waitForLoadState('domcontentloaded');assert.equal(next.url(),c.url);await next.close();assert.equal(found.pop(),c.url);expectedPopup=null;}assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow');await block.scrollIntoViewIfNeeded();await p.screenshot({path:OUT+'/'+row.code+'-'+w+(portal?'-portal':'-detail')+'.png'});}finally{await ctx.close()}}
+        (async()=>{const api=await request.newContext();const browser=await chromium.launch();try{
+         await check('YAKINIKU published product exact',async()=>{const r=await get(api,BASE+'systems/yakiniku.html');assert.equal(blob(await r.body()),plan.central_before['systems/yakiniku.html']);});
+         // Candidate preparation changes the portal data file only locally, so compare the public Stage12 snapshot before any commit.
+         if(!fs.existsSync(W+'/already'))await check('YAKINIKU published portal data exact',async()=>{const r=await get(api,BASE+'product-guide-data.js');assert.equal(blob(await r.body()),plan.central_before['product-guide-data.js']);});
+         for(const w of [1440,390])for(const p of [false,true])await check('YAKINIKU public '+w+' '+(p?'portal':'detail'),()=>centralUI(browser,{code:'YAKINIKU',path:current.YAKINIKU.detail,selector:'#yk-role-entries',cards:current.YAKINIKU.cards},w,p,true));
+         // A byte mismatch is a genuine hold, not a test exemption. No authentication before these checks.
+         for(const [file,expected] of Object.entries(plan.assets))await check('SALESNAVI reviewed public asset '+file,async()=>{const r=await get(api,SALES+'/'+file);assert.equal(hash(await r.body()),expected,file+' published source differs');});
+         await check('SALESNAVI demo health and isolation flags',async()=>{const r=await get(api,SALES+'/api/health');const h=await r.json();assert.ok(h.ok&&h.dbOk&&h.environment==='demo'&&h.version==='SALESNAVI-R9A-DEMO-GUARD-20261206'&&h.productionGuard);assert.equal(h.facilityCode,'DPRODEMO');for(const k of ['tenantPinned','hqLocked','userSettingsWriteLocked','sharedResetLocked','scheduledResetLocked','googlePlacesExternalLocked','googleRoutesExternalLocked'])assert.equal(h.r9DemoGuard?.[k],true,k);assert.equal(h.r9DemoGuard?.lineTransportImplemented,false);});
+         if(report.approved){for(const w of [1440,390])for(const p of [false,true])await check('SALESNAVI central '+w+' '+(p?'portal':'detail'),()=>centralUI(browser,{code:'SALESNAVI',path:current.SALESNAVI.detail,selector:'#r9-stage13-salesnavi',cards:current.SALESNAVI.cards},w,p,fs.existsSync(W+'/already')));}
+         report.pass=true;
+         }finally{await browser.close();await api.dispose();save();console.log('STAGE13 scoped checks',report.tests.filter(t=>t.pass).length+'/'+report.tests.length,report.pass?'PASS':'HOLD');}})().catch(e=>{console.error('Scoped QA failed');save();process.exitCode=1});
+
+        JS
+        node --check /tmp/r9-stage13/qa.cjs
+        cd /tmp/r9-stage13
+        npm init -y >/dev/null
+        npm install --no-save --package-lock=false playwright@1.55.0
+        npx playwright install --with-deps chromium
+        cd "$GITHUB_WORKSPACE"
+        node /tmp/r9-stage13/qa.cjs
+    - name: Explicitly approved existing DEMO authentication and GET only
+      if: inputs.demo_auth_approved == true
+      shell: bash
+      run: |
+        set -euo pipefail
+        cat > /tmp/r9-stage13/auth.cjs <<'JS'
+        const fs = require('fs');
+        const {chromium} = require('playwright');
+        const BASE = 'https://dpro-salesnavi-demo.pages.dev';
+        const routes = [
+         ['owner-dashboard','admin','dashboard','/api/tenant/dashboard'],
+         ['owner-company','admin','company','/api/tenant/configuration'],
+         ['owner-products','admin','products','/api/tenant/configuration'],
+         ['owner-sales','admin','sales','/api/tenant/configuration'],
+         ['owner-users','admin','users','/api/tenant/configuration'],
+         ['owner-route','admin','route','/api/tenant/configuration'],
+         ['owner-analytics','admin','analytics','/api/tenant/analytics'],
+         ['staff-home','staff','home','/api/staff/dashboard'],
+         ['staff-prospects','staff','prospects','/api/staff/prospects'],
+         ['staff-queue','staff','queue','/api/staff/queue'],
+         ['staff-followups','staff','followups','/api/staff/followups'],
+         ['staff-history','staff','history','/api/staff/history']
+        ];
+        const OUT='/tmp/r9-stage13-evidence/sales-auth';fs.mkdirSync(OUT,{recursive:true});
+        const report={sourceSha:process.env.GITHUB_SHA,checkedAt:new Date().toISOString(),routes:[],blocked:[],pass:false};
+        const assert=(v,m)=>{if(!v)throw Error(m);};
+        const isRead=m=>['GET','HEAD','OPTIONS'].includes(m);
+        const readApi=/^\/api\/(health|auth\/session|tenant\/(dashboard|configuration|analytics)|staff\/(dashboard|configuration|prospects|queue|followups|history|google-places\/configuration|route\/configuration))$/;
+        async function main(){
+         const h=await fetch(BASE+'/api/health',{redirect:'error'}).then(r=>r.json());
+         assert(h.ok&&h.dbOk&&h.environment==='demo'&&h.version==='SALESNAVI-R9A-DEMO-GUARD-20261206'&&h.productionGuard,'health/version mismatch');
+         assert(['tenantPinned','hqLocked','userSettingsWriteLocked','sharedResetLocked','scheduledResetLocked','googlePlacesExternalLocked','googleRoutesExternalLocked'].every(k=>h.r9DemoGuard?.[k]===true),'guard mismatch');
+         report.health={version:h.version,dbOk:h.dbOk,productionGuard:h.productionGuard};
+         const browser=await chromium.launch({headless:true});
+         try{
+          for(const [key,mode,view,required] of routes){
+           const result={key,role:mode,view,pass:false,api:[],errors:[]};report.routes.push(result);
+           const ctx=await browser.newContext({viewport:mode==='admin'?{width:1440,height:1000}:{width:390,height:844},serviceWorkers:'block',permissions:[]});
+           try{
+            let loginAttempts=0;const pending=[];
+            await ctx.route('**/*',async route=>{
+             const req=route.request(),u=new URL(req.url()),m=req.method();
+             const allowed=u.origin===BASE&&((isRead(m)&&(!u.pathname.startsWith('/api/')||readApi.test(u.pathname)))||(m==='POST'&&['/api/auth/login','/api/auth/logout'].includes(u.pathname)));
+             if(!allowed){report.blocked.push({key,method:m,path:u.origin===BASE?u.pathname:'external-origin'});return route.abort();}
+             if(m==='POST'&&u.pathname==='/api/auth/login'){const body=req.postDataJSON();assert(body?.companyCode==='DPRODEMO'&&body?.mode===mode,'unexpected DEMO tenant or role');loginAttempts++;if(loginAttempts>1){report.blocked.push({key,method:m,path:'duplicate login'});return route.abort();}}
+             return route.continue();
+            });
+            const page=await ctx.newPage();
+            page.on('pageerror',()=>result.errors.push('pageerror'));
+            page.on('response',res=>{const u=new URL(res.url());if(u.origin!==BASE||!u.pathname.startsWith('/api/'))return;
+             const p=(async()=>{let d;try{d=await res.json();}catch{};result.api.push({path:u.pathname,status:res.status(),ok:d?.ok===true,role:u.pathname==='/api/auth/session'?d?.user?.roleCode:undefined});})();pending.push(p);});
+            await page.goto(BASE+'/?r9='+key,{waitUntil:'domcontentloaded',timeout:30000});
+            await page.waitForFunction(k=>window.DPRO_R9_ROUTE?.key===k,key);
+            await page.locator(mode==='admin'?'#fillDemoAdmin':'#fillDemoStaff').click();
+            const login=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/auth/login'&&r.request().method()==='POST');
+            await page.locator('#loginButton').click();
+            const lr=await login;const ld=await lr.json();
+            assert(lr.ok()&&ld.ok===true&&!ld.mustChange,'DEMO login rejected; no retry');
+            const expectedRole=mode==='admin'?'TENANT_ADMIN':'SALES_STAFF';assert(ld.user?.roleCode===expectedRole,'unexpected role');
+            await page.waitForURL(u=>u.searchParams.get('r9')===key&&u.pathname.replace(/\.html$/,'')===(mode==='admin'?'/owner':'/staff'),{timeout:25000});
+            const panel=mode==='admin'?`.management-view.active[data-view-panel="${view}"]`:`.staff-view.is-active[data-view="${view}"]`;
+            await page.locator(panel).waitFor({state:'visible',timeout:25000});
+            const deadline=Date.now()+25000;
+            while(Date.now()<deadline){if(result.api.some(x=>x.path===required&&x.ok&&x.status===200)&&result.api.some(x=>x.path==='/api/auth/session'&&x.ok&&x.role===expectedRole))break;await page.waitForTimeout(200);}
+            await Promise.all(pending);assert(result.api.some(x=>x.path===required&&x.ok&&x.status===200),'business read not confirmed');assert(result.api.some(x=>x.path==='/api/auth/session'&&x.ok&&x.role===expectedRole),'session role not confirmed');
+            if(key==='owner-users')assert(await page.locator('#newUserButton').isDisabled(),'staff change not locked');
+            if(key==='staff-prospects'){assert(await page.locator('#registeredProspectPanel').isVisible(),'registered search missing');assert(!(await page.locator('#googleSearchForm').isVisible()),'Google search visible');}
+            if(key==='staff-queue')assert(await page.locator('#recommendRouteModeButton').isDisabled(),'route calculation not locked');
+            assert(result.errors.length===0,'uncaught page error');assert(!report.blocked.some(x=>x.key===key),'unexpected request blocked');
+            // No screenshots or response bodies retained for authenticated DEMO pages.
+            result.pass=true;console.log('PASS '+key);
+           }finally{await ctx.close();fs.writeFileSync(OUT+'/result.json',JSON.stringify(report,null,2));}
+          }
+          report.pass=report.routes.length===12&&report.routes.every(x=>x.pass)&&report.blocked.length===0;assert(report.pass,'incomplete QA');
+         }finally{await browser.close();}
+        }
+        main().catch(e=>{report.error='DEMO authenticated route QA failed';console.error(report.error);process.exitCode=1;}).finally(()=>fs.writeFileSync(OUT+'/result.json',JSON.stringify(report,null,2)));
+        JS
+        node --check /tmp/r9-stage13/auth.cjs
+        node /tmp/r9-stage13/auth.cjs
+    - name: Integrate only after scoped QA and approved auth
+      if: inputs.demo_auth_approved == true
+      shell: bash
+      run: |
+        set -euo pipefail
+        python - <<'PYCODE'
+        import json
+        q=json.load(open('/tmp/r9-stage13-evidence/STAGE13_QA.json'));a=json.load(open('/tmp/r9-stage13-evidence/sales-auth/result.json'))
+        assert q['pass'] and q['approved'] and all(t['pass'] for t in q['tests'])
+        assert a['pass'] and len(a['routes'])==12 and all(r['pass'] for r in a['routes']) and not a['blocked']
+        PYCODE
+        if test -f /tmp/r9-stage13/already; then echo 'Already integrated, no commit'; exit 0; fi
+        git diff --check
+        git fetch origin main
+        test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
+        git config user.name 'github-actions[bot]'
+        git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+        git add product-guide-data.js product-guide.html systems/salesnavi.html
+        git commit -m 'DPRO R9: integrate validated SALESNAVI read-only entrances'
+        git push origin HEAD:main
+        git rev-parse HEAD | tee /tmp/r9-stage13-evidence/commit.txt
+    - name: Preserve QA evidence
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: DPRO_R9_STAGE13_EVIDENCE
+        path: /tmp/r9-stage13-evidence/
+        if-no-files-found: warn
+        retention-days: 14
