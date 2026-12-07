@@ -472,60 +472,31 @@
 })();
 
 
-/* DPRO PRODUCT SITE V3.2 — BRAND FAVICON */
+/* DPRO PRODUCT SITE R7C — BRAND FAVICON (one canonical icon) */
 (function () {
   "use strict";
-
   const doc = typeof document !== "undefined" ? document : null;
   if (!doc) return;
-
+  // Resolve from the shared script, including product pages in subdirectories.
+  const script = Array.from(doc.scripts || []).find((node) => /dpro-v3\.js(?:\?|#|$)/.test(node.src || ""));
+  const baseUrl = script ? new URL('.', script.src) : new URL('./', location.href);
+  const iconUrl = new URL('dpro-favicon-product-r7c.png', baseUrl).href;
+  const appleUrl = new URL('apple-touch-icon.png?v=brand-r7c', baseUrl).href;
   function ensureFaviconLinks() {
-    const script = Array.from(doc.scripts || []).find((node) => /dpro-v3\.js(?:\?|#|$)/.test(node.src || ""));
-    const baseUrl = script ? new URL('.', script.src) : new URL('./', location.href);
-    const hrefSvg = new URL('favicon.svg', baseUrl).href;
-    const hrefPng = new URL('favicon-32x32.png', baseUrl).href;
-    const hrefApple = new URL('apple-touch-icon.png', baseUrl).href;
-    const hrefIco = new URL('favicon.ico', baseUrl).href;
-
-    function upsert(selector, tagName, attrs) {
-      let node = doc.head.querySelector(selector);
-      if (!node) {
-        node = doc.createElement(tagName);
-        doc.head.appendChild(node);
-      }
-      Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
-      return node;
-    }
-
-    upsert('link[rel="icon"][type="image/svg+xml"]', 'link', {
-      rel: 'icon',
-      type: 'image/svg+xml',
-      href: hrefSvg
-    });
-
-    upsert('link[rel="icon"][sizes="32x32"]', 'link', {
-      rel: 'icon',
-      type: 'image/png',
-      sizes: '32x32',
-      href: hrefPng
-    });
-
-    upsert('link[rel="shortcut icon"]', 'link', {
-      rel: 'shortcut icon',
-      href: hrefIco
-    });
-
-    upsert('link[rel="apple-touch-icon"]', 'link', {
-      rel: 'apple-touch-icon',
-      href: hrefApple
-    });
+    if (!doc.head) return;
+    const icons = Array.from(doc.head.querySelectorAll('link[rel]')).filter((node) =>
+      (node.getAttribute('rel') || '').toLowerCase().split(/\s+/).includes('icon'));
+    // Retain a matching canonical link; discard old PNG/SVG/ICO competitors.
+    const icon = icons.find((node) => node.href === iconUrl) || doc.createElement('link');
+    icons.forEach((node) => { if (node !== icon) node.remove(); });
+    icon.rel = 'icon'; icon.type = 'image/png'; icon.setAttribute('sizes', '32x32'); icon.href = iconUrl;
+    if (!icon.parentNode) doc.head.appendChild(icon);
+    let apple = doc.head.querySelector('link[rel="apple-touch-icon"]');
+    if (!apple) { apple = doc.createElement('link'); doc.head.appendChild(apple); }
+    apple.rel = 'apple-touch-icon'; apple.setAttribute('sizes', '180x180'); apple.href = appleUrl;
   }
-
-  if (doc.readyState === 'loading') {
-    doc.addEventListener('DOMContentLoaded', ensureFaviconLinks, { once: true });
-  } else {
-    ensureFaviconLinks();
-  }
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', ensureFaviconLinks, { once: true });
+  else ensureFaviconLinks();
 })();
 
 
