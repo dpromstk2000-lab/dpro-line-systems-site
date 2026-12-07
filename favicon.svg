@@ -1,14 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="DPRO favicon">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#a51743"/>
-      <stop offset="100%" stop-color="#dc3c67"/>
-    </linearGradient>
-    <filter id="shadow" x="-20%" y="-20%" width="140%" height="160%">
-      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000000" flood-opacity="0.18"/>
-    </filter>
-  </defs>
-  <rect x="24" y="24" width="464" height="464" rx="110" fill="url(#g)"/>
-  <ellipse cx="170" cy="118" rx="150" ry="82" fill="#ffffff" opacity="0.14"/>
-  <text x="256" y="322" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="250" fill="#ffffff" filter="url(#shadow)">D</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" role="img" aria-label="DPRO D mark"><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff9e8"/><stop offset=".43" stop-color="#e5d2ad"/><stop offset=".69" stop-color="#fff3d5"/><stop offset="1" stop-color="#bda071"/></linearGradient><linearGradient id="green"><stop stop-color="#b5f29b"/><stop offset=".52" stop-color="#55c879"/><stop offset="1" stop-color="#07943f"/></linearGradient></defs><rect width="640" height="640" rx="124" fill="#8b2446"/><g transform="translate(19 31) scale(.94)"><path d="M177 74 L350 74 C481 74 580 141 568 260 C557 374 444 453 305 451 L156 443 L274 376 C370 383 447 333 469 273 C499 184 440 139 305 135 L267 280 Q200 305 136 358 L212 114 Z" fill="#f0dfb7"/><path d="M68 480 Q144 338 260 291 Q350 259 430 270 Q378 287 333 335 Q317 353 293 359 Q170 390 68 480 Z" fill="#67e28c"/></g></svg>
