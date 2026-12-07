@@ -1,0 +1,120 @@
+name: DPRO R9 Stage 15D - 3 DEMO authenticated route QA
+on:
+  workflow_dispatch:
+    inputs:
+      demo_auth_approved:
+        description: "Allow existing DEMO manager login/logout only; no business writes"
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: dpro-r9-stage15d
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      DEMO_AUTH_APPROVED: ${{ inputs.demo_auth_approved }}
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Setup QA environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/stage15d /tmp/stage15d-evidence
+          cd /tmp/stage15d
+          npm init -y >/dev/null
+          npm install --no-save --package-lock=false playwright@1.55.0
+          npx playwright install --with-deps chromium
+      - name: Public source, safety guard and approved DEMO QA
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd /tmp/stage15d
+          cat > qa.cjs <<'JS'
+          const {chromium,request}=require('playwright');
+          const fs=require('fs'),crypto=require('crypto'),assert=require('assert/strict');
+          const specs=[{"code": "CAREPLAN", "repo": "dpro-careplan-line", "files": {"owner.js": "f40b35c4f75e808cd222c955ccd70ef9f34acbaf", "owner.html": "b46623efbe0d5f323867bc20d2f067b86a522f08"}, "worker": "dpro-careplan-line-api", "version": "CAREPLAN-R4.1-PRECONTRACT-20261203", "tenant": "dpro_careplan_demo", "login": "/owner/login", "logout": "/auth/logout", "routes": {"dashboard": "/owner/dashboard", "calendar": "/owner/r4/calendar", "intakes": "/owner/intakes", "clients": "/owner/clients", "links": "/owner/link-requests", "monitoring": "/owner/dashboard", "documents": "/owner/documents", "notifications": "/owner/notifications", "settings": "/owner/r4/office", "system": "/admin/system-check"}, "reads": ["/health", "/version", "/public-config", "/auth/me", "/owner/dashboard", "/owner/intakes", "/owner/clients", "/owner/link-requests", "/owner/documents", "/owner/notifications", "/owner/r4/calendar", "/owner/r4/office", "/admin/system-check"]}, {"code": "CLINIC_SHUTTLE", "repo": "dpro-clinic-shuttle-line", "files": {"shuttle.js": "9a887de07df1bc84ce21d190d9b9c6bb0f41854e", "owner.html": "7aa2ce4c0229dfe146b649a2b9d56177ee89cc20", "owner-ipad.html": "ea2037a96701120b6f97c8b51a67abaf4d4bf65e"}, "worker": "dpro-clinic-shuttle-line-api", "version": "CLINIC-SHUTTLE-V2.1-WORKER-R6-20260920", "tenant": "dpro_clinic_shuttle_demo", "login": "/v1/auth/admin", "logout": "/v1/auth/logout", "routes": {"today": "/v1/dashboard/today", "riders": "/v1/riders", "families": "/v1/guardian-rider-links", "schedules": "/v1/regular-schedules", "reservations": "/v1/reservations", "resources": "/v1/vehicles", "changes": "/v1/change-requests", "contacts": "/v1/contact-hub", "settings": "/v1/settings"}, "reads": ["/health", "/v1/system/version", "/v1/dashboard/today", "/v1/riders", "/v1/guardians", "/v1/guardian-rider-links", "/v1/regular-schedules", "/v1/locations", "/v1/staff", "/v1/vehicles", "/v1/runs", "/v1/change-requests", "/v1/reservations", "/v1/contact-hub", "/v1/settings"]}, {"code": "GAKUDO", "repo": "dpro-gakudo-line", "files": {"owner.js": "8b13ece1af701b4e900a1be031631f95ca6c9c5a", "owner.html": "a6ee7d97c711288576e9f8582992870ed557dd8a"}, "worker": "dpro-gakudo-line-api", "version": "GAKUDO-R2-WORKER-20260825", "tenant": "dpro_gakudo_demo", "login": "/owner/login", "logout": "/auth/logout", "routes": {"dashboard": "/admin/dashboard", "calendar": "/admin/holiday-capacity", "requests": "/admin/requests", "children": "/staff/families", "capacity": "/admin/holiday-capacity", "notifications": "/admin/notifications", "line": "/admin/line-link-requests", "safety": "/admin/dashboard", "staff": "/admin/staff", "facility": "/admin/facility-settings", "audit": "/admin/audit-logs", "system": "/admin/system-check"}, "reads": ["/health", "/version", "/public-config", "/auth/me", "/admin/dashboard", "/admin/requests", "/staff/families", "/admin/holiday-capacity", "/admin/notifications", "/admin/line-link-requests", "/admin/staff", "/admin/facility-settings", "/admin/audit-logs", "/admin/system-check"]}];
+          const SITE='https://dpromstk2000-lab.github.io', REV='DPRO-R9-STAGE15-DEMO-READONLY-CANDIDATE-20261207';
+          const OUT='/tmp/stage15d-evidence';fs.mkdirSync(OUT,{recursive:true});
+          const report={revision:'R9-STAGE15D-AUTH-QA-20261207',approved:process.env.DEMO_AUTH_APPROVED==='true',static:[],sessions:[],routes:[],pass:false};
+          const save=()=>fs.writeFileSync(OUT+'/STAGE15D_QA.json',JSON.stringify(report,null,2));
+          const blob=b=>crypto.createHash('sha1').update(Buffer.from('blob '+b.length+'\0')).update(b).digest('hex');
+          const apiOrigin=s=>'https://'+s.worker+'.dpromstk2000.workers.dev';
+          const sitePath=s=>'/'+s.repo+'/';
+          function check(v,m){assert.ok(v,m)}
+          function loginBody(s,d){if(s.code==='CLINIC_SHUTTLE')return d?.facilityCode===s.tenant&&d.managementCode==='1234';return (s.code==='CAREPLAN'?d?.organizationCode:d?.facilityCode)===s.tenant&&d.staffCode==='DEMO-MANAGER'&&d.accessCode==='1234';}
+          function roleOK(s,d){if(s.code==='CAREPLAN')return d.organization?.organization_code===s.tenant&&d.organization?.environment==='demo'&&d.organization?.is_demo===true&&d.organization?.production_guard===true&&d.staff?.is_demo===true&&['manager','chief_care_manager'].includes(d.staff?.role_type);if(s.code==='CLINIC_SHUTTLE')return d.facility?.facilityCode===s.tenant&&d.facility?.environment==='demo'&&d.role==='admin';return true;}
+          async function main(){
+           const api=await request.newContext({extraHTTPHeaders:{Origin:SITE},timeout:30000});let browser;
+           try{
+           for(const s of specs){
+            for(const [file,hash] of Object.entries(s.files)){const r=await api.get(SITE+sitePath(s)+file+'?qa=20261207',{maxRedirects:0});check(r.status()===200,'public asset HTTP '+s.code+'/'+file);check(blob(await r.body())===hash,'public asset hash '+s.code+'/'+file);report.static.push({code:s.code,file,pass:true});console.log('PASS public asset',s.code,file);save();}
+            const h=await api.get(apiOrigin(s)+'/health',{maxRedirects:0});check(h.status()===200,'health HTTP '+s.code);const d=await h.json();check(d.ok===true&&(d.version??d.workerVersion??d.worker_version)===s.version,'health version '+s.code);
+            const g=await api.get(apiOrigin(s)+'/__r9_stage15_readonly_probe__',{maxRedirects:0});const gd=await g.json();check(g.status()===403&&gd.code==='R9_DEMO_READ_ONLY'&&gd.readOnly===true&&gd.revision===REV,'guard probe '+s.code);report.static.push({code:s.code,health:true,guard:true,pass:true});console.log('PASS health and guard',s.code);save();
+           }
+           check(report.approved,'DEMO auth approval required; no sessions started');browser=await chromium.launch({headless:true});
+           for(const s of specs){const sizes=[{width:1440,height:1000,file:'owner.html'},{width:390,height:844,file:'owner.html'}];if(s.code==='CLINIC_SHUTTLE')sizes.push({width:1024,height:768,file:'owner-ipad.html'});
+           for(const dim of sizes){const ctx=await browser.newContext({viewport:{width:dim.width,height:dim.height},serviceWorkers:'block',permissions:[]});const row={code:s.code,width:dim.width,file:dim.file,login:false,logout:false,blocked:[],pass:false};report.sessions.push(row);let token='',attempts=0, events=[],pending=[],errors=[],capture=false;
+           try{
+            await ctx.route('**/*',async route=>{const q=route.request(),u=new URL(q.url()),m=q.method();
+             if(u.origin===SITE&&u.pathname.startsWith(sitePath(s))&&['GET','HEAD'].includes(m))return route.continue();
+             if(u.origin===apiOrigin(s)){
+              if(m==='OPTIONS'&&[...s.reads,s.login,s.logout].includes(u.pathname))return route.continue();
+              if(m==='GET'&&s.reads.includes(u.pathname))return route.continue();
+              if(m==='POST'&&u.pathname===s.login&&attempts===0){let d;try{d=q.postDataJSON()}catch{}if(loginBody(s,d)){attempts++;return route.continue();}}
+              row.blocked.push({method:m,path:u.pathname});return route.abort();
+             }
+             if(!['GET','HEAD'].includes(m))row.blocked.push({method:m,path:'external'});
+             return route.abort();
+            });
+            const page=await ctx.newPage();page.on('pageerror',()=>{if(capture)errors.push('pageerror')});
+            page.on('response',r=>{const u=new URL(r.url());if(!capture||u.origin!==apiOrigin(s))return;const batch=events;pending.push((async()=>{try{const d=await r.json();const record={path:u.pathname,status:r.status(),ok:d?.ok===true};if(u.pathname===s.login&&r.request().method()==='POST'&&r.ok()&&d?.ok===true&&typeof d.token==='string'){token=d.token;row.login=roleOK(s,d);}
+             if(s.code==='GAKUDO'&&u.pathname==='/admin/dashboard')record.tenantOK=d.facility?.facilityCode===s.tenant&&d.facility?.environment==='demo'&&['owner','manager','leader'].includes(d.staff?.role);
+             batch.push(record);}catch{batch.push({path:u.pathname,status:r.status(),ok:false})}})());});
+            let first=true;
+            for(const [view,required] of Object.entries(s.routes)){
+             const result={code:s.code,width:dim.width,file:dim.file,view,pass:false};report.routes.push(result);events=[];pending=[];errors=[];capture=true;
+             try{
+              await page.goto(SITE+sitePath(s)+dim.file+'?demo=1&view='+view,{waitUntil:'domcontentloaded',timeout:30000});
+              if(first){if(s.code==='CAREPLAN')await page.locator('#careplanQuickLogin').click({timeout:15000});else if(s.code==='GAKUDO')await page.locator('#ownerDemoLogin').click({timeout:15000});else {await page.locator('#facility-code').fill(s.tenant);await page.locator('#management-code').fill('1234');await page.locator('#login-form button[type=submit]').click();}first=false;}
+              const viewId='#view'+view[0].toUpperCase()+view.slice(1);
+              if(s.code==='CLINIC_SHUTTLE'){await page.locator('[data-section="'+view+'"].is-active').first().waitFor({state:'attached',timeout:30000});await page.locator('#main-content').waitFor({state:'visible',timeout:30000});}
+              else{await page.locator(viewId).waitFor({state:'visible',timeout:30000});await page.locator('.owner-nav [data-view="'+view+'"].active').waitFor({state:'attached',timeout:30000});}
+              if(s.code==='GAKUDO'&&view==='system')await page.locator('#runSystemCheck').click();
+              const end=Date.now()+30000;
+              while(Date.now()<end){await Promise.all(pending);if(row.login&&events.some(e=>e.path===required&&e.ok&&e.status===200)&& (s.code!=='GAKUDO'||events.some(e=>e.path==='/admin/dashboard'&&e.tenantOK)))break;await page.waitForTimeout(150);}
+              await page.waitForTimeout(500);await Promise.all(pending);
+              check(row.login&&token,'DEMO login/role not confirmed');check(events.some(e=>e.path===required&&e.ok&&e.status===200),'required GET not confirmed: '+required);if(s.code==='GAKUDO')check(events.some(e=>e.path==='/admin/dashboard'&&e.tenantOK),'DEMO facility/role mismatch');
+              if(s.code==='CLINIC_SHUTTLE'){check(await page.locator('#main-content .loading-state').count()===0,'still loading');check(await page.locator('#main-content').getByText('情報を読み込めませんでした',{exact:true}).count()===0,'section error');}
+              check(!events.some(e=>e.status>=400||!e.ok),'API failure');check(!errors.length,'uncaught page error');check(!row.blocked.length,'unexpected request blocked');
+              result.api=events.map(e=>({path:e.path,status:e.status,ok:e.ok}));result.pass=true;console.log('PASS',s.code,dim.width,view);
+             }catch(e){result.error=String(e.message).split('\n')[0].slice(0,180);result.api=events.map(e=>({path:e.path,status:e.status,ok:e.ok}));console.log('HOLD',s.code,dim.width,view,result.error);throw Error('route QA failed');}finally{capture=false;save();}
+            }
+           }finally{
+            // Revoke only the token created by this browser's one approved login. No token or response body stored.
+            if(token){try{const r=await api.post(apiOrigin(s)+s.logout,{headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},data:{},maxRedirects:0});const d=await r.json();row.logout=r.ok()&&d.ok===true;}catch{row.logout=false;}}
+            await ctx.close();row.pass=row.login&&row.logout&&!row.blocked.length&&report.routes.filter(r=>r.code===s.code&&r.width===dim.width&&r.file===dim.file).length===Object.keys(s.routes).length&&report.routes.filter(r=>r.code===s.code&&r.width===dim.width&&r.file===dim.file).every(r=>r.pass);save();
+           }
+           check(row.pass,'session or cleanup failed '+s.code);
+           }}
+           report.pass=report.static.length===10&&report.routes.length===71&&report.sessions.length===7&&report.routes.every(r=>r.pass)&&report.sessions.every(r=>r.pass);check(report.pass,'incomplete QA');
+           }finally{if(browser)await browser.close();await api.dispose();save();console.log('STAGE15D',report.routes.filter(r=>r.pass).length+'/71',report.pass?'PASS':'HOLD');}
+          }
+          main().catch(()=>{console.error('STAGE15D stopped; inspect sanitized QA JSON');process.exitCode=1;}).finally(save);
+          JS
+          node --check qa.cjs
+          node qa.cjs
+      - name: Preserve sanitized QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DPRO_R9_STAGE15D_EVIDENCE
+          path: /tmp/stage15d-evidence/
+          if-no-files-found: warn
+          retention-days: 14
