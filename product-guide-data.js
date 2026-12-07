@@ -4975,6 +4975,66 @@ window.DPROProductGuide = {
     "pin": "1234",
     "cards": [
       {
+        "label": "事業所ダッシュボード",
+        "description": "担当状況・認定期限・相談状況",
+        "url": "https://dpromstk2000-lab.github.io/dpro-careplan-line/owner.html?demo=1&view=dashboard",
+        "kind": "business"
+      },
+      {
+        "label": "管理カレンダー",
+        "description": "予定・期限の確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-careplan-line/owner.html?demo=1&view=calendar",
+        "kind": "business"
+      },
+      {
+        "label": "新規相談・紹介受付",
+        "description": "相談一覧・紹介受付",
+        "url": "https://dpromstk2000-lab.github.io/dpro-careplan-line/owner.html?demo=1&view=intakes",
+        "kind": "business"
+      },
+      {
+        "label": "利用者台帳",
+        "description": "利用者情報・支援記録の入口",
+        "url": "https://dpromstk2000-lab.github.io/dpro-careplan-line/owner.html?demo=1&view=clients",
+        "kind": "business"
+      },
+      {
+        "label": "本人・家族LINE連携",
+        "description": "連携申請一覧の確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-careplan-line/owner.html?demo=1&view=links",
+        "kind": "business"
+      },
+      {
+        "label": "提出記録の確認",
+        "description": "モニタリング等の提出記録",
+        "url": "https://dpromstk2000-lab.github.io/dpro-careplan-line/owner.html?demo=1&view=monitoring",
+        "kind": "business"
+      },
+      {
+        "label": "提出書類の確認",
+        "description": "提出書類一覧。ダウンロードは制限",
+        "url": "https://dpromstk2000-lab.github.io/dpro-careplan-line/owner.html?demo=1&view=documents",
+        "kind": "business"
+      },
+      {
+        "label": "期限アラート・通知管理",
+        "description": "期限・通知状況の確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-careplan-line/owner.html?demo=1&view=notifications",
+        "kind": "business"
+      },
+      {
+        "label": "事業所設定・職員",
+        "description": "基本情報・職員の参照",
+        "url": "https://dpromstk2000-lab.github.io/dpro-careplan-line/owner.html?demo=1&view=settings",
+        "kind": "business"
+      },
+      {
+        "label": "システム確認",
+        "description": "API・DBの状態確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-careplan-line/owner.html?demo=1&view=system",
+        "kind": "business"
+      },
+      {
         "label": "利用者・家族ポータル",
         "description": "予定・書類・連絡",
         "url": "https://dpromstk2000-lab.github.io/dpro-careplan-line/member.html",
@@ -4995,7 +5055,7 @@ window.DPROProductGuide = {
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-careplan-line/demo-guide.html",
     "preparing": false,
-    "authNote": "各画面の「DEMOを体験する」からログインしてください。",
+    "authNote": "「DEMOを体験する」でログインしてください。 役割別入口は既存の認証案内に従ってください。",
     "support": [
       {
         "url": "https://dpromstk2000-lab.github.io/dpro-careplan-line/guide-center.html",
@@ -5030,7 +5090,8 @@ window.DPROProductGuide = {
         "originalLabel": "詳細マニュアルPDFを開く"
       }
     ],
-    "checkStatus": "既存のSYSTEM CHECKソースを確認済み。営業前準備・認証・実APIなどを含む管理用画面のため、一般の公開体験入口には追加していません。"
+    "checkStatus": "管理DEMOのシステム確認は参照用です。本番稼働の合格を示すものではありません。",
+    "modeNote": "公開DEMOは架空データの閲覧専用です。保存・変更・承認・LINE送信・共有初期化はできません。実情報を入力しないでください。"
   },
   "WELFARE": {
     "name": "福祉用具レンタル・販売",
@@ -5567,6 +5628,78 @@ window.DPROProductGuide = {
     "pin": "1234",
     "cards": [
       {
+        "label": "管理ダッシュボード",
+        "description": "当日の利用・安全状況",
+        "url": "https://dpromstk2000-lab.github.io/dpro-gakudo-line/owner.html?view=dashboard",
+        "kind": "business"
+      },
+      {
+        "label": "管理カレンダー",
+        "description": "利用予定・日別定員",
+        "url": "https://dpromstk2000-lab.github.io/dpro-gakudo-line/owner.html?view=calendar",
+        "kind": "business"
+      },
+      {
+        "label": "申請・変更依頼",
+        "description": "欠席・利用・お迎え変更",
+        "url": "https://dpromstk2000-lab.github.io/dpro-gakudo-line/owner.html?view=requests",
+        "kind": "business"
+      },
+      {
+        "label": "児童・保護者台帳",
+        "description": "児童・保護者情報の確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-gakudo-line/owner.html?view=children",
+        "kind": "business"
+      },
+      {
+        "label": "長期休暇・日別定員",
+        "description": "日別定員・待機状況",
+        "url": "https://dpromstk2000-lab.github.io/dpro-gakudo-line/owner.html?view=capacity",
+        "kind": "business"
+      },
+      {
+        "label": "通知・警告管理",
+        "description": "通知と警告の確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-gakudo-line/owner.html?view=notifications",
+        "kind": "business"
+      },
+      {
+        "label": "LINE連携申請",
+        "description": "本人確認・連携申請の一覧",
+        "url": "https://dpromstk2000-lab.github.io/dpro-gakudo-line/owner.html?view=line",
+        "kind": "business"
+      },
+      {
+        "label": "安全管理",
+        "description": "入退室・お迎え等の安全状況",
+        "url": "https://dpromstk2000-lab.github.io/dpro-gakudo-line/owner.html?view=safety",
+        "kind": "business"
+      },
+      {
+        "label": "職員管理",
+        "description": "職員・権限の確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-gakudo-line/owner.html?view=staff",
+        "kind": "business"
+      },
+      {
+        "label": "施設設定",
+        "description": "基本情報・開所時間・定員",
+        "url": "https://dpromstk2000-lab.github.io/dpro-gakudo-line/owner.html?view=facility",
+        "kind": "business"
+      },
+      {
+        "label": "操作履歴",
+        "description": "操作履歴の参照",
+        "url": "https://dpromstk2000-lab.github.io/dpro-gakudo-line/owner.html?view=audit",
+        "kind": "business"
+      },
+      {
+        "label": "システム確認",
+        "description": "API・DBの状態確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-gakudo-line/owner.html?view=system",
+        "kind": "business"
+      },
+      {
         "label": "保護者画面",
         "description": "欠席・利用変更・お迎え連絡",
         "url": "https://dpromstk2000-lab.github.io/dpro-gakudo-line/member.html?demo=1",
@@ -5613,7 +5746,9 @@ window.DPROProductGuide = {
         "originalLabel": "Detailed Manual PDF"
       }
     ],
-    "checkStatus": "既存のSYSTEM CHECKソースを確認済み。営業前準備・認証・実APIなどを含む管理用画面のため、一般の公開体験入口には追加していません。"
+    "checkStatus": "管理DEMOのシステム確認は参照用です。本番稼働の合格を示すものではありません。",
+    "authNote": "「管理者 田中として体験」でログインしてください。 役割別入口は既存の認証案内に従ってください。",
+    "modeNote": "公開DEMOは架空データの閲覧専用です。保存・変更・承認・LINE送信・共有初期化はできません。実情報を入力しないでください。"
   },
   "PETSALON": {
     "name": "ペットサロン",
@@ -7318,6 +7453,60 @@ window.DPROProductGuide = {
     "pin": "1234",
     "cards": [
       {
+        "label": "当日運行・配車",
+        "description": "当日の送迎便・配車状況",
+        "url": "https://dpromstk2000-lab.github.io/dpro-clinic-shuttle-line/owner.html?demo=1&view=today",
+        "kind": "business"
+      },
+      {
+        "label": "患者・利用者台帳",
+        "description": "送迎対象者の確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-clinic-shuttle-line/owner.html?demo=1&view=riders",
+        "kind": "business"
+      },
+      {
+        "label": "家族・連携管理",
+        "description": "家族情報と連携状況",
+        "url": "https://dpromstk2000-lab.github.io/dpro-clinic-shuttle-line/owner.html?demo=1&view=families",
+        "kind": "business"
+      },
+      {
+        "label": "定期予定・乗降場所",
+        "description": "定期送迎の予定と乗降場所",
+        "url": "https://dpromstk2000-lab.github.io/dpro-clinic-shuttle-line/owner.html?demo=1&view=schedules",
+        "kind": "business"
+      },
+      {
+        "label": "予約一覧",
+        "description": "送迎予約と帰宅便の確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-clinic-shuttle-line/owner.html?demo=1&view=reservations",
+        "kind": "business"
+      },
+      {
+        "label": "車両・スタッフ管理",
+        "description": "車両と担当者の確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-clinic-shuttle-line/owner.html?demo=1&view=resources",
+        "kind": "business"
+      },
+      {
+        "label": "変更依頼",
+        "description": "欠席・時間変更等の一覧",
+        "url": "https://dpromstk2000-lab.github.io/dpro-clinic-shuttle-line/owner.html?demo=1&view=changes",
+        "kind": "business"
+      },
+      {
+        "label": "受付・連絡管理",
+        "description": "電話・連絡受付の確認",
+        "url": "https://dpromstk2000-lab.github.io/dpro-clinic-shuttle-line/owner.html?demo=1&view=contacts",
+        "kind": "business"
+      },
+      {
+        "label": "施設設定",
+        "description": "送迎条件・施設設定の参照",
+        "url": "https://dpromstk2000-lab.github.io/dpro-clinic-shuttle-line/owner.html?demo=1&view=settings",
+        "kind": "business"
+      },
+      {
         "label": "管理iPad",
         "description": "iPad画面を開く",
         "url": "https://dpromstk2000-lab.github.io/dpro-clinic-shuttle-line/owner-ipad.html",
@@ -7338,7 +7527,7 @@ window.DPROProductGuide = {
     ],
     "guide": "https://dpromstk2000-lab.github.io/dpro-clinic-shuttle-line/",
     "preparing": false,
-    "authNote": "管理画面は1234。運転員・家族画面は公開デモポータルの専用ID・PIN案内に従ってください。",
+    "authNote": "管理コード1234でログインしてください。 役割別入口は既存の認証案内に従ってください。",
     "support": [
       {
         "url": "DPRO_TUTORIAL_CLINIC_SHUTTLE_QUICK_START_V1.0.pdf",
@@ -7357,7 +7546,8 @@ window.DPROProductGuide = {
         "originalLabel": "詳細操作マニュアル"
       }
     ],
-    "checkStatus": "既存のSYSTEM CHECKソースを確認済み。営業前準備・認証・実APIなどを含む管理用画面のため、一般の公開体験入口には追加していません。"
+    "checkStatus": "管理DEMOのシステム確認は参照用です。本番稼働の合格を示すものではありません。",
+    "modeNote": "公開DEMOは架空データの閲覧専用です。保存・変更・承認・LINE送信・共有初期化はできません。実情報を入力しないでください。"
   },
   "MAINTENANCE": {
     "name": "設備保守・定期点検",
