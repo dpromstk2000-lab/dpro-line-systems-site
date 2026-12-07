@@ -1,0 +1,373 @@
+name: DPRO R9 Central Stage 10 - PEST public and KSH fixture integration
+'on':
+  workflow_dispatch: null
+permissions:
+  contents: write
+concurrency:
+  group: dpro-r9-stage10-central
+  cancel-in-progress: false
+jobs:
+  integrate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+    - name: Guard source and build isolated candidates
+      shell: bash
+      run: |-
+        set -euo pipefail
+        mkdir -p /tmp/r9-stage10-evidence /tmp/r9-stage10-browser
+        cat > /tmp/r9-stage10-plan.json <<'PLAN'
+        {
+          "central_base": "047d28ee0797fd87ae1533baff74ff87bb9d610d",
+          "catalog_blob": "7de83863fd9a3152b76885244b24a96a17807d1e",
+          "portal_blob": "183172d12909a2e6744382dfed24a8fdf753d804",
+          "pest": {
+            "commit": "d9eb0d1d4b5887327148a793280a9c63d96ba9c5",
+            "assets": {
+              "owner.html": "53bb92f2fbcc39f82f15b5f658f8352a9ee29d77",
+              "staff.html": "b28a4015b33d892eae70e3f425da6682ba7cf8dd",
+              "inquiry.html": "67f46eb46c6ca423abd8c80bbe6d82d4ad9abc82",
+              "customer.html": "e514c27c296d9980ee6b8a22ea38fc16c50e9fcc",
+              "owner-ipad.html": "eca6b04d674b80e022644d7a944720f14e861083",
+              "config.js": "c1dcb7aed06df4668856b0a524e982315e111a51",
+              "demo-core.js": "d603391d2e706802af959a403296fcfc60d535d3",
+              "ui.js": "0e5cd84329ca17663a35228210e2e9e609aaecd3",
+              "owner-app.js": "350bec74906c0efbbdb48c8ae5ac120408ad0172",
+              "staff-app.js": "d4ade7539dc6a0a767473df03b0a1af85fc9ba12",
+              "owner-ipad-app.js": "2cb0117eb4eaf99d64ec1f43926f048f50c25d38",
+              "customer-app.js": "dbccf84da3e45be2dc25e333c837277e2284dba1",
+              "pest-demo-r1.js": "9161d0c14fec0d17819f6c77e118412a129cf8af",
+              "styles.css": "9ab1b3cdf6d446c0abe16cb0e466e6e311495a77"
+            },
+            "cards": [
+              {
+                "label": "案件ボード（管理画面内）",
+                "description": "案件・状態・担当・次回表示。同じ画面内の指定位置へ",
+                "url": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/owner.html?demo=1&view=cases",
+                "kind": "business"
+              },
+              {
+                "label": "現場カルテ（管理画面内）",
+                "description": "Evidence Chain・Next Action・状態変更。同じ画面内の指定位置へ",
+                "url": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/owner.html?demo=1&view=detail",
+                "kind": "business"
+              },
+              {
+                "label": "報告承認（管理画面内）",
+                "description": "確認待ち報告の模擬承認。同じ画面内の指定位置へ",
+                "url": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/owner.html?demo=1&view=reports",
+                "kind": "business"
+              },
+              {
+                "label": "WEB相談受付（模擬）",
+                "description": "相談フォームと受付完了表示。実送信・案件登録なし",
+                "url": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/inquiry.html?demo=1",
+                "kind": "role"
+              },
+              {
+                "label": "お客様マイページ",
+                "description": "架空案件・相談メモ・次回予定・Evidence",
+                "url": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/customer.html?demo=1",
+                "kind": "role"
+              },
+              {
+                "label": "現場スタッフ",
+                "description": "担当案件・所見メモ・下書き・薬剤・安全確認・報告作成（模擬）",
+                "url": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/staff.html?demo=1",
+                "kind": "role"
+              },
+              {
+                "label": "現場iPad（閲覧・説明）",
+                "description": "物件・区画・トラップ捕獲数。図面PIN編集は説明のみ",
+                "url": "https://dpromstk2000-lab.github.io/dpro-pest-env-line/owner-ipad.html?demo=1",
+                "kind": "role"
+              }
+            ],
+            "path": "systems/pest-env.html",
+            "blob": "bb7ed736be1a258b001922a82ca3c4e350b93281"
+          },
+          "ksh": {
+            "commit": "e4b9dbaa7eb72764e6044a82b0463f60613b9d31",
+            "demo_blob": "31a7b1ed8442ac62f501a27db752e8699c424711",
+            "path": "systems/car-service.html",
+            "blob": "6d4249bb45fcb6340f507de30288baec62c6b559",
+            "old": {
+              "cards": [
+                {
+                  "label": "お客様受付・車両情報",
+                  "description": "受付相談・希望内容",
+                  "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/index-product-demo.html",
+                  "kind": "role"
+                },
+                {
+                  "label": "マイカーページ",
+                  "description": "見積確認・承認・整備履歴",
+                  "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/member.html?demo=1",
+                  "kind": "role"
+                },
+                {
+                  "label": "受付iPad",
+                  "description": "整備進捗・現場対応",
+                  "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/owner-ipad.html?embed_demo=1",
+                  "kind": "role"
+                }
+              ],
+              "authNote": "製品紹介用の画面です。管理系は更新を抑止する体験モードです。"
+            },
+            "new": {
+              "cards": [
+                {
+                  "label": "今日やること",
+                  "description": "本日の受付・入庫・整備の状況",
+                  "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1&r9=today",
+                  "kind": "business"
+                },
+                {
+                  "label": "相談一覧",
+                  "description": "受付・相談内容の確認",
+                  "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1&r9=inquiries",
+                  "kind": "business"
+                },
+                {
+                  "label": "入庫予定・カレンダー",
+                  "description": "予約・入庫予定・整備進捗の確認",
+                  "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1&r9=reservations",
+                  "kind": "business"
+                },
+                {
+                  "label": "営業候補",
+                  "description": "営業候補・次回案内の確認",
+                  "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1&r9=opportunities",
+                  "kind": "business"
+                },
+                {
+                  "label": "チャット候補",
+                  "description": "車検・オイル交換・見積のフォロー候補（送信なし）",
+                  "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1&r9=followups",
+                  "kind": "business"
+                },
+                {
+                  "label": "オーナー確認",
+                  "description": "完了売上・月次集計の確認",
+                  "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1&r9=ownerSales",
+                  "kind": "business"
+                },
+                {
+                  "label": "顧客・車両",
+                  "description": "顧客・車両の台帳",
+                  "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1&r9=customers",
+                  "kind": "business"
+                },
+                {
+                  "label": "店舗設定",
+                  "description": "店舗・営業日・臨時休業の閲覧",
+                  "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1&r9=settings",
+                  "kind": "business"
+                },
+                {
+                  "label": "HP・予約設定",
+                  "description": "公開サービス・お知らせ・受付設定の閲覧",
+                  "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1&r9=website",
+                  "kind": "business"
+                },
+                {
+                  "label": "お客様受付・車両情報",
+                  "description": "既存受付画面・架空情報のみ。実予約・実送信なし",
+                  "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/index-product-demo.html",
+                  "kind": "role"
+                },
+                {
+                  "label": "マイカーページ",
+                  "description": "既存マイカーページ・表示例。見積の実承認や本番履歴ではない",
+                  "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/member.html?demo=1",
+                  "kind": "role"
+                },
+                {
+                  "label": "受付iPad",
+                  "description": "既存受付iPad・整備進捗の閲覧用DEMO",
+                  "url": "https://dpromstk2000-lab.github.io/line-shaken-liff/owner-ipad.html?embed_demo=1",
+                  "kind": "role"
+                }
+              ],
+              "authNote": "閲覧専用の公開DEMOは自動開始します。架空データで、実際の予約・設定変更・LINE送信は行いません。各カードは別タブで開きます。"
+            },
+            "style": "<style id=\"r9-stage10-ksh-css\">.r9-ksh-entry{box-sizing:border-box;margin:1.2rem 0 0;padding:1rem;border:1px solid #c8e2d3;border-radius:14px;background:#163d2e;color:white;text-align:left}.r9-ksh-entry h3{color:white;font-size:clamp(19px,2vw,24px);margin:0 0 .5rem}.r9-ksh-entry p{color:#e5f3eb;line-height:1.7}.r9-ksh-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem}.r9-ksh-card{display:flex;flex-direction:column;gap:.35rem;min-width:0;min-height:80px;padding:.85rem;border:1px solid #d5e8db;border-radius:10px;background:white!important;color:#173b2c!important;text-decoration:none!important;overflow-wrap:anywhere}.r9-ksh-card strong{color:#173b2c!important}.r9-ksh-card small{color:#395a4d!important}.r9-ksh-card:focus-visible,.r9-ksh-card:hover{outline:3px solid #75e8b4;outline-offset:2px}@media(max-width:1100px){.r9-ksh-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:740px){.r9-ksh-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:360px){.r9-ksh-grid{grid-template-columns:1fr}}</style>",
+            "fragment": "<div class=\"r9-ksh-entry\" id=\"r9-stage10-ksh\" aria-labelledby=\"r9-ksh-title\"><h3 id=\"r9-ksh-title\">体験したい業務を選ぶ</h3><p>架空データ専用の閲覧体験です。管理画面は自動開始します。実予約、設定変更、実承認、LINE送信は行いません。商用稼働の安全確認とは別です。</p><div class=\"r9-ksh-grid\"><a class=\"r9-ksh-card\" href=\"https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1&amp;r9=today\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>今日やること</strong><small>本日の受付・入庫・整備の状況</small></a><a class=\"r9-ksh-card\" href=\"https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1&amp;r9=inquiries\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>相談一覧</strong><small>受付・相談内容の確認</small></a><a class=\"r9-ksh-card\" href=\"https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1&amp;r9=reservations\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>入庫予定・カレンダー</strong><small>予約・入庫予定・整備進捗の確認</small></a><a class=\"r9-ksh-card\" href=\"https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1&amp;r9=opportunities\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>営業候補</strong><small>営業候補・次回案内の確認</small></a><a class=\"r9-ksh-card\" href=\"https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1&amp;r9=followups\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>チャット候補</strong><small>車検・オイル交換・見積のフォロー候補（送信なし）</small></a><a class=\"r9-ksh-card\" href=\"https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1&amp;r9=ownerSales\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>オーナー確認</strong><small>完了売上・月次集計の確認</small></a><a class=\"r9-ksh-card\" href=\"https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1&amp;r9=customers\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>顧客・車両</strong><small>顧客・車両の台帳</small></a><a class=\"r9-ksh-card\" href=\"https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1&amp;r9=settings\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>店舗設定</strong><small>店舗・営業日・臨時休業の閲覧</small></a><a class=\"r9-ksh-card\" href=\"https://dpromstk2000-lab.github.io/line-shaken-liff/dashboard.html?embed_demo=1&amp;r9=website\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>HP・予約設定</strong><small>公開サービス・お知らせ・受付設定の閲覧</small></a><a class=\"r9-ksh-card\" href=\"https://dpromstk2000-lab.github.io/line-shaken-liff/index-product-demo.html\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>お客様受付・車両情報</strong><small>既存受付画面・架空情報のみ。実予約・実送信なし</small></a><a class=\"r9-ksh-card\" href=\"https://dpromstk2000-lab.github.io/line-shaken-liff/member.html?demo=1\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>マイカーページ</strong><small>既存マイカーページ・表示例。見積の実承認や本番履歴ではない</small></a><a class=\"r9-ksh-card\" href=\"https://dpromstk2000-lab.github.io/line-shaken-liff/owner-ipad.html?embed_demo=1\" target=\"_blank\" rel=\"noopener noreferrer\"><strong>受付iPad</strong><small>既存受付iPad・整備進捗の閲覧用DEMO</small></a></div></div>"
+          },
+          "holds": {
+            "CAREPLAN": "live auth POST/tenant isolation not cleared",
+            "CLINIC_SHUTTLE": "login-related DB update source / shared demo not cleared",
+            "YAKINIKU": "read-only candidate route tested, not deployed; normal unblocked DEMO mutation safety not cleared",
+            "SALESNAVI": "private source and action details unavailable",
+            "GAKUDO": "login staff/audit writes and isolation HOLD",
+            "GREEN": "layout only; Fukuoka production protected",
+            "DENTAL": "layout only; management separation HOLD",
+            "KSH commercial": "legacy direct worker and CAR02 HOLD retained"
+          }
+        }
+        PLAN
+        cat > /tmp/r9-stage10-prep.py <<'PY'
+        import json,hashlib,pathlib,re,subprocess,copy
+        P=pathlib.Path('.'); E=pathlib.Path('/tmp/r9-stage10-evidence'); C=E/'candidate'; C.mkdir(parents=True,exist_ok=True)
+        m=json.loads(pathlib.Path('/tmp/r9-stage10-plan.json').read_text()); blob=lambda b:hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()
+        def read(p,h):
+         b=(P/p).read_bytes();assert blob(b)==h,'baseline changed '+p;return b
+        # Only allow a new workflow commit above the previously confirmed content.
+        assert subprocess.run(['git','merge-base','--is-ancestor',m['central_base'],'HEAD']).returncode==0
+        changed=subprocess.check_output(['git','diff','--name-only',m['central_base'],'HEAD'],text=True).splitlines()
+        assert set(changed)<= {'.github/workflows/dpro-r9-central-stage10.yml'},changed
+        raw=read('product-guide-data.js',m['catalog_blob']).decode();a=raw.index('{');b=raw.rindex('}')+1;orig=json.loads(raw[a:b]);assert len(orig)==58
+        portal=read('product-guide.html',m['portal_blob']).decode();read(m['pest']['path'],m['pest']['blob']);assert orig['DPRO_PEST_ENV']['cards']==m['pest']['cards']
+        r=m['ksh'];h=read(r['path'],r['blob']).decode();assert all(orig['KSH'].get(k)==v for k,v in r['old'].items());assert len(r['new']['cards'])==12;assert {v['url'] for v in r['old']['cards']}<={v['url'] for v in r['new']['cards']}
+        ms=list(re.finditer(r'<section\b[^>]*\bid="live"[^>]*>[\s\S]*?</section>',h));assert len(ms)==1 and h.count('</head>')==1 and 'r9-stage10-ksh' not in h
+        mm=ms[0];s=mm.group();end=re.search(r'</div>\s*</section>$',s);assert end;h=h[:mm.start()]+s[:end.start()]+r['fragment']+s[end.start():]+h[mm.end():];h=h.replace('</head>',r['style']+'</head>',1)
+        dest=C/r['path'];dest.parent.mkdir(parents=True,exist_ok=True);dest.write_text(h)
+        new=copy.deepcopy(orig);new['KSH'].update(r['new']);assert {k for k in orig if orig[k]!=new[k]}=={'KSH'};assert all(orig['KSH'].get(k)==new['KSH'].get(k) for k in set(orig['KSH'])|set(new['KSH']) if k not in ('cards','authNote'))
+        (C/'product-guide-data.js').write_text(raw[:a]+json.dumps(new,ensure_ascii=False,indent=2)+raw[b:]);subprocess.run(['node','--check',str(C/'product-guide-data.js')],check=True)
+        old='product-guide-data.js?v=20261206-r9-stage9';assert portal.count(old)==1;(C/'product-guide.html').write_text(portal.replace(old,'product-guide-data.js?v=20261207-r9-stage10',1))
+        (E/'INVENTORY_58.json').write_text(json.dumps({'count':len(orig),'rows':[{'code':k,'detail':v.get('detail'),'lp':v.get('lp'),'flyer':v.get('flyer'),'official':v.get('official'),'cards':len(v.get('cards',[])),'primary':v.get('primary',{}).get('url'),'preparing':v.get('preparing')} for k,v in orig.items()],'hold':m['holds'],'scope':'source inventory only; no claim of 58 operational QA'},ensure_ascii=False,indent=2))
+        print('PASS baseline, 58 rows, only KSH cards/authNote candidate, R8 protected fields unchanged')
+        PY
+        cat > /tmp/r9-stage10-browser/central.cjs <<'JS'
+        const {chromium,request}=require('playwright'),fs=require('fs'),path=require('path'),assert=require('node:assert/strict'),crypto=require('crypto');
+        const P=JSON.parse(fs.readFileSync('/tmp/r9-stage10-plan.json')),M=P.pest,OUT='/tmp/r9-stage10-evidence',ROOT=process.env.GITHUB_WORKSPACE,BASE='https://dpromstk2000-lab.github.io/dpro-line-systems-site/',PEST='https://dpromstk2000-lab.github.io/dpro-pest-env-line/',A='/tmp/r9-pest-assets';
+        const report={groups:{},tests:[],scope:'PEST public links and static bytes, isolated PEST replay, KSH central candidate only, no production API or login'};const save=()=>fs.writeFileSync(OUT+'/STAGE10_QA.json',JSON.stringify(report,null,2));
+        async function check(code,name,fn){try{await fn();report.tests.push({code,name,pass:true});console.log('PASS '+code+' '+name);return true}catch(e){report.tests.push({code,name,pass:false,error:String(e.message).slice(0,500)});console.log('HOLD '+code+' '+name+' '+String(e.message).slice(0,250));return false}finally{save()}}
+        const ext=p=>({'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.jpeg':'image/jpeg','.json':'application/json'}[path.extname(p)]||'application/octet-stream');
+        const blob=b=>crypto.createHash('sha1').update(Buffer.from('blob '+b.length+'\0')).update(b).digest('hex');
+        const routes=[['cases','#r9-demo-cases','案件ボード'],['detail','#detail','Evidence Chain'],['reports','#r9-demo-reports','報告承認']];
+        async function getExact(api,url,b){const res=await api.get(url,{timeout:20000,maxRedirects:0});assert.equal(res.status(),200);assert.ok((await res.body()).equals(b),'public bytes differ '+url)}
+        async function pestDemo(browser,w,c){const ctx=await browser.newContext({viewport:{width:w,height:900},serviceWorkers:'block',permissions:[]});const blocked=[],errors=[];try{await ctx.route('**/*',r=>{const q=r.request(),u=new URL(q.url());if(q.method()==='GET'&&u.href.startsWith(PEST)){const n=decodeURIComponent(u.pathname.slice(new URL(PEST).pathname.length));if(Object.hasOwn(M.assets,n))return r.fulfill({status:200,contentType:ext(n),body:fs.readFileSync(path.join(A,n))})}if(!u.pathname.endsWith('/favicon.ico'))blocked.push(q.method()+' '+u.origin+u.pathname);return r.abort()});const p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));await p.goto(c.url,{waitUntil:'domcontentloaded'});const u=new URL(c.url),v=u.searchParams.get('view');assert.equal(u.searchParams.get('demo'),'1');if(v){const target=routes.find(x=>x[0]===v);assert.ok(target);const el=p.locator(target[1]);await el.waitFor();assert.match(await el.innerText(),new RegExp(target[2]));assert.ok(await el.evaluate(e=>{const b=e.getBoundingClientRect();return b.top<innerHeight&&b.bottom>0}),'target not in viewport')}else if(u.pathname.endsWith('/staff.html')){await p.locator('#detail #inspection').waitFor();assert.ok(await p.locator('#inspection').isDisabled());assert.ok(await p.locator('#treatment').isDisabled());assert.match(await p.locator('#app').innerText(),/本日の担当/)}else if(u.pathname.endsWith('/customer.html')){await p.locator('#detail').waitFor();assert.match(await p.locator('#app').innerText(),/ご依頼・ご相談/)}else if(u.pathname.endsWith('/owner-ipad.html')){await p.locator('#app').waitFor();assert.match(await p.locator('#app').innerText(),/捕獲数/)}else{await p.locator('#form').waitFor();assert.match(await p.locator('body').innerText(),/架空データ専用/)}assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow');assert.deepEqual(errors,[]);assert.deepEqual(blocked,[]);await p.screenshot({path:OUT+'/PEST-'+w+'-'+(v||u.pathname.split('/').pop())+'.png'});}finally{await ctx.close()}}
+
+        async function centralUI(browser,row,w,portal,live){const ctx=await browser.newContext({viewport:{width:w,height:900},serviceWorkers:'block',permissions:[]});let expectedPopup=null;const found=[];try{await ctx.route('**/*',r=>{const q=r.request(),u=new URL(q.url());if(q.method()!=='GET')return r.abort();if(expectedPopup&&u.href===expectedPopup&&q.resourceType()==='document'){found.push(u.href);return r.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>QA intercepted destination</title>'})}if(!u.href.startsWith(BASE))return r.abort();if(live)return r.continue();const rel=decodeURIComponent(u.pathname.slice(new URL(BASE).pathname.length)),disk=path.resolve(ROOT,rel);if(!disk.startsWith(path.resolve(ROOT)+path.sep))return r.abort();let f=path.join(OUT,'candidate',rel);if(!fs.existsSync(f))f=disk;if(!fs.existsSync(f)||!fs.statSync(f).isFile())return r.abort();return r.fulfill({status:200,contentType:ext(f),body:fs.readFileSync(f)})});const p=await ctx.newPage(),res=await p.goto(BASE+(portal?'product-guide.html?code='+row.code+'&view=demo':row.path),{waitUntil:'domcontentloaded'});assert.equal(res.status(),200);const block=p.locator(portal?'#experience':row.selector);await block.waitFor({timeout:15000});for(const c of row.cards){const a=block.locator('a').filter({hasText:c.label});const matched=await a.evaluateAll((els,u)=>els.filter(e=>e.href===u).length,c.url);assert.equal(matched,1,c.label);const link=block.locator('a[href='+JSON.stringify(c.url)+']');assert.equal(await link.count(),1,c.label);assert.ok(await link.isVisible());assert.equal(await link.getAttribute('target'),'_blank');expectedPopup=c.url;const popup=ctx.waitForEvent('page',{timeout:10000});await link.click();const next=await popup;await next.waitForLoadState('domcontentloaded');assert.equal(next.url(),c.url);await next.close();assert.equal(found.pop(),c.url);expectedPopup=null;}assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow');await block.scrollIntoViewIfNeeded();await p.screenshot({path:OUT+'/'+row.code+'-'+w+(portal?'-portal':'-detail')+'.png'});}finally{await ctx.close()}}
+        (async()=>{fs.mkdirSync(A,{recursive:true});const api=await request.newContext();const browser=await chromium.launch();try{let pestOK=true;for(const [n,h] of Object.entries(M.assets)){pestOK=(await check('PEST','public pinned bytes '+n,async()=>{const r=await api.get('https://raw.githubusercontent.com/dpromstk2000-lab/dpro-pest-env-line/'+M.commit+'/'+n,{timeout:20000,maxRedirects:0});assert.equal(r.status(),200);const b=await r.body();assert.equal(blob(b),h);await getExact(api,PEST+n,b);fs.writeFileSync(path.join(A,n),b)}))&&pestOK}if(pestOK){for(const c of M.cards)pestOK=(await check('PEST','native static '+c.label,()=>getExact(api,c.url,fs.readFileSync(path.join(A,new URL(c.url).pathname.split('/').pop())))))&&pestOK;for(const w of [1440,390])for(const c of M.cards)pestOK=(await check('PEST',w+' isolated '+c.label,()=>pestDemo(browser,w,c)))&&pestOK}for(const w of [1440,390])for(const portal of [false,true])pestOK=(await check('PEST',w+(portal?' portal':' detail')+' published links',()=>centralUI(browser,{code:'DPRO_PEST_ENV',path:M.path,selector:'#r9e-dpro-pest-env',cards:M.cards},w,portal,true)))&&pestOK;report.groups.PEST={status:pestOK?'PASS_PUBLIC_POST_QA':'HOLD',scope:'7 public destinations, 14 isolated screen checks, 4 public central card/click groups'};let kOK=true;for(const w of [1440,390])for(const portal of [false,true])kOK=(await check('KSH',w+(portal?' portal':' detail')+' isolated central candidate links',()=>centralUI(browser,{code:'KSH',path:P.ksh.path,selector:'#r9-stage10-ksh',cards:P.ksh.new.cards},w,portal,false)))&&kOK;report.groups.KSH={status:kOK?'PASS_CENTRAL_CANDIDATE':'HOLD',scope:'central links only; live fixture gate separately required; commercial HOLD retained'};save();if(!pestOK||!kOK)process.exitCode=1;}finally{await browser.close();await api.dispose();save()}})().catch(e=>{console.error(e);save();process.exitCode=1});
+
+        JS
+        cat > /tmp/r9-stage10-browser/ksh.cjs <<'JS'
+        const fs=require('node:fs'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+        const {chromium}=require('playwright');
+        const ORIGIN='https://dpromstk2000-lab.github.io',ROOT='/line-shaken-liff/',BASE=ORIGIN+ROOT;
+        const ADAPTER='https://ropwvdnohadwxfbkcopx.supabase.co/functions/v1/dpro-car-service-control-adapter';
+        const OUT='car-service-r9-evidence';fs.mkdirSync(OUT,{recursive:true});
+        const files=['dashboard.html','index-product-demo.html','member.html','owner-ipad.html'];
+        const candidate='32f8db69ca3372d72d3d8fb25ce795ffae31c0fff443761f2ebecc5fbd579904';
+        const routes=[['today','今日やること',['dashboard'],'#kpiOpenInquiries'],['inquiries','相談一覧',['inquiries'],'#inquiryTableBody'],['reservations','入庫予定',['reservations','customers'],'#reservationTableBody'],['opportunities','営業候補',['triggers','completed-sales','monthly-sales'],'#opportunityTableBody'],['followups','チャット候補',['message-templates','followup-candidates'],'#nextFollowupCockpit'],['ownerSales','オーナー確認',['triggers','completed-sales','monthly-sales'],'#completedSalesTableBody'],['customers','顧客・車両',['customers'],'#customerTableBody'],['settings','店舗設定',['business-days','special-days'],'#businessDaysGrid'],['website','ホームページ・予約設定',['website-admin/bootstrap'],'#wb3DataStatus']];
+        const roles=[['customer','index-product-demo.html','',['public/shop-settings','public/calendar']],['member','member.html','?demo=1',['public/shop-settings']],['ipad','owner-ipad.html','?embed_demo=1',['shop-settings','dashboard']]];
+        const apiAllowed=new Set(['shop-settings','dashboard','inquiries','reservations','customers','followup-candidates','followup-actions','message-templates','triggers','completed-sales','monthly-sales','business-days','special-days','website-admin/bootstrap','public/site-bootstrap','public/shop-settings','public/calendar','public/services','public/notices','public/reservation-time-options','reservation-time-options']);
+        const assets=new Set(['dpro-tutorial-car-service.css','dpro-car-ui-r2.css','car-service-brushup-r1.css','dpro-car-ui-r2.js','car-service-brushup-r1.js','ksh-next-5-owner-estimate.js','ksh-next-8-followup-cockpit.js','dpro-tutorial-car-service.js','ksh-next-5-member-estimate.js','ksh-next-7-member-history.js','ksh-next-6-ipad-operations.js']);
+        const PinnedCommit='e4b9dbaa7eb72764e6044a82b0463f60613b9d31';
+        const report={commit:PinnedCommit,checkedAt:new Date().toISOString(),files:{},tests:[],api:[],blocked:[],layout:[],pass:false};
+        const sha=b=>crypto.createHash('sha256').update(b).digest('hex'),save=()=>fs.writeFileSync(OUT+'/QA_RESULT.json',JSON.stringify(report,null,2));
+        const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+        async function check(name,fn){let t={name,pass:false};report.tests.push(t);try{await fn();t.pass=true;}catch(e){t.error=String(e.message).slice(0,2500);console.error('FAIL '+name+': '+t.error);}finally{save();}}
+        async function published(){assert.equal(sha(fs.readFileSync('dashboard.html')),candidate,'R9 candidate not checked out');for(let i=0;i<24;i++){let ok=true;for(const name of [...files,...assets]){const expected=sha(fs.readFileSync(name));try{const res=await fetch(BASE+name+'?r9qa='+Date.now(),{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(12000)});const actual=sha(Buffer.from(await res.arrayBuffer()));report.files[name]={status:res.status,expected,actual};if(!res.ok||actual!==expected)ok=false;}catch(e){ok=false;report.files[name]={error:e.message};}}save();if(ok)return;await sleep(5000);}throw Error('Published HTML/JS/CSS do not match checkout');}
+        async function context(browser,width,file,query,label){const ctx=await browser.newContext({viewport:{width,height:width===390?844:1000},serviceWorkers:'block',permissions:[]});const seen=[],blocked=[],errors=[];const expectedUrl=BASE+file+query;
+          await ctx.route('**/*',async r=>{const req=r.request(),u=new URL(req.url()),method=req.method(),kind=req.resourceType();const note={test:label,method,origin:u.origin,path:u.pathname,kind};
+            if(u.origin===ORIGIN&&method==='GET'&&u.pathname.startsWith(ROOT)){
+              const name=u.pathname.slice(ROOT.length);
+              if((kind==='document'&&u.href===expectedUrl)||(kind!=='document'&&assets.has(name)))return r.continue();
+              if(name==='favicon.ico'){return r.abort();}
+            }
+            // The member page still contains the pre-existing external SDK script. Suppress it in QA; demo branch does not use LIFF.
+            if(file==='member.html'&&method==='GET'&&u.href==='https://static.line-scdn.net/liff/edge/2/sdk.js'&&kind==='script'){report.blocked.push({...note,expected:true,reason:'existing LINE SDK; deliberately not loaded in QA'});return r.abort();}
+            if(u.origin===new URL(ADAPTER).origin&&u.href.startsWith(ADAPTER+'/')){
+              const suffix=u.pathname.slice(new URL(ADAPTER).pathname.length),m=suffix.match(/^\/(wangan|ksh)\/api\/(.+)$/);
+              if(m&&apiAllowed.has(m[2])){
+                const h=await req.allHeaders();
+                if(method==='OPTIONS'&&h['access-control-request-method']==='GET'&&(h['access-control-request-headers']||'').toLowerCase().includes('x-dpro-demo'))return r.continue();
+                if(method==='GET'&&h['x-dpro-demo']==='1'&&!h.authorization&&!h['x-line-id-token']&&!h.cookie){
+                  try{const upstream=await r.fetch({maxRedirects:0,timeout:15000,headers:{origin:ORIGIN,'x-dpro-demo':'1',accept:'application/json',...(h['content-type']?{'content-type':h['content-type']}: {})}});assert.equal(upstream.status(),200,'Demo API HTTP '+suffix);const data=await upstream.json();assert.equal(data.ok,true);assert.equal(data.fixtureOnly,true,'Non-fixture response rejected');assert.equal(data.environment,'demo');assert.equal(data.shop_code||data.shopCode,'dpro_car_service_public_demo');assert.equal(upstream.headers()['access-control-allow-origin'],ORIGIN);seen.push(m[2]);report.api.push({...note,status:200,fixtureOnly:true,environment:'demo'});return r.fulfill({response:upstream});}catch(e){blocked.push({...note,error:e.message});report.blocked.push({...note,error:e.message});return r.abort();}
+                }
+              }
+            }
+            if(method==='GET'&&u.origin===ORIGIN&&u.pathname==='/favicon.ico')return r.abort();
+            blocked.push(note);report.blocked.push(note);return r.abort();
+          });
+          const p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));return {ctx,p,seen,blocked,errors};
+        }
+        async function waitRead(seen,required){for(let i=0;i<80;i++){if(required.every(x=>seen.includes(x)))return;await sleep(250);}throw Error('Missing fixture reads: '+required.filter(x=>!seen.includes(x)).join(', '));}
+        async function open(p,file,query){const r=await p.goto(BASE+file+query,{waitUntil:'load',timeout:30000});assert.equal(r.status(),200);assert.equal(p.url(),BASE+file+query);assert.equal(sha(await r.body()),report.files[file].expected,'Browser document differs from checkout');}
+        async function layout(p,label){const x=await p.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth}));report.layout.push({test:label,...x,horizontalOverflow:x.document>x.viewport+1});}
+        async function verifyFollowupCockpit(p){
+          const box=p.locator('#nextFollowupCockpit');
+          const cards=box.locator('.next-followup-card');
+          await p.waitForFunction(()=>document.querySelector('#nextFollowupVisibleCount')?.textContent.includes('全3件'),{},{timeout:12000});
+          await p.locator('#nft-all').click();
+          await p.waitForFunction(()=>document.querySelectorAll('#nextFollowupCockpit .next-followup-card').length===3,{},{timeout:12000});
+          assert.equal(await p.locator('#nextFollowupVisibleCount').innerText(),'3件表示 / 全3件');
+          assert.equal(await p.locator('#nft-all').evaluate(el=>el.classList.contains('active')),true);
+          const names=await cards.locator('.next-followup-name').allTextContents();
+          for(const suffix of ['A','B','C'])assert.ok(names.some(n=>n.includes('架空顧客 '+suffix)),'Missing fixture customer '+suffix);
+          for(let i=0;i<3;i++){assert.equal(await cards.nth(i).isVisible(),true);assert.equal(await cards.nth(i).getByRole('button',{name:'文面確認',exact:true}).isVisible(),true);}
+          assert.equal(await p.locator('#messageTemplateList .mini-card').count(),6);
+          await p.locator('#ff-shaken').click();
+          await p.waitForFunction(()=>document.querySelectorAll('#nextFollowupCockpit .next-followup-card').length===1,{},{timeout:12000});
+          assert.equal(await p.locator('#nextFollowupVisibleCount').innerText(),'1件表示 / 全3件');
+          assert.match(await cards.first().innerText(),/架空顧客 A/);
+          await p.locator('#ff-all').click();
+          await p.waitForFunction(()=>document.querySelectorAll('#nextFollowupCockpit .next-followup-card').length===3,{},{timeout:12000});
+          assert.equal(await p.locator('#nextFollowupVisibleCount').innerText(),'3件表示 / 全3件');
+        }
+        async function owner(browser,width,key,title,needs,marker,query='?embed_demo=1&r9='+encodeURIComponent(key),label=width+' owner '+key){const {ctx,p,seen,blocked,errors}=await context(browser,width,'dashboard.html',query,label);try{await open(p,'dashboard.html',query);await p.locator('#embed-demo-banner').waitFor({state:'visible'});await p.locator('#section-'+key+'.active').waitFor({state:'visible',timeout:25000});await waitRead(seen,['shop-settings','dashboard',...needs]);await p.waitForFunction(()=>!document.querySelector('.loading')&&!document.querySelector('#alertBox.alert-error.show'),{},{timeout:12000});assert.equal(await p.locator('#pageTitle').innerText(),title);assert.equal(await p.locator('#nav-'+key).evaluate(el=>el.classList.contains('active')),true);assert.match(await p.locator('#dashboardShopName').innerText(),/架空DEMO/);assert.equal(await p.locator('#tokenInput').inputValue(),'1234');assert.equal(await p.evaluate(()=>localStorage.getItem('dpro_car_service_owner_session')),null);if(marker){await p.waitForFunction(sel=>{const e=document.querySelector(sel);return e&&e.textContent.trim()!==''&&e.textContent.trim()!=='-';},marker,{timeout:12000});}if(key==='followups')await verifyFollowupCockpit(p);if(key==='settings'){assert.match(await p.locator('#settingShopName').inputValue(),/架空DEMO/);assert.ok(await p.locator('#shopSettingsSaveButton').isDisabled());}if(key==='website')assert.match(await p.locator('#wb3DbStatus').innerText(),/DEMO-FIXTURE-NO-DB/);await layout(p,label);assert.deepEqual(blocked,[]);assert.deepEqual(errors,[]);if(label.includes('owner'))await p.screenshot({path:OUT+'/'+width+'-'+key+'.png',fullPage:true,timeout:12000});}finally{await ctx.close();}}
+        async function role(browser,width,key,file,query,needs){const label=width+' role '+key,{ctx,p,seen,blocked,errors}=await context(browser,width,file,query,label);try{await open(p,file,query);await waitRead(seen,needs);if(key==='customer'){await p.locator('#embed-demo-banner').waitFor({state:'visible'});assert.match(await p.locator('#liffStatus').innerText(),/製品紹介デモ/);await p.locator('#step1').waitFor({state:'visible'});assert.match(await p.locator('#shopNameTitle').innerText(),/架空DEMO/);}if(key==='member'){await p.waitForFunction(()=>state.demo===true&&state.loading===false,{},{timeout:12000});assert.match(await p.locator('#alertArea').innerText(),/表示例/);assert.match(await p.locator('#app').innerText(),/登録車両/);}if(key==='ipad'){await p.locator('#embed-demo-banner').waitFor({state:'visible'});await p.locator('#section-today.active').waitFor({state:'visible'});assert.match(await p.locator('#ipadShopName').innerText(),/架空DEMO/);assert.equal(await p.locator('#tokenInput').inputValue(),'1234');}await layout(p,label);assert.deepEqual(blocked,[]);assert.deepEqual(errors,[]);await p.screenshot({path:OUT+'/'+width+'-'+key+'.png',fullPage:true,timeout:12000});}finally{await ctx.close();}}
+        async function main(){await check('published exact checkout files',published);if(!report.tests[0].pass)throw Error('Public deployment not ready; no browser QA run');const b=await chromium.launch({headless:true});try{for(const w of [1440,390]){for(const [key,title,needs,marker] of routes)await check(w+' owner '+key,()=>owner(b,w,key,title,needs,marker));for(const [key,file,q,needs] of roles)await check(w+' role '+key,()=>role(b,w,key,file,q,needs));}for(const query of ['?embed_demo=1&r9=__proto__','?embed_demo=1&r9=settings&r9=website','?embed_demo=1'])await check('fallback '+query,()=>owner(b,1440,'today','今日やること',['dashboard'],'#kpiOpenInquiries',query,'fallback '+query));await check('dashboard client write and external navigation lock',async()=>{const q='?embed_demo=1&r9=today',{ctx,p,seen,blocked,errors}=await context(b,1440,'dashboard.html',q,'client lock');try{await open(p,'dashboard.html',q);await waitRead(seen,['shop-settings','dashboard']);const x=await p.evaluate(async()=>{let opens=0;const original=window.open;window.open=()=>{opens++;return null;};try{const response=await window.fetch('https://r9-no-network.invalid/blocked',{method:'POST'});openLineManager();wb3OpenWebsite();return {status:response.status,opens};}finally{window.open=original;}});assert.deepEqual(x,{status:403,opens:0});assert.deepEqual(blocked,[]);assert.deepEqual(errors,[]);}finally{await ctx.close();}});}finally{await b.close();save();}report.pass=report.tests.every(x=>x.pass)&&report.layout.every(x=>!x.horizontalOverflow);save();console.log(`${report.tests.filter(x=>x.pass).length}/${report.tests.length} PASS; live static + isolated live fixture API; layout diagnostics=${report.layout.filter(x=>x.horizontalOverflow).length}`);if(!report.pass)process.exitCode=1;}
+        main().catch(e=>{console.error(e);save();process.exitCode=1});
+        JS
+        cat > /tmp/r9-stage10-commit.py <<'PY'
+        import json,pathlib,subprocess,shutil,hashlib
+        E=pathlib.Path('/tmp/r9-stage10-evidence');m=json.loads(pathlib.Path('/tmp/r9-stage10-plan.json').read_text());q=json.loads((E/'STAGE10_QA.json').read_text());k=json.loads(pathlib.Path('/tmp/r9-ksh/car-service-r9-evidence/QA_RESULT.json').read_text());assert q['groups']['PEST']['status']=='PASS_PUBLIC_POST_QA';assert q['groups']['KSH']['status']=='PASS_CENTRAL_CANDIDATE';assert k['pass'] and len(k['tests'])==29 and all(t['pass'] for t in k['tests']) and not any(x['horizontalOverflow'] for x in k['layout']);assert all(x.get('expected') is True for x in k['blocked']);assert k['api'] and all(x['fixtureOnly'] and x['environment']=='demo' for x in k['api']);assert k['commit']==m['ksh']['commit']
+        paths=[m['ksh']['path'],'product-guide-data.js','product-guide.html'];blob=lambda b:hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest();assert all(blob(pathlib.Path(p).read_bytes())==h for p,h in zip(paths,[m['ksh']['blob'],m['catalog_blob'],m['portal_blob']]))
+        for p in paths:shutil.copyfile(E/'candidate'/p,p)
+        assert sorted(subprocess.check_output(['git','diff','--name-only'],text=True).splitlines())==sorted(paths)
+        subprocess.run(['git','add','--',*paths],check=True)
+        (E/'INTEGRATION.json').write_text(json.dumps({'selected':['KSH'],'PEST':'PUBLIC_POST_QA_PASS','files':paths,'holds':m['holds'],'scope':'read-only fixture central integration; post-deployment KSH QA still required'},ensure_ascii=False,indent=2))
+        PY
+        python /tmp/r9-stage10-prep.py
+        node --check /tmp/r9-stage10-browser/central.cjs
+        node --check /tmp/r9-stage10-browser/ksh.cjs
+    - name: Install isolated browser
+      working-directory: /tmp/r9-stage10-browser
+      run: |-
+        npm init -y >/dev/null
+        npm install --no-save --package-lock=false playwright@1.55.0
+        npx playwright install --with-deps chromium
+    - name: PEST public post-QA and KSH central candidate
+      working-directory: /tmp/r9-stage10-browser
+      run: node central.cjs
+    - name: Verify latest KSH fixture-only public routes
+      shell: bash
+      run: |-
+        set -euo pipefail
+        git clone --no-tags https://github.com/dpromstk2000-lab/line-shaken-liff.git /tmp/r9-ksh
+        cd /tmp/r9-ksh
+        test "$(git rev-parse origin/main)" = e4b9dbaa7eb72764e6044a82b0463f60613b9d31
+        git checkout --detach e4b9dbaa7eb72764e6044a82b0463f60613b9d31
+        test "$(git hash-object dashboard.html)" = 31a7b1ed8442ac62f501a27db752e8699c424711
+        node /tmp/r9-stage10-browser/ksh.cjs
+    - name: Integrate only validated KSH central files
+      shell: bash
+      run: |-
+        set -euo pipefail
+        python /tmp/r9-stage10-commit.py
+        git diff --cached --check
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git commit -m "DPRO R9: integrate validated KSH read-only fixture entrances"
+        git push origin HEAD:main
+        git rev-parse HEAD | tee /tmp/r9-stage10-evidence/commit.txt
+    - name: Preserve scoped evidence
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: DPRO_R9_STAGE10_EVIDENCE
+        path: '/tmp/r9-stage10-evidence/
+
+          /tmp/r9-ksh/car-service-r9-evidence/'
+        if-no-files-found: warn
