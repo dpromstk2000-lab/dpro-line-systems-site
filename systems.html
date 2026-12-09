@@ -81,8 +81,8 @@
   <ul class="p36-feature-list"><li>施設・設備台帳と点検カレンダー</li><li>担当者・点検結果・履歴</li><li>是正・未完了・期限超過管理</li></ul>
   <p class="p36-system-card__category">商用本番準備中 / 架空データDEMO・共通コード1234</p>
   <div class="p36-card-actions">
-   <a class="is-product" href="maintenance.html">製品紹介を見る</a>
-   <a class="is-demo" href="product-guide.html?code=MAINTENANCE&amp;view=demo">無料操作体験を選ぶ</a>
+   <a class="is-product" href="maintenance.html" target="_blank" rel="noopener noreferrer">製品紹介を見る</a>
+   <a class="is-demo" href="product-guide.html?code=MAINTENANCE&amp;view=demo" target="_blank" rel="noopener noreferrer">無料操作体験を選ぶ</a>
    <a class="is-official" href="https://dpro-shop.com/systems/maintenance.html" target="_blank" rel="noopener noreferrer">料金・導入相談 ↗</a>
   </div>
   <div class="p36-card-resource"><a class="is-proposal-link" href="lp-maintenance.html" target="_blank" rel="noopener noreferrer">導入資料を見る ↗</a><a href="flyer-maintenance.html" target="_blank" rel="noopener noreferrer">A4チラシ ↗</a><button type="button" class="dpro-copy-resource" data-p36-copy-url="https://dpromstk2000-lab.github.io/dpro-line-systems-site/lp-maintenance.html">資料URLをコピー</button></div>
@@ -98,8 +98,8 @@
   <ul class="p36-feature-list"><li>購入者・営業・出荷・管理者の画面切替</li><li>発注・営業承認・分納</li><li>出荷・在庫確認・管理台帳</li></ul>
   <p class="p36-system-card__category">商用本番準備中 / 架空データDEMO・共通コード1234</p>
   <div class="p36-card-actions">
-   <a class="is-product" href="order.html">製品紹介を見る</a>
-   <a class="is-demo" href="product-guide.html?code=ORDER&amp;view=demo">無料操作体験を選ぶ</a>
+   <a class="is-product" href="order.html" target="_blank" rel="noopener noreferrer">製品紹介を見る</a>
+   <a class="is-demo" href="product-guide.html?code=ORDER&amp;view=demo" target="_blank" rel="noopener noreferrer">無料操作体験を選ぶ</a>
    <a class="is-official" href="https://dpro-shop.com/systems/order.html" target="_blank" rel="noopener noreferrer">料金・導入相談 ↗</a>
   </div>
   <div class="p36-card-resource"><a class="is-proposal-link" href="lp-order.html" target="_blank" rel="noopener noreferrer">導入資料を見る ↗</a><a href="flyer-order.html" target="_blank" rel="noopener noreferrer">A4チラシ ↗</a><button type="button" class="dpro-copy-resource" data-p36-copy-url="https://dpromstk2000-lab.github.io/dpro-line-systems-site/lp-order.html">資料URLをコピー</button></div>
@@ -115,8 +115,8 @@
   <ul class="p36-feature-list"><li>現場一覧と工期カレンダー</li><li>進捗・変更履歴</li><li>検査・要是正・是正完了</li></ul>
   <p class="p36-system-card__category">商用本番準備中 / 架空データDEMO・共通コード1234</p>
   <div class="p36-card-actions">
-   <a class="is-product" href="systems/construction.html">製品紹介を見る</a>
-   <a class="is-demo" href="product-guide.html?code=CONSTRUCTION&amp;view=demo">無料操作体験を選ぶ</a>
+   <a class="is-product" href="systems/construction.html" target="_blank" rel="noopener noreferrer">製品紹介を見る</a>
+   <a class="is-demo" href="product-guide.html?code=CONSTRUCTION&amp;view=demo" target="_blank" rel="noopener noreferrer">無料操作体験を選ぶ</a>
    <a class="is-official" href="https://dpro-shop.com/systems/construction.html" target="_blank" rel="noopener noreferrer">料金・導入相談 ↗</a>
   </div>
   <div class="p36-card-resource"><a class="is-proposal-link" href="lp-construction.html" target="_blank" rel="noopener noreferrer">導入資料を見る ↗</a><a href="flyer-construction.html" target="_blank" rel="noopener noreferrer">A4チラシ ↗</a><button type="button" class="dpro-copy-resource" data-p36-copy-url="https://dpromstk2000-lab.github.io/dpro-line-systems-site/lp-construction.html">資料URLをコピー</button></div>
@@ -160,6 +160,19 @@
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', unify, {once:true});
   else unify();
+})();
+</script>
+<script id="dpro-r10-catalog-new-tab">
+/* Catalog actions only: keep the list and filter state in the original tab. */
+(() => {
+  const apply = () => {
+    document.querySelectorAll('#catalog .p36-card-actions a.is-product, #catalog .p36-card-actions a.is-demo').forEach(link => {
+      link.target = '_blank';
+      link.relList.add('noopener', 'noreferrer');
+    });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply, {once:true});
+  else apply();
 })();
 </script>
 <script defer src="dpro-product-opening.js?v=R1.1-20261206"></script>
