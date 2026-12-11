@@ -1,0 +1,110 @@
+name: DPRO CONSTRUCTION R13C isolated browser QA
+on:
+  push:
+    branches: [construction-r13c-qa]
+    paths:
+      - demo-construction.html
+      - construction-operation-guide-r13c.html
+      - construction-support-print-r13c.html
+      - .github/workflows/dpro-construction-r13c-qa.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated:
+    if: github.ref == 'refs/heads/construction-r13c-qa'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser and PDF check dependencies
+        run: |
+          python -m pip install playwright pymupdf
+          python -m playwright install --with-deps chromium
+      - name: Exact source and isolated browser tests (no deployment)
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir -p isolated qa-evidence
+          cp demo-construction.html construction-operation-guide-r13c.html construction-support-print-r13c.html isolated/
+          git rev-parse HEAD > qa-evidence/SHA.txt
+          git ls-tree HEAD demo-construction.html construction-operation-guide-r13c.html construction-support-print-r13c.html > qa-evidence/BLOBS.txt
+          python -m http.server 8765 --bind 127.0.0.1 --directory isolated > qa-evidence/server.log 2>&1 &
+          PID=$!
+          trap 'kill "$PID"' EXIT
+          for n in {1..20}; do curl -fsS http://127.0.0.1:8765/demo-construction.html >/dev/null && break; sleep 1; done
+          cat > "$RUNNER_TEMP/construction_qa.py" <<'PYTEST'
+          from playwright.sync_api import sync_playwright
+          from pathlib import Path
+          import json,subprocess,traceback
+          base='http://127.0.0.1:8765/'; ev=Path('qa-evidence'); ev.mkdir(exist_ok=True); results=[]
+          def check(name,fn):
+           try:fn();results.append([name,'PASS']);print('PASS',name,flush=True)
+           except Exception as e:results.append([name,'FAIL',str(e)]);print('FAIL',name,str(e),flush=True)
+          with sync_playwright() as p:
+           b=p.chromium.launch(args=['--no-sandbox','--disable-dev-shm-usage'])
+           for w in [1440,768,390,320]:
+            ctx=b.new_context(viewport={'width':w,'height':800 if w>=768 else 720},has_touch=w<768,is_mobile=w<768,device_scale_factor=1);errors=[];network=[]
+            ctx.route('**/*',lambda r:(network.append(r.request.url),r.abort()) if not r.request.url.startswith(base) else r.continue_()); page=ctx.new_page();page.set_default_timeout(5000);page.on('pageerror',lambda e:errors.append(str(e)));page.goto(base+'demo-construction.html?view=sites');page.locator('#demoCode').fill('1234');page.locator('#loginForm button').click();page.locator('#content input').first.fill('架空入力・保持テスト')
+            def popup():
+             assert page.locator('#r13-entry').count()==1; assert page.locator('.sidebar > :last-child').get_attribute('id')=='r13-entry';page.locator('#r13-entry').click();assert page.locator('#r13-modal').evaluate('(x)=>x.open');assert page.locator('.r13-card').count()==3;assert len(page.locator('.r13-cards').evaluate('x=>getComputedStyle(x).gridTemplateColumns.split(" ")'))==(3 if w>650 else 1);page.screenshot(path=str(ev/f'popup-{w}.png'));page.keyboard.press('Escape');assert not page.locator('#r13-modal').evaluate('(x)=>x.open');assert page.locator('#content input').first.input_value()=='架空入力・保持テスト'
+            check(f'{w} popup and state',popup)
+            def tabs():
+             for selector,path in [('.r13-blue','construction-operation-guide-r13c.html'),('.r13-yellow','construction-support-print-r13c.html')]:
+              page.locator('#r13-entry').click();
+              with page.expect_popup() as q:page.locator(selector).click()
+              tab=q.value;tab.wait_for_load_state();assert path in tab.url;assert tab.locator('.role').inner_text().startswith('管理者相当');assert tab.evaluate('window.opener===null');
+              if 'guide' in path:
+               for i in range(9):
+                if w>700:tab.locator(f'[data-index="{i}"]').click()
+                else:tab.locator('#guide-select').select_option(str(i))
+                assert tab.locator('#guide-content h2').inner_text()
+               tab.screenshot(path=str(ev/f'guide-{w}.png'))
+              with tab.expect_event('close',timeout=5000):tab.locator('#close-tab').click()
+              assert page.locator('#content input').first.input_value()=='架空入力・保持テスト'
+            check(f'{w} new tabs and guide 9 sections',tabs)
+            def tour():
+             page.locator('#r13-entry').click();page.locator('#r13-start').click();assert page.locator('#r13-tour').is_visible();
+             for i in range(8):
+              assert page.locator('#r13-step').inner_text().startswith(f'{i+1} / 8');a=page.locator('#r13-tour').bounding_box();t=page.locator('.r13-target').bounding_box();assert a and t;assert a['x']>=0 and a['y']>=0 and a['x']+a['width']<=w+1 and a['y']+a['height']<=page.viewport_size['height']+1,(a,t);assert not(a['x']<t['x']+t['width'] and a['x']+a['width']>t['x'] and a['y']<t['y']+t['height'] and a['y']+a['height']>t['y']),(i,a,t);assert page.locator('#r13-next').is_visible();
+              if i==0:
+               page.screenshot(path=str(ev/f'tour-{w}.png'));r=page.locator('#r13-handle').bounding_box();before=page.locator('#r13-tour').bounding_box();x=r['x']+r['width']/2;y=r['y']+r['height']/2
+               dy=40 if before['y']+before['height']+40<page.viewport_size['height'] else -40
+               if w<768:
+                cdp=ctx.new_cdp_session(page);cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]});cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x,'y':y+dy}]});cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});cdp.detach()
+               else:page.mouse.move(x,y);page.mouse.down();page.mouse.move(x,y+dy,steps=5);page.mouse.up()
+               after=page.locator('#r13-tour').bounding_box();assert abs(after['y']-before['y'])>5 or abs(after['x']-before['x'])>5,(before,after)
+              page.locator('#r13-next').click()
+             assert not page.locator('#r13-tour').is_visible();assert page.locator('#content input').first.input_value()=='架空入力・保持テスト';assert page.locator('[data-view="sites"]').get_attribute('aria-current')=='page'
+            check(f'{w} all 8 tour steps, nonoverlap, restore',tour)
+            def manual():
+             page.locator('#r13-entry').click();page.locator('#r13-start').click();page.locator('[data-view="customers"]').click();assert not page.locator('#r13-tour').is_visible();assert page.locator('#content h2').inner_text().startswith('顧客管理');page.locator('[data-view="sites"]').click();page.locator('#content input').first.fill('架空QA現場');page.locator('#content').get_by_role('button',name='登録する',exact=True).click();assert '架空QA現場' in page.locator('#content').inner_text();assert len(errors)==0,errors;assert len(network)==0,network
+            check(f'{w} manual navigation, local registration and network block',manual)
+            ctx.close()
+           ctx=b.new_context(viewport={'width':1440,'height':900});page=ctx.new_page();page.goto(base+'construction-support-print-r13c.html');page.evaluate('window.print=()=>{window.__printCount=(window.__printCount||0)+1}');
+           def prints():
+            for k in ['quick','detail']:
+             page.locator('#'+k).click();page.pdf(path=str(ev/f'{k}.pdf'),prefer_css_page_size=True,print_background=True);assert page.evaluate('window.__printCount')==(['quick','detail'].index(k)+1)
+            import fitz
+            for k in ['quick','detail']:
+             doc=fitz.open(ev/f'{k}.pdf');assert all(abs(x.rect.width-595)<3 and abs(x.rect.height-842)<3 for x in doc);assert all(x.get_text().strip() for x in doc);print(k,'pages',len(doc));assert k!='quick' or len(doc)==1
+             for i,x in enumerate(doc):x.get_pixmap(matrix=fitz.Matrix(1,1)).save(ev/f'{k}-{i+1}.png')
+           check('print buttons and A4 PDFs',prints)
+           b.close()
+          (ev/'QA_LOCAL.json').write_text(json.dumps(results,ensure_ascii=False,indent=2));print('TOTAL',sum(x[1]=='PASS' for x in results),'/',len(results));assert all(x[1]=='PASS' for x in results)
+          PYTEST
+          python "$RUNNER_TEMP/construction_qa.py" | tee qa-evidence/qa.log
+      - name: Save QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CONSTRUCTION_R13C_QA_${{ github.sha }}
+          path: qa-evidence/
+          if-no-files-found: error
+          retention-days: 7
