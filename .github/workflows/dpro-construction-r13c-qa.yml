@@ -46,7 +46,7 @@ jobs:
           base='http://127.0.0.1:8765/'; ev=Path('qa-evidence'); ev.mkdir(exist_ok=True); results=[]
           def check(name,fn):
            try:fn();results.append([name,'PASS']);print('PASS',name,flush=True)
-           except Exception as e:results.append([name,'FAIL',str(e)]);print('FAIL',name,str(e),flush=True)
+           except Exception as e:results.append([name,'FAIL',repr(e)]);print('FAIL',name,repr(e),flush=True);traceback.print_exc()
           with sync_playwright() as p:
            b=p.chromium.launch(args=['--no-sandbox','--disable-dev-shm-usage'])
            for w in [1440,768,390,320]:
@@ -87,15 +87,40 @@ jobs:
              page.locator('#r13-entry').click();page.locator('#r13-start').click();page.locator('[data-view="customers"]').click();assert not page.locator('#r13-tour').is_visible();assert page.locator('#content h2').inner_text().startswith('顧客管理');page.locator('[data-view="sites"]').click();page.locator('#content input').first.fill('架空QA現場');page.locator('#content').get_by_role('button',name='登録する',exact=True).click();assert '架空QA現場' in page.locator('#content').inner_text();assert len(errors)==0,errors;assert len(network)==0,network
             check(f'{w} manual navigation, local registration and network block',manual)
             ctx.close()
-           ctx=b.new_context(viewport={'width':1440,'height':900});page=ctx.new_page();page.goto(base+'construction-support-print-r13c.html');page.evaluate('window.print=()=>{window.__printCount=(window.__printCount||0)+1}');
-           def prints():
-            for k in ['quick','detail']:
-             page.locator('#'+k).click();page.pdf(path=str(ev/f'{k}.pdf'),prefer_css_page_size=True,print_background=True);assert page.evaluate('window.__printCount')==(['quick','detail'].index(k)+1)
+           def print_manual(k,heading):
             import fitz
-            for k in ['quick','detail']:
-             doc=fitz.open(ev/f'{k}.pdf');assert all(abs(x.rect.width-595)<3 and abs(x.rect.height-842)<3 for x in doc);assert all(x.get_text().strip() for x in doc);print(k,'pages',len(doc));assert k!='quick' or len(doc)==1
-             for i,x in enumerate(doc):x.get_pixmap(matrix=fitz.Matrix(1,1)).save(ev/f'{k}-{i+1}.png')
-           check('print buttons and A4 PDFs',prints)
+            ctx=b.new_context(viewport={'width':1440,'height':900});page=ctx.new_page();calls=[];errors=[]
+            try:
+             page.on('pageerror',lambda e:errors.append(str(e)))
+             page.expose_function('r13qaPrintCalled',lambda: calls.append(k))
+             page.add_init_script("window.print = function(){ window.r13qaPrintCalled(); };")
+             page.goto(base+'construction-support-print-r13c.html')
+             page.locator('#'+k).click()
+             # Observe the real button's print request BEFORE CDP PDF generation.
+             for attempt in range(20):
+              if calls: break
+              page.wait_for_timeout(50)
+             assert calls==[k],f'{k}: expected one print request, observed {calls!r}; errors={errors!r}'
+             actual=page.locator('#paper h1').inner_text()
+             assert heading in actual,f'{k}: unexpected manual heading {actual!r}'
+             page.evaluate('document.fonts.ready.then(()=>true)')
+             page.pdf(path=str(ev/f'{k}.pdf'),prefer_css_page_size=True,print_background=True)
+             with fitz.open(ev/f'{k}.pdf') as doc:
+              print(k,'pages',len(doc),'dimensions',[(x.rect.width,x.rect.height) for x in doc],flush=True)
+              assert len(doc)>0,f'{k}: empty PDF'
+              assert k!='quick' or len(doc)==1,f'quick: expected 1 page, got {len(doc)}'
+              texts=[]
+              for i,x in enumerate(doc):
+               x.get_pixmap(matrix=fitz.Matrix(1,1)).save(ev/f'{k}-{i+1}.png')
+               assert abs(x.rect.width-595)<3 and abs(x.rect.height-842)<3,f'{k} page {i+1}: not A4 {x.rect}'
+               t=x.get_text();assert t.strip(),f'{k} page {i+1}: blank page';texts.append(t)
+              all_text=''.join(texts)
+              assert heading in all_text,f'{k}: printed heading missing'
+              assert 'LINE受付' in all_text and '会社' in all_text,f'{k}: required content missing'
+              assert not errors,f'{k}: JavaScript errors {errors!r}'
+            finally:ctx.close()
+           check('quick print request and A4 one-page PDF',lambda:print_manual('quick','かんたん操作マニュアル'))
+           check('detail print request and A4 full PDF',lambda:print_manual('detail','詳細操作マニュアル'))
            b.close()
           (ev/'QA_LOCAL.json').write_text(json.dumps(results,ensure_ascii=False,indent=2));print('TOTAL',sum(x[1]=='PASS' for x in results),'/',len(results));assert all(x[1]=='PASS' for x in results)
           PYTEST
