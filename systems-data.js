@@ -1551,9 +1551,9 @@
   "status": "AVAILABLE",
   "verificationStatus": "VERIFIED",
   "tagline": "最初の相談写真から、調査・施工・報告・次回点検までをEvidence Chainで一つにつなぐ。",
-  "summary": "害虫・害獣の単発相談から飲食店・施設・管理物件の定期防除まで、受付、写真、現地調査、施工、安全確認、報告、再訪・次回点検を一つの現場カルテで管理するDPROシステム。",
+  "summary": "害虫・害獣の単発相談から定期防除まで、受付・写真・現調・施工・安全確認・報告・次回点検に加え、会社設定・顧客／スタッフ台帳・休業日／訪問予定を一元管理するDPROシステム。",
   "targets": ["ペストコントロール事業者","害虫・害獣駆除事業者","環境衛生・定期防除事業者"],
-  "features": ["WEB・LINE相談受付","写真・PDF Evidence","現地調査・施工記録","Field Map・Trap PIN","薬剤・安全確認","報告・再訪・定期点検"],
+  "features": ["WEB・LINE相談受付","写真・PDF Evidence","休業日・訪問予定・調査・施工記録","Field Map・Trap PIN","薬剤・安全確認","報告・再訪・定期点検"],
   "previewAsset": "systems/pest-env.html",
   "experienceScreens": []
 }
