@@ -7231,98 +7231,135 @@ window.DPROProductGuide = {
     ]
   },
   "LANDSCAPE_EXTERIOR": {
-    "name": "造園・外構",
-    "category": "住まい・建築",
-    "tagline": "写真相談から現調・見積・施工・Before→After完了承認・季節アフターまでを、一つの現場カルテでつなぐ。",
-    "summary": "造園・外構向けに、写真相談、現地調査、見積、施工予定、担当者、作業前後写真、進捗、完了承認、季節フォローまでを案件単位でまとめるDPROシステム。",
-    "features": [
-      "写真相談・現地調査",
-      "見積・案件管理",
-      "施工予定・担当者管理",
-      "Before→After写真",
-      "完了承認",
-      "季節フォロー・再依頼"
-    ],
-    "detail": "systems/landscape-exterior.html",
-    "lp": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/lp.html",
-    "flyer": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/a4-flyer.html",
-    "official": "https://dpro-shop.com/systems/landscape-exterior",
-    "primary": {
-      "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/owner.html",
-      "label": "管理DEMOを開く",
-      "owner": true
-    },
-    "pin": "",
-    "cards": [
-      {
-        "label": "案件一覧・進捗（管理画面内）",
-        "description": "案件一覧の位置へ移動。同じ管理画面内で選択",
-        "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/owner.html#cases",
-        "kind": "business"
-      },
-      {
-        "label": "現場カルテ（管理画面内）",
-        "description": "見積・写真ポイント・完了確認・季節アフター。案件を選択",
-        "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/owner.html#detail",
-        "kind": "business"
-      },
-      {
-        "label": "写真相談受付",
-        "description": "架空の相談フォーム。実写真・本番送信なし",
-        "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/index.html#inquiry",
-        "kind": "role"
-      },
-      {
-        "label": "お客様マイページ",
-        "description": "見積・施工予定・Before／After・完了確認",
-        "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/customer.html",
-        "kind": "role"
-      },
-      {
-        "label": "現場スタッフ",
-        "description": "担当案件・進捗・写真ポイント・完了提出の画面",
-        "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/staff.html",
-        "kind": "role"
-      }
-    ],
-    "guide": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/demo-guide.html",
-    "preparing": false,
-    "modeNote": "登録不要・ブラウザ内の架空データDEMO。案件一覧・現場カルテは同じ画面内の位置移動です。",
-    "authLabel": "登録・管理コード不要",
-    "authNote": "公開DEMO案内に従い、架空情報だけで体験してください。",
-    "support": [
-      {
-        "label": "操作ガイド",
-        "description": "既存のガイドセンター",
-        "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/guide-center.html",
-        "kind": "guide",
-        "source": "r4"
-      },
-      {
-        "label": "SYSTEM CHECK",
-        "description": "公開DEMOの確認画面",
-        "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/system-check.html",
-        "kind": "check",
-        "source": "r4"
-      },
-      {
-        "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/DPRO_LANDSCAPE_EXTERIOR_QUICK_START_MASTER_V1.2.2_20260905.pdf",
-        "label": "Quick Start（PDF）",
-        "description": "既存製品紹介に掲載されている資料・画面",
-        "source": "product-page",
-        "kind": "quick",
-        "originalLabel": "Quick Start PDF 短時間で運用イメージを確認 ↗"
-      },
-      {
-        "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/DPRO_LANDSCAPE_EXTERIOR_DETAILED_MANUAL_MASTER_V1.2.2_20260905.pdf",
-        "label": "詳細操作マニュアル（PDF）",
-        "description": "既存製品紹介に掲載されている資料・画面",
-        "source": "product-page",
-        "kind": "manual",
-        "originalLabel": "Detailed Manual PDF 保存版の詳細マニュアル ↗"
-      }
-    ]
+  "name": "造園・外構",
+  "category": "住まい・建築",
+  "tagline": "相談・見積・施工から、次の受注と原価管理まで。",
+  "summary": "顧客・案件台帳、現地調査、見積・承諾、施工カレンダー、施工前後写真・完了承認、定期維持管理、案件別原価を一つにつなぐ造園・外構向けDPROシステム。",
+  "features": [
+    "顧客・案件管理",
+    "見積・承諾／現地調査",
+    "施工カレンダー・担当管理",
+    "施工写真・完了承認",
+    "定期維持管理",
+    "案件別原価管理"
+  ],
+  "detail": "systems/landscape-exterior.html",
+  "lp": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/lp.html",
+  "flyer": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/a4-flyer.html",
+  "official": "https://dpro-shop.com/systems/landscape-exterior",
+  "primary": {
+    "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/owner-r4-20261212.html",
+    "label": "管理DEMOを開く",
+    "owner": true
   },
+  "pin": "",
+  "cards": [
+    {
+      "label": "顧客・相談・案件登録",
+      "description": "顧客台帳、相談の案件化、施工場所の登録",
+      "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/owner-r4-20261212.html#ownerDirectory",
+      "kind": "business"
+    },
+    {
+      "label": "施工カレンダー",
+      "description": "日・週・月の予定、担当、未完了案件",
+      "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/owner-r4-20261212.html#ownerPlanning",
+      "kind": "business"
+    },
+    {
+      "label": "案件一覧・進捗",
+      "description": "案件を検索し、現場カルテを確認",
+      "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/owner-r4-20261212.html#ownerCases",
+      "kind": "business"
+    },
+    {
+      "label": "現場カルテ",
+      "description": "写真ポイント・見積・完了確認。案件を選択",
+      "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/owner-r4-20261212.html#ownerDetail",
+      "kind": "business"
+    },
+    {
+      "label": "現調・見積・予定登録",
+      "description": "現地調査、見積作成・提示、施工予定の模擬操作",
+      "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/owner-r4-20261212.html#ownerOperations",
+      "kind": "business"
+    },
+    {
+      "label": "定期維持管理・原価",
+      "description": "周期・次回予定、実績原価と承諾済み見積の差額",
+      "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/owner-r4-20261212.html#ownerRecurringCost",
+      "kind": "business"
+    },
+    {
+      "label": "会社設定・スタッフ",
+      "description": "会社情報・スタッフ台帳・稼働状態",
+      "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/owner-r4-20261212.html#ownerSettings",
+      "kind": "business"
+    },
+    {
+      "label": "WEB相談受付",
+      "description": "架空の相談フォーム。実写真・本番送信なし",
+      "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/index.html#inquiry",
+      "kind": "role"
+    },
+    {
+      "label": "お客様マイページ",
+      "description": "見積承諾・差戻し、施工予定・完了承認",
+      "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/customer.html",
+      "kind": "role"
+    },
+    {
+      "label": "現場スタッフ",
+      "description": "担当案件・作業記録・模擬写真・完了提出",
+      "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/staff.html",
+      "kind": "role"
+    }
+  ],
+  "guide": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/demo-guide.html",
+  "preparing": false,
+  "modeNote": "登録不要・ブラウザ内の架空データDEMO。最新R4の業務別画面を体験できます。実認証・実写真保存・LINE連携は契約後に設定・確認します。",
+  "authLabel": "登録・管理コード不要",
+  "authNote": "公開DEMO案内に従い、架空情報だけで体験してください。",
+  "support": [
+    {
+      "label": "操作ガイド",
+      "description": "役割別操作ガイド",
+      "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/landscape-operation-guide-r13c.html",
+      "kind": "guide",
+      "source": "r4"
+    },
+    {
+      "label": "印刷用操作マニュアル",
+      "description": "役割別の印刷用資料",
+      "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/landscape-support-print-r13c.html",
+      "kind": "manual",
+      "source": "r13c"
+    },
+    {
+      "label": "SYSTEM CHECK",
+      "description": "公開DEMOの確認画面",
+      "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/system-check.html",
+      "kind": "check",
+      "source": "r4"
+    },
+    {
+      "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/DPRO_LANDSCAPE_EXTERIOR_QUICK_START_MASTER_V1.2.2_20260905.pdf",
+      "label": "Quick Start（PDF）",
+      "description": "旧版の保存資料（R4の追加機能反映前）",
+      "source": "product-page",
+      "kind": "quick",
+      "originalLabel": "Quick Start PDF 短時間で運用イメージを確認 ↗"
+    },
+    {
+      "url": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/DPRO_LANDSCAPE_EXTERIOR_DETAILED_MANUAL_MASTER_V1.2.2_20260905.pdf",
+      "label": "詳細操作マニュアル（PDF）",
+      "description": "旧版の保存資料（R4の追加機能反映前）",
+      "source": "product-page",
+      "kind": "manual",
+      "originalLabel": "Detailed Manual PDF 保存版の詳細マニュアル ↗"
+    }
+  ]
+},
   "DPRO_PEST_ENV": {
     "name": "ペストコントロール／環境衛生サービス",
     "category": "教育・生活サービス",

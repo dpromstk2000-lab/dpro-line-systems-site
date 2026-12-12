@@ -1531,10 +1531,21 @@
   "demoUrl": "https://dpromstk2000-lab.github.io/dpro-landscape-exterior-standard/demo-guide.html",
   "status": "AVAILABLE",
   "verificationStatus": "VERIFIED",
-  "tagline": "写真相談から現調・見積・施工・Before→After完了承認・季節アフターまでを、一つの現場カルテでつなぐ。",
-  "summary": "造園・外構向けに、写真相談、現地調査、見積、施工予定、担当者、作業前後写真、進捗、完了承認、季節フォローまでを案件単位でまとめるDPROシステム。",
-  "targets": ["造園会社","外構・エクステリア事業者","庭・植栽メンテナンス事業者"],
-  "features": ["写真相談・現地調査","見積・案件管理","施工予定・担当者管理","Before→After写真","完了承認","季節フォロー・再依頼"],
+  "tagline": "相談・見積・施工から、次の受注と原価管理まで。",
+  "summary": "顧客・案件台帳、現地調査、見積・承諾、施工カレンダー、施工前後写真・完了承認、定期維持管理、案件別原価を一つにつなぐ造園・外構向けDPROシステム。",
+  "targets": [
+    "造園会社",
+    "外構・エクステリア事業者",
+    "庭・植栽メンテナンス事業者"
+  ],
+  "features": [
+    "顧客・案件管理",
+    "見積・承諾／現地調査",
+    "施工カレンダー・担当管理",
+    "施工写真・完了承認",
+    "定期維持管理",
+    "案件別原価管理"
+  ],
   "previewAsset": "systems/landscape-exterior.html",
   "experienceScreens": []
 },
