@@ -1582,9 +1582,9 @@
   "status": "AVAILABLE",
   "verificationStatus": "VERIFIED",
   "tagline": "予約・家族連絡から配車・通院・診療後の帰宅便までを、一つの送迎情報でつなぐ。",
-  "summary": "診療所の通院送迎向けに、WEB・LINE予約、電話代理登録、患者・ご家族画面、管理・配車PC、iPad、運転員画面、帰宅便・履歴までをまとめるDPROシステム。",
+  "summary": "診療所の通院送迎向けに、WEB・LINE予約、電話代理登録、日・週・月カレンダー、患者・ご家族画面、管理・配車PC、iPad、運転員画面、帰宅便・履歴をまとめるDPROシステム。",
   "targets": ["送迎を行う診療所","通院送迎を運用する医療機関"],
-  "features": ["WEB・LINE送迎予約","電話代理登録","予約・変更一覧","車両・運転員割当","乗降・到着記録","診療後の帰宅便"],
+  "features": ["WEB・LINE送迎予約","電話代理登録","日・週・月カレンダー","車両・運転員割当","乗降・到着記録","診療後の帰宅便"],
   "previewAsset": "flyer-clinic-shuttle.html",
   "experienceScreens": []
 }
