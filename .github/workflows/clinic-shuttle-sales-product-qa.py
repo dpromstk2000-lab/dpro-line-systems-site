@@ -130,9 +130,9 @@ READ_PATHS={'/v1/dashboard/today','/v1/reservations','/v1/riders','/v1/locations
 AUTH_CASES=[('admin_pc','owner.html','/v1/auth/admin',{'facilityCode':FACILITY,'managementCode':'1234'},'#login-form','/v1/dashboard/today'),('admin_ipad','owner-ipad.html','/v1/auth/admin',{'facilityCode':FACILITY,'managementCode':'1234'},'#login-form','/v1/dashboard/today'),('dispatcher','owner.html','/v1/auth/staff',{'facilityCode':FACILITY,'loginId':'demo.dispatcher','pin':'5678'},'#login-form','/v1/dashboard/today'),('driver','staff.html','/v1/auth/staff',{'facilityCode':FACILITY,'loginId':'demo.driver','pin':'5678'},'#staff-login-form','/v1/runs'),('guardian','member.html','/v1/auth/member/demo',{'facilityCode':FACILITY,'guardianCode':'DEMO-G01','pin':'0301'},'#member-demo-login','/v1/member/home')]
 def live_role(browser,case):
  label,page_name,authpath,body,form,expected=case;rec={'auth':False,'reads':[],'blocked_business_methods':0,'status':'UNVERIFIED'};RESULT['auth'][label]=rec
- ctx=browser.new_context(viewport={'width':1440,'height':1000},service_workers='block');verified=False
+ ctx=browser.new_context(viewport={'width':1440,'height':1000},service_workers='block');verified=False;session_token=None;stage='login'
  def guard(route):
-  nonlocal verified
+  nonlocal verified,session_token
   req=route.request;u=urlparse(req.url);method=req.method;path=u.path
   if method=='GET' and (req.url.startswith(BASE) or req.url=='https://static.line-scdn.net/liff/edge/2/sdk.js'):
    route.continue_();return
@@ -145,7 +145,8 @@ def live_role(browser,case):
     response=route.fetch(max_redirects=0,timeout=20000);data=response.json();fac=data.get('facility') or {}
     verified=response.ok and fac.get('facilityCode')==FACILITY and fac.get('environment')=='demo' and bool(data.get('token'))
     rec['auth']=verified;rec['auth_http_status']=response.status;rec['role']=data.get('role') if verified else None
-    if verified: route.fulfill(response=response)
+    if verified:
+     session_token=data['token'];route.fulfill(response=response)
     else: route.abort()
    except Exception: route.abort()
    return
@@ -154,7 +155,16 @@ def live_role(browser,case):
     response=route.fetch(max_redirects=0,timeout=20000);d=response.json();rec['reads'].append({'path':path,'status':response.status,'ok':response.ok and d.get('ok') is True});route.fulfill(response=response)
    except Exception: route.abort()
    return
-  if verified and method=='POST' and path=='/v1/auth/logout': route.continue_();return
+  if verified and method=='POST' and path=='/v1/auth/logout':
+   # Only revoke the exact DEMO session opened by this test; never another session.
+   if req.all_headers().get('authorization')!='Bearer '+session_token or req.post_data_json!={}:
+    rec['logout_api']={'status':'BLOCKED_SESSION_MISMATCH'};route.abort();return
+   try:
+    response=route.fetch(max_redirects=0,timeout=20000);data=response.json()
+    rec['logout_api']={'http_status':response.status,'ok':response.ok and data.get('ok') is True};route.fulfill(response=response)
+   except Exception as exc:
+    rec['logout_api']={'status':'ERROR','reason_type':type(exc).__name__};route.abort()
+   return
   if method not in ('GET','OPTIONS'): rec['blocked_business_methods']+=1
   route.abort()
  ctx.route('**/*',guard);p=ctx.new_page();p.set_default_timeout(20000)
@@ -169,33 +179,66 @@ def live_role(browser,case):
   assert verified and any(r['path']==expected and r['ok'] for r in rec['reads'])
   assert p.locator('[data-cs-support]').count()==1
   role={'admin_pc':'admin','admin_ipad':'admin','dispatcher':'dispatcher','driver':'driver','guardian':'guardian'}[label];assert rec['role']==role and p.locator('[data-cs-support]').get_attribute('data-role')==role
+  stage='role_read_and_calendar'
   if page_name.startswith('owner'):
    assert p.locator('.clinic-calendar [data-action="calendar-view"]').count()==3
    p.locator('.clinic-calendar [data-view="week"]').click();p.locator('.clinic-calendar [data-view="week"][aria-pressed="true"]').wait_for()
+   # aria-pressed changes before the seven API reads finish; wait for actual completion.
+   p.wait_for_function('document.querySelector("#calendar-result")?.textContent.includes("更新しました")',timeout=35000)
+   assert p.locator('.calendar-week-day').count()==7
+   rec['week_calendar']='PASS'
   # Support links and first tutorial step, with all business writes blocked.
   def open_support():
    p.locator('[data-cs-support]').click();p.locator('.cs-dialog[open]').wait_for();assert p.locator('.cs-dialog .cs-card').count()==3
-  open_support();p.keyboard.press('Escape')
+  stage='support_entry'
+  open_support();p.keyboard.press('Escape');p.locator('.cs-dialog[open]').wait_for(state='hidden')
   for color in ('blue','yellow'):
+   stage='support_'+color
    open_support()
    with p.expect_popup() as popup:p.locator('.cs-'+color).click()
    q=popup.value;q.locator(f'#roles [data-role="{role}"][aria-pressed="true"]').wait_for();q.close()
+  stage='support_tutorial'
   open_support();assert p.locator('.cs-green[data-cs-start]').count()==1;p.locator('.cs-green').click();p.locator('.cs-tour:not([hidden])').wait_for();p.locator('.cs-tour [data-end]').click();assert p.locator('.cs-tour').is_hidden()
-  assert rec['blocked_business_methods']==0;rec['status']='PASS'
+  assert rec['blocked_business_methods']==0;rec['support']='PASS';rec['status']='PASS'
  except Exception as exc:
-  rec['status']='FAIL';rec['reason_type']=type(exc).__name__ # no response body, token, or patient records in logs
+  rec['status']='FAIL';rec['failed_stage']=stage;rec['reason_type']=type(exc).__name__ # no response body, token, or patient records in logs
  finally:
   # Close only the session created for this test. Normal demo login/logout audit events may be recorded.
   if verified:
    try:
+    logout_stage='close_support'
     if p.locator('.cs-dialog[open]').count():p.keyboard.press('Escape')
+    p.locator('.cs-dialog[open]').wait_for(state='hidden')
     if p.locator('.cs-tour:not([hidden])').count():p.locator('.cs-tour [data-end]').click()
+    p.locator('.cs-tour:not([hidden])').wait_for(state='hidden')
     if page_name.startswith('owner'):
-     p.locator('[data-action="account-menu"]').click();p.locator('[data-account-logout]').click()
-    elif page_name=='staff.html':p.locator('[data-action="logout"]').click()
-    else:p.locator('[data-member-action="logout"]').click()
-    p.locator(form).wait_for(timeout=15000);rec['logout']='PASS'
-   except Exception:rec['logout']='UNVERIFIED';rec['status']='FAIL'
+     logout_stage='wait_calendar_idle'
+     p.wait_for_function('!document.querySelector("#calendar-result")?.textContent.includes("取得中")',timeout=35000)
+     logout_stage='open_account'
+     p.locator('[data-action="account-menu"]').click();p.locator('.modal-dialog [data-account-logout]').wait_for(state='visible')
+     logout_stage='click_account_logout'
+     p.locator('.modal-dialog [data-account-logout]').click()
+    elif page_name=='staff.html':
+     logout_stage='confirm_staff_logout'
+     confirmations=[]
+     def confirm_logout(dialog):
+      allowed=dialog.type=='confirm' and dialog.message=='現場スタッフ画面からログアウトしますか？'
+      confirmations.append(allowed)
+      if allowed:dialog.accept()
+      else:dialog.dismiss()
+     p.once('dialog',confirm_logout)
+     p.locator('[data-action="logout"]').click()
+     assert confirmations==[True], 'Expected exactly the staff logout confirmation'
+    else:
+     logout_stage='click_member_logout';p.locator('[data-member-action="logout"]').click()
+    logout_stage='login_screen_restored'
+    p.locator(form).wait_for(timeout=25000);rec['logout_ui']='PASS'
+    logout_stage='logout_api_response'
+    assert rec.get('logout_api',{}).get('ok') is True, 'Logout API did not confirm success'
+    assert rec['blocked_business_methods']==0
+    rec['logout']='PASS'
+   except Exception as exc:
+    rec['logout']='UNVERIFIED';rec['logout_failed_stage']=logout_stage;rec['logout_reason_type']=type(exc).__name__;rec['status']='FAIL'
   ctx.close();save()
 
 # Local marketing browser, isolated from external APIs; real HTML and image assets from repository.
@@ -241,5 +284,4 @@ try:
    assert all(x['status']=='PASS' for x in RESULT['auth'].values()),'One or more live demo read-only roles failed; see RESULT.json'
   b.close()
 finally:
- server.shutdown();save()
-print(json.dumps(RESULT,ensure_ascii=False))
+ server.shutdown();save();print(json.dumps(RESULT,ensure_ascii=False),flush=True)
