@@ -211,8 +211,9 @@ def flyer_qa(browser):
  assert len(soup.select('.feature-grid .feature'))==6 and '5,500円' in s and '3,300円' in s and '1,100円' in s and '33,000円' in s and 'window.print()' in s
  ctx=browser.new_context(viewport={'width':1440,'height':1250},device_scale_factor=2,service_workers='block');ctx.route('**/*',lambda r:r.continue_() if r.request.url.startswith(LOCAL) else r.abort());p=ctx.new_page();p.goto(LOCAL+path.name);p.evaluate('document.fonts.ready')
  def layout():return p.evaluate('''() => {const r=e=>e.getBoundingClientRect(), inside=(a,b)=>a.left>=b.left-1&&a.right<=b.right+1&&a.top>=b.top-1&&a.bottom<=b.bottom+1;const grid=document.querySelector('.action-grid'),url=document.querySelector('.ow-url'),site=document.querySelector('.action-card.site');return {footer_clear:r(grid).bottom<=r(document.querySelector('.footer')).top+1,url_inside:inside(r(url),r(site)),url_fits:url.scrollWidth<=url.clientWidth+1,photo_loaded:document.querySelector('.hero-photo img').naturalWidth>0,cards:[...grid.querySelectorAll('.action-card')].every(e=>{const a=r(e),q=r(e.querySelector('img')),t=r(e.querySelector('.action-copy'));return inside(q,a)&&inside(t,a)&&t.right<=q.left+1&&e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.clientHeight+1})}}''')
- p.evaluate('window.__printCalls=0;window.print=()=>{window.__printCalls++}')
- p.locator('button[onclick="window.print()"]').click();assert p.evaluate('window.__printCalls')==1
+ p.evaluate('() => { window.__printCalls=0; window.print=()=>{window.__printCalls++}; }')
+ assert p.evaluate('window.__printCalls')==0, 'Print observer must start at zero'
+ p.locator('button[onclick="window.print()"]').click();assert p.evaluate('window.__printCalls')==1, 'Print button must invoke print exactly once'
  screen=layout();assert all(screen.values()),screen;p.locator('.sheet').screenshot(path=str(OUT/'flyer-screen.png'));assert set(urls)<=dec(OUT/'flyer-screen.png')
  p.set_viewport_size({'width':390,'height':900});mobile=layout();assert all(mobile.values()),mobile
  p.set_viewport_size({'width':1440,'height':1250});p.emulate_media(media='print');printed=layout();assert all(printed.values()),printed;p.pdf(path='flyer-clinic-shuttle.pdf',prefer_css_page_size=True,print_background=True);ctx.close()
