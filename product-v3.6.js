@@ -43,7 +43,7 @@
   }
 
   function fillCounts(){
-    const count = (DATA().systems.length || 55) + (document.querySelector("[data-p36-proposals]") ? 3 : document.querySelectorAll("[data-dpro-new-code]").length);
+    const count = (DATA().systems.length || 55) + 4;
     document.querySelectorAll('[data-p36-count]').forEach(node => node.textContent = String(count));
     document.querySelectorAll('[data-p36-year]').forEach(node => node.textContent = String(new Date().getFullYear()));
   }
@@ -53,7 +53,7 @@
   function renderCategories(){
     document.querySelectorAll('[data-p36-category-count]').forEach(node => {
       const key = node.getAttribute('data-p36-category-count');
-      node.textContent = String(DATA().systems.filter(s => s.category === key).length);
+      node.textContent = String(DATA().systems.filter(s => s.category === key).length + ({food_retail:1,professional_business:2,home_building:1}[key] || 0));
     });
   }
 
@@ -249,7 +249,7 @@
   function renderProposalHub(){
     const grid = document.querySelector('[data-p36-proposals]');
     if (!grid) return;
-    const systems = [...(DATA().systems || []), ...[{"code":"MAINTENANCE","name":"設備保守・定期点検","assetSlug":"maintenance","category":"professional_business","tagline":"施設・設備の台帳から、点検予定・結果・是正までをひとつに。（公開DEMO・商用本番準備中）","summary":"施設・設備の台帳から、点検予定・結果・是正までをひとつに。","features":["施設・設備台帳","点検カレンダー","担当者の割当","点検結果の記録","未完了・期限超過","是正対応の管理"],"systemPage":"maintenance.html","lpUrl":"lp-maintenance.html","flyerHtml":"flyer-maintenance.html","demoUrl":"https://dpro-maintenance-r57-prod.dpromstk2000.workers.dev/try/"},{"code":"ORDER","name":"卸売受発注・担当者別管理","assetSlug":"order","category":"professional_business","tagline":"電話・FAXからの転記を減らす、発注・受注・承認・分納管理。（公開DEMO・商用本番準備中）","summary":"電話・FAXからの転記を減らす、発注・受注・承認・分納管理。","features":["注文・受注一覧","購入者による発注","営業担当の承認","分納・出荷管理","商品・契約単価","管理者台帳"],"systemPage":"order.html","lpUrl":"lp-order.html","flyerHtml":"flyer-order.html","demoUrl":"https://dpro-shop.com/order/demo.html"},{"code":"CONSTRUCTION","name":"専門工事・現場管理","assetSlug":"construction","category":"home_building","tagline":"現場・工期・進捗・検査・是正を、使いやすく一元管理。（公開DEMO・商用本番準備中）","summary":"現場・工期・進捗・検査・是正を、使いやすく一元管理。","features":["現場登録・一覧","進捗・工程管理","検査・是正管理","顧客・元請管理","会社・営業所設定","LINE受付体験"],"systemPage":"systems/construction.html","lpUrl":"lp-construction.html","flyerHtml":"flyer-construction.html","demoUrl":"demo-construction.html"}]];
+    const systems = [...(DATA().systems || []), ...[{"code":"MAINTENANCE","name":"設備保守・定期点検","assetSlug":"maintenance","category":"professional_business","tagline":"施設・設備の台帳から、点検予定・結果・是正までをひとつに。（公開DEMO・商用本番準備中）","summary":"施設・設備の台帳から、点検予定・結果・是正までをひとつに。","features":["施設・設備台帳","点検カレンダー","担当者の割当","点検結果の記録","未完了・期限超過","是正対応の管理"],"systemPage":"maintenance.html","lpUrl":"lp-maintenance.html","flyerHtml":"flyer-maintenance.html","demoUrl":"https://dpro-maintenance-r57-prod.dpromstk2000.workers.dev/try/"},{"code":"ORDER","name":"卸売受発注・担当者別管理","assetSlug":"order","category":"professional_business","tagline":"電話・FAXからの転記を減らす、発注・受注・承認・分納管理。（公開DEMO・商用本番準備中）","summary":"電話・FAXからの転記を減らす、発注・受注・承認・分納管理。","features":["注文・受注一覧","購入者による発注","営業担当の承認","分納・出荷管理","商品・契約単価","管理者台帳"],"systemPage":"order.html","lpUrl":"lp-order.html","flyerHtml":"flyer-order.html","demoUrl":"https://dpro-shop.com/order/demo.html"},{"code":"CONSTRUCTION","name":"専門工事・現場管理","assetSlug":"construction","category":"home_building","tagline":"現場・工期・進捗・検査・是正を、使いやすく一元管理。（公開DEMO・商用本番準備中）","summary":"現場・工期・進捗・検査・是正を、使いやすく一元管理。","features":["現場登録・一覧","進捗・工程管理","検査・是正管理","顧客・元請管理","会社・営業所設定","LINE受付体験"],"systemPage":"systems/construction.html","lpUrl":"lp-construction.html","flyerHtml":"flyer-construction.html","demoUrl":"demo-construction.html"},{"code":"WAIT","name":"DPRO WAIT｜ラーメン店・飲食店向け順番待ち","assetSlug":"wait","category":"food_retail","tagline":"満席時だけ受付を開始。導入相談受付中・無料LIVE DEMO公開中（実LINE・店舗専用認証は本番未検証）","summary":"店頭QR・代理受付、待ち順確認、呼出・案内。","features":["店頭QR・代理受付","人数・座席希望","待ち順確認","事前・本呼出","店頭モニター","受付スイッチ"],"systemPage":"https://dpro-shop.com/systems/wait","lpUrl":"https://dpro-shop.com/proposal-wait.html","flyerHtml":"https://dpro-shop.com/systems/wait-flyer.html","demoUrl":"https://dpro-wait-demo.dpromstk2000.workers.dev/"}]];
     const categories = DATA().categories || {};
     const params = new URLSearchParams(location.search);
     const requestedCode = String(params.get('code') || '').trim().toUpperCase();
@@ -272,7 +272,7 @@
           ${s.lpUrl ? `<a class="is-primary" href="${esc(s.lpUrl)}" target="_blank" rel="noopener">導入資料を見る ↗</a>` : ''}
           ${s.lpUrl ? `<button type="button" data-p36-copy-url="${esc(absoluteUrl(s.lpUrl))}">資料URLをコピー</button>` : ''}
           ${s.flyerHtml ? `<a href="${esc(s.flyerHtml)}" target="_blank" rel="noopener">A4チラシ ↗</a>` : ''}
-          ${s.demoUrl ? `<a class="is-demo" href="${esc(productGuideUrl(s.code, true))}">無料操作体験を選ぶ</a>` : ''}
+          ${s.demoUrl ? `<a class="is-demo" href="${esc(s.code === "WAIT" ? s.demoUrl : productGuideUrl(s.code, true))}">無料操作体験を選ぶ</a>` : ''}
         </div>
         <div class="p36-proposal-card__foot"><a href="${esc(s.systemPage)}">製品紹介を見る</a><a class="is-official" href="${esc(officialUrl(s.code))}" target="_blank" rel="noopener">料金・導入相談 ↗</a></div>
       </article>`).join('');
